@@ -12,3 +12,4 @@ export * from './streamBuffer';
 export * from './redisCache';
 export * from './errorHandler';
 export * from './cacheControl';
+export * from './mailTemplates';

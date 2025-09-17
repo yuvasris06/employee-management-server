@@ -51,7 +51,11 @@ export async function sendMail({
       html,
     });
 
-    return { success: true, messageId: info.messageId };
+    if (info) {
+      return { success: true, messageId: info.messageId };
+    } else {
+      return { success: false, error: 'Email not sent' };
+    }
   } catch (error: any) {
     return { success: false, error: error.message };
   }

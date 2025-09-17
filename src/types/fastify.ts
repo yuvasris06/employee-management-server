@@ -3,8 +3,10 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 // Extended FastifyInstance with custom decorators
 export interface AuthenticatedFastifyInstance extends FastifyInstance {
   authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
-  generateRefreshToken: (payload: JwtPayload) => string;
-  generateAccessToken: (payload: JwtPayload) => string;
+  generateRefreshToken: (payload: JwtPayload, options?: { expiresIn?: string }) => string;
+  generateAccessToken: (payload: JwtPayload, options?: { expiresIn?: string }) => string;
+  forgotPasswordToken: (payload: { userId: string; emailId?: string }, options?: { expiresIn?: string }) => string;
+
   sequelize: any; // Will be properly typed when we update sequelize plugin
   redis: any; // Will be properly typed when we update redis plugin
 }
