@@ -1,7 +1,7 @@
 import { master_department } from '@models';
 import { Department } from '@services';
 import { Op } from 'sequelize';
-import { NotFoundError , ConflictError} from '@helpers';
+import { NotFoundError, ConflictError } from '@helpers';
 
 interface Payload {
   offset?: number;
@@ -48,16 +48,14 @@ export const getDepartments = async (
   }
 };
 
-
 export const createDepartment = async (name: string, description: string) => {
   try {
-
-  const existing = await master_department.findOne({
-    where: {
-      name: { [Op.iLike]: name },
-      is_active: true,
-    },
-  });
+    const existing = await master_department.findOne({
+      where: {
+        name: { [Op.iLike]: name },
+        is_active: true,
+      },
+    });
 
     if (existing) {
       throw new Error('Department name already exists');
@@ -72,24 +70,19 @@ export const createDepartment = async (name: string, description: string) => {
   }
 };
 
-
-
-
 export const updateDepartment = async (
   id: number,
   data: Partial<{ name: string; description: string }>
 ) => {
-      
   if (data.name) data.name = data.name.trim();
   if (data.description) data.description = data.description.trim();
 
   const existing = await master_department.findOne({
     where: { id, is_active: true },
   });
-  if(!existing) throw new NotFoundError('Department not found');
+  if (!existing) throw new NotFoundError('Department not found');
 
-  if(data.name && existing.name && 
-    data.name.toLowerCase() !== existing.name.toLowerCase()) {
+  if (data.name && existing.name && data.name.toLowerCase() !== existing.name.toLowerCase()) {
     const duplicate = await master_department.findOne({
       where: {
         name: { [Op.iLike]: data.name.trim() },
@@ -123,7 +116,6 @@ export const updateDepartment = async (
     description: updated.description,
   };
 };
-
 
 export const deleteDepartment = async (id: number) => {
   const [affectedRows] = await master_department.update(

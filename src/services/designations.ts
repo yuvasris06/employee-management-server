@@ -51,8 +51,7 @@ class Designation {
     }
   }
 
-
-/*************  ✨ Windsurf Command ⭐  *************/
+  /*************  ✨ Windsurf Command ⭐  *************/
   /**
    * Creates a new master designation.
    *
@@ -64,13 +63,11 @@ class Designation {
    *
    * @throws {Error} Throws an error if there's an issue with constructing the query.
    */
-/*******  d1eaf406-c233-445e-afe3-8500c14d85f0  *******/
+  /*******  d1eaf406-c233-445e-afe3-8500c14d85f0  *******/
   static async create(data: { name: string; description: string }): Promise<any> {
     try {
-  
       const deptId: number | null = await master_designation.max('id');
       const count = await master_designation.count();
-
 
       const newDesignation = await master_designation.create({
         id: deptId ? deptId + 1 : count + 1,
@@ -93,34 +90,33 @@ class Designation {
     }
   }
 
-
-
-/*************  ✨ Windsurf Command ⭐  *************/
-    /**
-     * Updates an existing master designation.
-     *
-     * @param {number} id - The id of the master designation to update.
-     * @param {Partial<{ name: string; description: string }>} data - The update data.
-     *
-     * @returns {Promise<{ id: number; name: string; description: string }>} - A promise that resolves to the updated master designation.
-     *
-     * @throws {Error} Throws an error if the designation does not exist or no changes were made.
-     */
-/*******  5c34c6f2-e8e8-4bc0-aa06-f65f68bd93fe  *******/
-static async update(
+  /*************  ✨ Windsurf Command ⭐  *************/
+  /**
+   * Updates an existing master designation.
+   *
+   * @param {number} id - The id of the master designation to update.
+   * @param {Partial<{ name: string; description: string }>} data - The update data.
+   *
+   * @returns {Promise<{ id: number; name: string; description: string }>} - A promise that resolves to the updated master designation.
+   *
+   * @throws {Error} Throws an error if the designation does not exist or no changes were made.
+   */
+  /*******  5c34c6f2-e8e8-4bc0-aa06-f65f68bd93fe  *******/
+  static async update(
     id: number,
     data: Partial<{ name: string; description: string }>
   ): Promise<any> {
-    const [affectedRows, updatedRows]: [number, master_designation[]] = await master_designation.update(
-      {
-        ...data,
-        updated_at: new Date(),
-      },
-      {
-        where: { id, is_active: true },
-        returning: true,
-      }
-    );
+    const [affectedRows, updatedRows]: [number, master_designation[]] =
+      await master_designation.update(
+        {
+          ...data,
+          updated_at: new Date(),
+        },
+        {
+          where: { id, is_active: true },
+          returning: true,
+        }
+      );
 
     if (affectedRows === 0 || !updatedRows.length) {
       throw new Error('Designation not found or no changes made');
@@ -134,16 +130,15 @@ static async update(
     };
   }
 
-
-static async softDelete(id: number): Promise<void> {
-  const [affectedRows] = await master_designation.update(
-    { is_active: false, updated_at: new Date() },
-    { where: { id, is_active: true } }
-  );
-  if (affectedRows === 0) {
-    throw new NotFoundError('Designation not found');
+  static async softDelete(id: number): Promise<void> {
+    const [affectedRows] = await master_designation.update(
+      { is_active: false, updated_at: new Date() },
+      { where: { id, is_active: true } }
+    );
+    if (affectedRows === 0) {
+      throw new NotFoundError('Designation not found');
+    }
   }
-}
 }
 
 export { Designation };

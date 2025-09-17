@@ -431,18 +431,14 @@ class Auth {
     }
   }
   // inside class Auth
-static async updatePassword(userId: string, passwordHash: string): Promise<void> {
-  try {
-    await user.update(
-      { password_hash: passwordHash },
-      { where: { id: userId } }
-    );
-  } catch (error: any) {
-    console.error('Auth service error:', error.message, error);
-    throw new Error(error.message);
+  static async updatePassword(userId: string, passwordHash: string): Promise<void> {
+    try {
+      await user.update({ password_hash: passwordHash }, { where: { id: userId } });
+    } catch (error: any) {
+      console.error('Auth service error:', error.message, error);
+      throw new Error(error.message);
+    }
   }
-}
-
 }
 
 export { Auth };

@@ -1,6 +1,6 @@
 import { master_designation as designation, master_designation } from '@models';
 import { Designation } from '@services';
-import { NotFoundError, ConflictError} from '@helpers';
+import { NotFoundError, ConflictError } from '@helpers';
 import { Op } from 'sequelize';
 
 interface Payload {
@@ -44,16 +44,14 @@ export const getDesignations = async (
   }
 };
 
-
 export const createDesignation = async (name: string, description: string) => {
   try {
-
-  const existing = await master_designation.findOne({
-    where: {
-      name: { [Op.iLike]: name },
-      is_active: true,
-    },
-  });
+    const existing = await master_designation.findOne({
+      where: {
+        name: { [Op.iLike]: name },
+        is_active: true,
+      },
+    });
 
     if (existing) {
       throw new Error('Designation name already exists');
@@ -68,25 +66,19 @@ export const createDesignation = async (name: string, description: string) => {
   }
 };
 
-
-
-
-
 export const updateDesignation = async (
   id: number,
   data: Partial<{ name: string; description: string }>
 ) => {
-      
   if (data.name) data.name = data.name.trim();
   if (data.description) data.description = data.description.trim();
 
   const existing = await master_designation.findOne({
     where: { id, is_active: true },
   });
-  if(!existing) throw new NotFoundError('Designation not found');
+  if (!existing) throw new NotFoundError('Designation not found');
 
-  if(data.name && existing.name && 
-    data.name.toLowerCase() !== existing.name.toLowerCase()) {
+  if (data.name && existing.name && data.name.toLowerCase() !== existing.name.toLowerCase()) {
     const duplicate = await master_designation.findOne({
       where: {
         name: { [Op.iLike]: data.name.trim() },
@@ -120,7 +112,6 @@ export const updateDesignation = async (
     description: updated.description,
   };
 };
-
 
 /**
  * Soft deletes a designation by ID. Marks the designation as inactive and updates the updated_at timestamp.

@@ -26,4 +26,3 @@ export async function resetPassword(
     return reply.status(error.statusCode || 500).send({ error: error.message });
   }
 }
-

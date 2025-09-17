@@ -1,6 +1,5 @@
-import { makeResponseSchema } from "@helpers";
-import Schema, { JSONSchema } from "fluent-json-schema";
-
+import { makeResponseSchema } from '@helpers';
+import Schema, { JSONSchema } from 'fluent-json-schema';
 
 export const CREATE = {
   description: 'Create a new designation',

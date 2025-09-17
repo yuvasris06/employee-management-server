@@ -34,4 +34,3 @@ export async function forgotPassword(
     return reply.status(error.statusCode || 500).send({ error: error.message });
   }
 }
-

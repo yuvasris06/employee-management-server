@@ -1,16 +1,17 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import {  updateDesignation } from '@interactors';
+import { updateDesignation } from '@interactors';
 import { Logger, handleResponse, responseType } from '@helpers';
 
-
-
- 
 export async function UPDATE(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------
     //  MAPPER
     // -----------------------------
-    const { id, name, description } = request.body as { id: number; name?: string; description?: string };
+    const { id, name, description } = request.body as {
+      id: number;
+      name?: string;
+      description?: string;
+    };
     // -----------------------------
     //  INTERACTOR
     // -----------------------------
@@ -18,7 +19,7 @@ export async function UPDATE(request: FastifyRequest, reply: FastifyReply): Prom
     // -----------------------------
     //  RESPONSE
     // -----------------------------
-  return handleResponse(request, reply, responseType.OK, {
+    return handleResponse(request, reply, responseType.OK, {
       data: result,
     });
   } catch (error: any) {

@@ -28,7 +28,4 @@ const authRoute: FastifyPluginAsync = async (fastify): Promise<void> => {
   );
 };
 
-
-  
-
 export default authRoute;

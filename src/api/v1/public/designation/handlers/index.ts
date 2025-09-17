@@ -1,5 +1,5 @@
 import { GET_ALL } from './get';
-import { CREATE } from './create';  
+import { CREATE } from './create';
 import { UPDATE } from './update';
 import { DELETE } from './delete';
 

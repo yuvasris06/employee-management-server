@@ -53,10 +53,8 @@ class Department {
 
   static async create(data: { name: string; description: string }): Promise<any> {
     try {
-  
       const deptId: number | null = await master_department.max('id');
       const count = await master_department.count();
-
 
       const newDepartment = await master_department.create({
         id: deptId ? deptId + 1 : count + 1,
@@ -79,22 +77,21 @@ class Department {
     }
   }
 
-
-
-static async update(
+  static async update(
     id: number,
     data: Partial<{ name: string; description: string }>
   ): Promise<any> {
-    const [affectedRows, updatedRows]: [number, master_department[]] = await master_department.update(
-      {
-        ...data,
-        updated_at: new Date(),
-      },
-      {
-        where: { id, is_active: true },
-        returning: true,
-      }
-    );
+    const [affectedRows, updatedRows]: [number, master_department[]] =
+      await master_department.update(
+        {
+          ...data,
+          updated_at: new Date(),
+        },
+        {
+          where: { id, is_active: true },
+          returning: true,
+        }
+      );
 
     if (affectedRows === 0 || !updatedRows.length) {
       throw new Error('Department not found or no changes made');
@@ -108,17 +105,15 @@ static async update(
     };
   }
 
-
-static async softDelete(id: number): Promise<void> {
-  const [affectedRows] = await master_department.update(
-    { is_active: false, updated_at: new Date() },
-    { where: { id, is_active: true } }
-  );
-  if (affectedRows === 0) {
-    throw new NotFoundError('Department not found');
+  static async softDelete(id: number): Promise<void> {
+    const [affectedRows] = await master_department.update(
+      { is_active: false, updated_at: new Date() },
+      { where: { id, is_active: true } }
+    );
+    if (affectedRows === 0) {
+      throw new NotFoundError('Department not found');
+    }
   }
-}
-
 }
 
 export { Department };

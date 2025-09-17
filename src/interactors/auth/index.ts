@@ -267,7 +267,7 @@ export const forgotPassword = async (
     if (!user) {
       throw new NotFoundError('User does not exist.');
     }
-   // Generate JWT token for reset
+    // Generate JWT token for reset
     const authToken = fastify.jwt.sign(
       { userId: user.id, emailId: user.email_id },
       { expiresIn: '1h' }
@@ -276,17 +276,10 @@ export const forgotPassword = async (
 
     const resetLink = `${env.FRONT_END_URL}/reset-password?token=${authToken}`;
 
-const userName = user.employee_informations?.[0]?.name?.trim() ||
-      user.email_id?.split('@')[0] ||
-      'User';
+    const userName =
+      user.employee_informations?.[0]?.name?.trim() || user.email_id?.split('@')[0] || 'User';
 
-
-    const mailContent = resetPasswordTemplate(
-      resetLink,
-      userName
-    );
-
-
+    const mailContent = resetPasswordTemplate(resetLink, userName);
 
     let mailResponse;
     if (user.email_id) {
@@ -312,7 +305,6 @@ const userName = user.employee_informations?.[0]?.name?.trim() ||
   }
 };
 
-
 export const resetPassword = async (
   token: string,
   newPassword: string,
@@ -325,7 +317,11 @@ export const resetPassword = async (
       console.log('Decoded JWT:', decoded);
     } catch (err: any) {
       if (err.name === 'TokenExpiredError') {
-        throw new AppError(400, 'Reset link has expired. Please request a new one.', 'TOKEN_EXPIRED');
+        throw new AppError(
+          400,
+          'Reset link has expired. Please request a new one.',
+          'TOKEN_EXPIRED'
+        );
       }
       throw new AppError(400, 'Invalid reset link.', 'TOKEN_INVALID');
     }
@@ -352,6 +348,3 @@ export const resetPassword = async (
     throw new AppError(500, 'Failed to reset password.', 'RESET_PASSWORD_FAILURE');
   }
 };
-
-
-
