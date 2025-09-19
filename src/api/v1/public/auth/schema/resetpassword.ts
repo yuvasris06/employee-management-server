@@ -4,9 +4,12 @@ import { makeResponseSchema } from '@helpers';
 // BODY SCHEMA
 // ============================================================
 // Reset Password Body Schema
-const resetPasswordBody = Schema.object()
-  .prop('token', Schema.string().required())
-  .prop('newPassword', Schema.string().minLength(8).required())
+const resetPasswordHeaders = Schema.object()
+  .prop('authorization', Schema.string().pattern('^Bearer .+').required())
+  .valueOf() as JSONSchema;
+
+  const resetPasswordBody = Schema.object()
+  .prop('newPassword', Schema.string().required())
   .valueOf() as JSONSchema;
 
 // RESPONSE SCHEMA
@@ -19,9 +22,9 @@ const resetPasswordResponse: JSONSchema = Schema.object()
 // =========================================================
 // RESET PASSWORD
 export const RESET_PASSWORD = {
-  description:
-    'The purpose of this schema is to define the structure and constraints for an API endpoint that resets a user password.',
+   description: 'Reset user password using token from Authorization header',
   tags: ['AUTH'],
+  headers: resetPasswordHeaders,
   body: resetPasswordBody,
   response: makeResponseSchema(resetPasswordResponse),
 };

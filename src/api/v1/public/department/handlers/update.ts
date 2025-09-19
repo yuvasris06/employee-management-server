@@ -1,17 +1,30 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { updateDepartment } from '@interactors';
-import { Logger, handleResponse, responseType } from '@helpers';
+import { ERROR_MESSAGES, Logger, handleResponse, responseType } from '@helpers';
+import { postRequestInfo } from '@mappers';
+
+
+
+
+/**
+ * Handles the request to update an existing department.
+ *
+ * @param {FastifyRequest} request - The incoming request object, containing the department ID and name in the body.
+ * @param {FastifyReply} reply - The reply object used to send the response back to the client.
+ *
+ * @returns {Promise<void>} - Sends a response back to the client with the updated department data or an error message in case of failure.
+ *
+ * The function extracts the department ID and name from the request, calls the `updateDepartment` interactor
+ * to update the department, and prepares the response using `handleResponse`. If an error occurs during the process,
+ * it logs the error and sends an appropriate error response.
+/*******  eb2688c8-fb2b-4ef0-9158-af42dcaaf7ba  *******/
 
 export async function UPDATE(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------
     //  MAPPER
     // -----------------------------
-    const { id, name, description } = request.body as {
-      id: number;
-      name?: string;
-      description?: string;
-    };
+const { id, name, description } = postRequestInfo(request);
 
     // -----------------------------
     //  INTERACTOR
@@ -29,7 +42,7 @@ export async function UPDATE(request: FastifyRequest, reply: FastifyReply): Prom
 
     if (error.message.includes('not found')) {
       return handleResponse(request, reply, responseType.NOT_FOUND, {
-        error: { message: 'Department not found or already inactive' },
+        error: { message: ERROR_MESSAGES.DEPARTMENT_NOT_FOUND },
       });
     }
 

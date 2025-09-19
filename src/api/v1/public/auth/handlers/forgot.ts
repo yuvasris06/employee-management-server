@@ -20,7 +20,9 @@ export async function forgotPassword(
   const { emailId } = postRequestInfo(request);
 
   if (!emailId) {
-    return reply.status(400).send({ error: 'Email is required' });
+     return handleResponse(request, reply, responseType?.BAD_REQUEST, {
+        error: { message: 'Missing emailId' },
+      });
   }
 
   try {
@@ -31,6 +33,8 @@ export async function forgotPassword(
       customMessage: 'Password reset link has been sent to your email',
     });
   } catch (error: any) {
-    return reply.status(error.statusCode || 500).send({ error: error.message });
+    return handleResponse(request, reply, responseType?.INTERNAL_SERVER_ERROR, {
+      error: { message: error.message },
+    });
   }
 }

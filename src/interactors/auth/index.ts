@@ -272,7 +272,6 @@ export const forgotPassword = async (
       { userId: user.id, emailId: user.email_id },
       { expiresIn: '1h' }
     );
-    console.log('Reset token:', authToken);
 
     const resetLink = `${env.FRONT_END_URL}/reset-password?token=${authToken}`;
 
@@ -314,7 +313,6 @@ export const resetPassword = async (
     let decoded: any;
     try {
       decoded = fastify.jwt.verify(token);
-      console.log('Decoded JWT:', decoded);
     } catch (err: any) {
       if (err.name === 'TokenExpiredError') {
         throw new AppError(

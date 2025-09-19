@@ -1,7 +1,20 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { postRequestInfo } from '@mappers';
 import { createDesignation } from '@interactors';
-import { Logger, handleResponse, responseType } from '@helpers';
+import { ERROR_MESSAGES, Logger, handleResponse, responseType } from '@helpers';
+
+/**
+ * Handles the request to create a new designation.
+ *
+ * @param {FastifyRequest} request - The incoming request object, containing the designation name and description.
+ * @param {FastifyReply} reply - The reply object used to send the response back to the client.
+ *
+ * @returns {Promise<void>} - Sends a response back to the client with the created designation data or an error message in case of failure.
+ *
+ * The function extracts the designation name and description from the request, calls the `createDesignation` interactor
+ * to create the designation, and prepares the response using `handleResponse`. If an error occurs during the process,
+ * it logs the error and sends an appropriate error response.
+ */
 
 export async function CREATE(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
@@ -23,11 +36,11 @@ export async function CREATE(request: FastifyRequest, reply: FastifyReply): Prom
     Logger.error(request, error.message, error);
     if (error.message.includes('already exists')) {
       return handleResponse(request, reply, responseType?.BAD_REQUEST, {
-        error: { message: 'Designation name already exists, please use another name' },
+        error: { message: ERROR_MESSAGES.DESIGNATION_ALREADY_EXISTS },
       });
     }
     return handleResponse(request, reply, responseType?.INTERNAL_SERVER_ERROR, {
-      error: { Message: error.message },
+      error: { message: error.message },
     });
   }
 }
