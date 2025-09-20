@@ -4,8 +4,15 @@ import { sequelize } from '@utils';
 import { v4 as uuidv4 } from 'uuid';
 import { LoginInput, SignupInput } from '@schemas';
 import { AuthenticatedFastifyInstance } from '@types';
-import { constants } from '@config';
-import { AppError, NotFoundError, AuthenticationError, ConflictError } from '@helpers';
+import { constants, env } from '@config';
+import {
+  AppError,
+  NotFoundError,
+  AuthenticationError,
+  ConflictError,
+  sendMail,
+  resetPasswordTemplate,
+} from '@helpers';
 
 // Return type interfaces
 interface WorkspaceResponse {
@@ -236,6 +243,106 @@ export const verifyEmail = async (emailId: string): Promise<boolean> => {
     return user ? !!user : false;
   } catch (error: any) {
     console.error('Auth interactor error:', error.message, error);
-    throw new Error(error.message);
+    if (error instanceof NotFoundError || error instanceof AppError) {
+      throw error;
+    }
+    throw new AppError(500, 'Failed to verify email.', 'EMAIL_VERIFICATION_FAILURE');
+  }
+};
+
+/**
+ * Sends a reset password email to the user with the given email ID.
+ * @param {string} emailId - The email ID of the user to send the reset password email to.
+ * @returns {Promise<any>} - A promise that resolves to the response of the email send request.
+ * @throws {NotFoundError} - Throws if the user with the given email ID does not exist.
+ * @throws {AppError} - Throws if the email send request fails.
+ */
+export const forgotPassword = async (
+  emailId: string,
+  fastify: AuthenticatedFastifyInstance
+): Promise<any> => {
+  try {
+    const user = await Auth.findByEmailId({ emailId });
+
+    if (!user) {
+      throw new NotFoundError('User does not exist.');
+    }
+    // Generate JWT token for reset
+    const authToken = fastify.jwt.sign(
+      { userId: user.id, emailId: user.email_id },
+      { expiresIn: '1h' }
+    );
+
+    const resetLink = `${env.FRONT_END_URL}/reset-password?token=${authToken}`;
+
+    const userName =
+      user.employee_informations?.[0]?.name?.trim() || user.email_id?.split('@')[0] || 'User';
+
+    const mailContent = resetPasswordTemplate(resetLink, userName);
+
+    let mailResponse;
+    if (user.email_id) {
+      // Send email
+      mailResponse = await sendMail({
+        to: user.email_id,
+        subject: 'Reset Password',
+        html: mailContent,
+      });
+    }
+
+    if (!mailResponse?.success) {
+      throw new AppError(500, 'Failed to send reset password email.', 'EMAIL_SEND_FAILURE');
+    } else {
+      return mailResponse;
+    }
+  } catch (error: any) {
+    console.error('Auth interactor error:', error.message, error);
+    if (error instanceof NotFoundError || error instanceof AppError) {
+      throw error;
+    }
+    throw new AppError(500, 'Failed to send reset password email.', 'EMAIL_SEND_FAILURE');
+  }
+};
+
+export const resetPassword = async (
+  token: string,
+  newPassword: string,
+  fastify: AuthenticatedFastifyInstance
+): Promise<{ success: boolean }> => {
+  try {
+    let decoded: any;
+    try {
+      decoded = fastify.jwt.verify(token);
+    } catch (err: any) {
+      if (err.name === 'TokenExpiredError') {
+        throw new AppError(
+          400,
+          'Reset link has expired. Please request a new one.',
+          'TOKEN_EXPIRED'
+        );
+      }
+      throw new AppError(400, 'Invalid reset link.', 'TOKEN_INVALID');
+    }
+
+    if (!decoded.emailId) {
+      throw new AppError(400, 'Invalid token payload.', 'TOKEN_PAYLOAD_INVALID');
+    }
+
+    const user = await Auth.findByEmailId({ emailId: decoded.emailId });
+    if (!user) {
+      throw new NotFoundError('User does not exist.');
+    }
+
+    const passwordHash = bcrypt.hashSync(newPassword, constants.SECURITY_CONSTANTS.BCRYPT_ROUNDS);
+
+    await Auth.updatePassword(user.id, passwordHash);
+
+    return { success: true };
+  } catch (error: any) {
+    console.error('Reset password error:', error instanceof Error ? error.message : error);
+    if (error instanceof NotFoundError || error instanceof AppError) {
+      throw error;
+    }
+    throw new AppError(500, 'Failed to reset password.', 'RESET_PASSWORD_FAILURE');
   }
 };

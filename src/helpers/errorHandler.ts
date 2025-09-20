@@ -129,3 +129,12 @@ export const asyncHandler = <T extends any[], R>(fn: (...args: T) => Promise<R>)
     }
   };
 };
+
+export const ERROR_MESSAGES = {
+  DEPARTMENT_NOT_FOUND: 'Department not found or already inactive',
+  DESIGNATION_NOT_FOUND: 'Designation not found or already inactive',
+  DEPARTMENT_ALREADY_EXISTS: 'Department name already exists, please use another name',
+  DESIGNATION_ALREADY_EXISTS: 'Designation name already exists, please use another name',
+  DEPARTMENT_DELETE_SUCCESS: 'Department deleted successfully',
+  DESIGNATION_DELETE_SUCCESS: 'Designation deleted successfully',
+};

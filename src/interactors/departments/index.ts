@@ -1,5 +1,7 @@
 import { master_department } from '@models';
 import { Department } from '@services';
+import { Op } from 'sequelize';
+import { NotFoundError, ConflictError } from '@helpers';
 
 interface Payload {
   offset?: number;
@@ -44,4 +46,81 @@ export const getDepartments = async (
     console.error('Departments interactor error:', error.message, error);
     throw new Error(error.message);
   }
+};
+
+export const createDepartment = async (name: string, description: string) => {
+  try {
+    const existing = await master_department.findOne({
+      where: {
+        name: { [Op.iLike]: name },
+        is_active: true,
+      },
+    });
+
+    if (existing) {
+      throw new Error('Department name already exists');
+    }
+
+    const newDepartment = await Department.create({ name, description });
+
+    return newDepartment;
+  } catch (error: any) {
+    console.error('Departments interactor error:', error.message, error);
+    throw new Error(error.message);
+  }
+};
+
+export const updateDepartment = async (
+  id: number,
+  data: Partial<{ name: string; description: string }>
+) => {
+  if (data.name) data.name = data.name.trim();
+  if (data.description) data.description = data.description.trim();
+
+  const existing = await master_department.findOne({
+    where: { id, is_active: true },
+  });
+  if (!existing) throw new NotFoundError('Department not found');
+
+  if (data.name && existing.name && data.name.toLowerCase() !== existing.name.toLowerCase()) {
+    const duplicate = await master_department.findOne({
+      where: {
+        name: { [Op.iLike]: data.name.trim() },
+        is_active: true,
+        id: { [Op.ne]: id },
+      },
+    });
+    if (duplicate) {
+      throw new ConflictError('Department name already exists');
+    }
+  }
+
+  const [affectedRows, updatedRows] = await master_department.update(
+    {
+      ...data,
+      updated_at: new Date(),
+    },
+    {
+      where: { id, is_active: true },
+      returning: true,
+    }
+  );
+
+  if (affectedRows === 0 || !updatedRows.length) {
+    throw new NotFoundError('Department not found or not updated');
+  }
+  const updated = updatedRows[0].toJSON();
+  return {
+    id: updated.id,
+    name: updated.name,
+    description: updated.description,
+  };
+};
+
+export const deleteDepartment = async (id: number) => {
+  const [affectedRows] = await master_department.update(
+    { is_active: false, updated_at: new Date() },
+    { where: { id, is_active: true } }
+  );
+  if (affectedRows === 0) throw new NotFoundError('Department not found');
 };

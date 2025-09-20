@@ -60,18 +60,37 @@ export default fp(async (fastify: FastifyInstance) => {
   );
 
   // Decorate refresh token method
-  fastify.decorate('generateRefreshToken', function (payload: JwtPayload): string {
-    return fastify.jwt.sign(payload, {
-      expiresIn: env.JWT_REFRESH_EXPIRES_IN,
-    });
-  });
+  fastify.decorate(
+    'generateRefreshToken',
+    function (payload: JwtPayload, options?: { expiresIn?: string }): string {
+      return fastify.jwt.sign(payload, {
+        expiresIn: options?.expiresIn || env.JWT_REFRESH_EXPIRES_IN,
+      });
+    }
+  );
 
   // Decorate access token method
-  fastify.decorate('generateAccessToken', function (payload: JwtPayload): string {
-    return fastify.jwt.sign(payload, {
-      expiresIn: env.JWT_EXPIRES_IN,
-    });
-  });
+  fastify.decorate(
+    'generateAccessToken',
+    function (payload: JwtPayload, options?: { expiresIn?: string }): string {
+      return fastify.jwt.sign(payload, {
+        expiresIn: options?.expiresIn || env.JWT_EXPIRES_IN,
+      });
+    }
+  );
+
+  // Decorate forgot password token method
+  fastify.decorate(
+    'forgotPasswordToken',
+    function (
+      payload: { userId: string; emailId?: string },
+      options?: { expiresIn?: string }
+    ): string {
+      return fastify.jwt.sign(payload, {
+        expiresIn: options?.expiresIn || env.JWT_EXPIRES_IN,
+      });
+    }
+  );
 });
 
 // Extend FastifyInstance interface
@@ -80,5 +99,6 @@ declare module 'fastify' {
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
     generateRefreshToken: (payload: JwtPayload) => string;
     generateAccessToken: (payload: JwtPayload) => string;
+    forgotPasswordToken: (payload: { userId: string; emailId?: string }) => string;
   }
 }

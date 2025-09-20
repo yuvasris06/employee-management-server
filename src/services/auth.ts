@@ -82,6 +82,8 @@ interface UserData {
     name: string;
   };
   employee_informations?: Array<{
+    id: string;
+    name: string;
     workspace_id: string;
     workspace?: {
       id: string;
@@ -182,7 +184,7 @@ class Auth {
             as: 'status_master_user_status',
           },
           {
-            attributes: ['workspace_id'],
+            attributes: [],
             required: false,
             model: employee_information,
             as: 'employee_informations',
@@ -423,6 +425,15 @@ class Auth {
       );
 
       return workspaceShiftData.toJSON();
+    } catch (error: any) {
+      console.error('Auth service error:', error.message, error);
+      throw new Error(error.message);
+    }
+  }
+  // inside class Auth
+  static async updatePassword(userId: string, passwordHash: string): Promise<void> {
+    try {
+      await user.update({ password_hash: passwordHash }, { where: { id: userId } });
     } catch (error: any) {
       console.error('Auth service error:', error.message, error);
       throw new Error(error.message);

@@ -16,6 +16,16 @@ const authRoute: FastifyPluginAsync = async (fastify): Promise<void> => {
   fastify.post('/verifyEmail', { schema: schema.CHECK_EMAIL }, (request, reply) =>
     handler.verifyEmailHandler(request, reply)
   );
+
+  // Forgot Password
+  fastify.post('/forgot', { schema: schema.FORGOT_PASSWORD }, (request, reply) =>
+    handler.forgot(request, reply, fastify)
+  );
+
+  // Reset Password
+  fastify.post('/reset', { schema: schema.RESET_PASSWORD }, (request, reply) =>
+    handler.reset(request, reply, fastify)
+  );
 };
 
 export default authRoute;

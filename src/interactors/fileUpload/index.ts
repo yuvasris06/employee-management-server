@@ -25,12 +25,9 @@ export async function singleFileUpload({ uploadedFile }: { uploadedFile: any }):
         responseData: { fileName: uploadedFile?.fileName, fileURL, filePath },
       };
     } else {
-      // If Uploading File to s3 Gets Error
-      console.log('Error While Uploading Profile Picture', uploadData?.errorData);
       throw new Error(uploadData?.errorData);
     }
   } catch (error: any) {
-    console.log(error);
     throw new Error(error.message);
   }
 }
