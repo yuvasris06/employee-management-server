@@ -2,7 +2,6 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { deleteDesignation } from '@interactors';
 import { ERROR_MESSAGES, Logger, handleResponse, responseType } from '@helpers';
 
-
 /**
  * Handles the request to delete an existing designation.
  *
@@ -32,7 +31,7 @@ export async function DELETE(request: FastifyRequest, reply: FastifyReply): Prom
 
     if (error.message.includes('not found')) {
       return handleResponse(request, reply, responseType?.NOT_FOUND, {
-        error: { message: ERROR_MESSAGES.DESIGNATION_NOT_FOUND},
+        error: { message: ERROR_MESSAGES.DESIGNATION_NOT_FOUND },
       });
     }
     return handleResponse(request, reply, responseType?.INTERNAL_SERVER_ERROR, {

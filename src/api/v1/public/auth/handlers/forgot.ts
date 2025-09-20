@@ -20,9 +20,9 @@ export async function forgotPassword(
   const { emailId } = postRequestInfo(request);
 
   if (!emailId) {
-     return handleResponse(request, reply, responseType?.BAD_REQUEST, {
-        error: { message: 'Missing emailId' },
-      });
+    return handleResponse(request, reply, responseType?.BAD_REQUEST, {
+      error: { message: 'Missing emailId' },
+    });
   }
 
   try {

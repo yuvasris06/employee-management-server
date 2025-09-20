@@ -3,9 +3,6 @@ import { updateDepartment } from '@interactors';
 import { ERROR_MESSAGES, Logger, handleResponse, responseType } from '@helpers';
 import { postRequestInfo } from '@mappers';
 
-
-
-
 /**
  * Handles the request to update an existing department.
  *
@@ -24,7 +21,7 @@ export async function UPDATE(request: FastifyRequest, reply: FastifyReply): Prom
     // -----------------------------
     //  MAPPER
     // -----------------------------
-const { id, name, description } = postRequestInfo(request);
+    const { id, name, description } = postRequestInfo(request);
 
     // -----------------------------
     //  INTERACTOR

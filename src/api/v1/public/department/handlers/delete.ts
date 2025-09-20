@@ -2,7 +2,6 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { deleteDepartment } from '@interactors';
 import { ERROR_MESSAGES, Logger, handleResponse, responseType } from '@helpers';
 
-
 /**
  * Handles the request to delete an existing department.
  * @param {FastifyRequest} request - The incoming request object, containing the department ID in the body.

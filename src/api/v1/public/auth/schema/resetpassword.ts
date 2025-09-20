@@ -8,7 +8,7 @@ const resetPasswordHeaders = Schema.object()
   .prop('authorization', Schema.string().pattern('^Bearer .+').required())
   .valueOf() as JSONSchema;
 
-  const resetPasswordBody = Schema.object()
+const resetPasswordBody = Schema.object()
   .prop('newPassword', Schema.string().required())
   .valueOf() as JSONSchema;
 
@@ -22,7 +22,7 @@ const resetPasswordResponse: JSONSchema = Schema.object()
 // =========================================================
 // RESET PASSWORD
 export const RESET_PASSWORD = {
-   description: 'Reset user password using token from Authorization header',
+  description: 'Reset user password using token from Authorization header',
   tags: ['AUTH'],
   headers: resetPasswordHeaders,
   body: resetPasswordBody,

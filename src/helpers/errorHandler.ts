@@ -130,7 +130,6 @@ export const asyncHandler = <T extends any[], R>(fn: (...args: T) => Promise<R>)
   };
 };
 
-
 export const ERROR_MESSAGES = {
   DEPARTMENT_NOT_FOUND: 'Department not found or already inactive',
   DESIGNATION_NOT_FOUND: 'Designation not found or already inactive',

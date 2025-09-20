@@ -3,7 +3,6 @@ import { resetPassword as reset } from '@interactors';
 import { AuthenticatedFastifyInstance } from '@types';
 import { handleResponse, responseType } from '@helpers';
 
-
 /**
  * Resets the user's password with the given token and newPassword.
  * @param request - FastifyRequest object containing the token and newPassword.
@@ -23,8 +22,8 @@ export async function resetPassword(
 
   if (!token || !newPassword) {
     return handleResponse(request, reply, responseType?.BAD_REQUEST, {
-        error: { message: 'Missing token or newPassword' },
-      });
+      error: { message: 'Missing token or newPassword' },
+    });
   }
 
   try {
