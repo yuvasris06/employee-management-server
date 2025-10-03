@@ -31,6 +31,7 @@ function queryRequestInfo(request: ExtendFastifyRequest) {
     };
 
     const decodedToken: any = request.decodedToken;
+    const workspaceId: string = request.headers['x-workspace-id'];
 
     return {
       offset,
@@ -38,6 +39,7 @@ function queryRequestInfo(request: ExtendFastifyRequest) {
       search,
       ...rest,
       decodedToken,
+      workspaceId,
       url,
     };
   } catch (error: any) {

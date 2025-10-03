@@ -81,7 +81,7 @@ interface UserData {
     id: number;
     name: string;
   };
-  employee_informations?: Array<{
+  user_employee_informations?: Array<{
     id: string;
     name: string;
     workspace_id: string;
@@ -184,10 +184,10 @@ class Auth {
             as: 'status_master_user_status',
           },
           {
-            attributes: [],
+            attributes: ['id', 'name', 'workspace_id'],
             required: false,
             model: employee_information,
-            as: 'employee_informations',
+            as: 'user_employee_informations',
             include: [
               {
                 attributes: ['id', 'workspace_name'],

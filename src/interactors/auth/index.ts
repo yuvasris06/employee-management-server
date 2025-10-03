@@ -68,9 +68,9 @@ export const SignIn = async (
     roleName: user.role_master_user_role?.name,
     statusId: user.status_master_user_status?.id || 0,
     statusName: user.status_master_user_status?.name,
-    workspaceId: user.employee_informations?.[0]?.workspace?.id || '',
+    workspaceId: user.user_employee_informations?.[0]?.workspace?.id || '',
     workspaceName:
-      user.employee_informations?.[0]?.workspace?.workspace_name ?? 'Unknown Workspace',
+      user.user_employee_informations?.[0]?.workspace?.workspace_name ?? 'Unknown Workspace',
   });
 
   return { token: authToken };
@@ -276,7 +276,7 @@ export const forgotPassword = async (
     const resetLink = `${env.FRONT_END_URL}/reset-password?token=${authToken}`;
 
     const userName =
-      user.employee_informations?.[0]?.name?.trim() || user.email_id?.split('@')[0] || 'User';
+      user.user_employee_informations?.[0]?.name?.trim() || user.email_id?.split('@')[0] || 'User';
 
     const mailContent = resetPasswordTemplate(resetLink, userName);
 
