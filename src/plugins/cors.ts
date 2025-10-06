@@ -18,6 +18,8 @@ export default fp(async fastify => {
       'Authorization',
       'X-API-Key',
       'Cache-Control',
+      'X-Workspace-Id',
+      'x-workspace-id',
     ],
     exposedHeaders: ['X-Total-Count', 'X-Page-Count'],
     maxAge: 86400, // 24 hours
