@@ -18,7 +18,7 @@ export default fp(async fastify => {
       'Authorization',
       'X-API-Key',
       'Cache-Control',
-      'X-Workspace_Id',
+      'X-Workspace-Id',
       'x-workspace-id',
     ],
     exposedHeaders: ['X-Total-Count', 'X-Page-Count'],
