@@ -13,8 +13,14 @@ function postRequestInfo(request: any) {
 
     processNestedObjects(body);
 
+    const decodedToken: any = request.decodedToken;
+
+    const workspaceId: string = request.headers['x-workspace-id'];
+
     return {
       ...body,
+      workspaceId,
+      decodedToken,
     };
   } catch (error: any) {
     console.error('PostRequest mapper error:', error.message, error);
