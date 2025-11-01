@@ -34,11 +34,12 @@ export interface employee_informationAttributes {
   marital_status?: string;
   religion?: string;
   date_of_birth?: string;
+  employee_code?: string;
 }
 
 export type employee_informationPk = "id";
 export type employee_informationId = employee_information[employee_informationPk];
-export type employee_informationOptionalAttributes = "workspace_id" | "name" | "gender" | "email" | "mobile_number" | "profile_pic" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at" | "emergency_number" | "nationality" | "blood_group" | "marital_status" | "religion" | "date_of_birth";
+export type employee_informationOptionalAttributes = "workspace_id" | "name" | "gender" | "email" | "mobile_number" | "profile_pic" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at" | "emergency_number" | "nationality" | "blood_group" | "marital_status" | "religion" | "date_of_birth" | "employee_code";
 export type employee_informationCreationAttributes = Optional<employee_informationAttributes, employee_informationOptionalAttributes>;
 
 export class employee_information extends Model<employee_informationAttributes, employee_informationCreationAttributes> implements employee_informationAttributes {
@@ -64,6 +65,7 @@ export class employee_information extends Model<employee_informationAttributes, 
   marital_status?: string;
   religion?: string;
   date_of_birth?: string;
+  employee_code?: string;
 
   // employee_information hasMany employee_address via emp_id
   employee_addresses!: employee_address[];
@@ -299,6 +301,11 @@ export class employee_information extends Model<employee_informationAttributes, 
     date_of_birth: {
       type: DataTypes.DATEONLY,
       allowNull: true
+    },
+    employee_code: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      unique: "employee_informations_employee_code_key"
     }
   }, {
     sequelize,
@@ -318,6 +325,13 @@ export class employee_information extends Model<employee_informationAttributes, 
         unique: true,
         fields: [
           { name: "emergency_number" },
+        ]
+      },
+      {
+        name: "employee_informations_employee_code_key",
+        unique: true,
+        fields: [
+          { name: "employee_code" },
         ]
       },
       {

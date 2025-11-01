@@ -8,7 +8,7 @@ export interface employee_bank_detailAttributes {
   emp_id?: string;
   bank_name?: string;
   branch_name?: string;
-  account_no?: number;
+  account_no?: string;
   ifsc_code?: string;
   is_active?: boolean;
   is_deleted?: boolean;
@@ -30,7 +30,7 @@ export class employee_bank_detail extends Model<employee_bank_detailAttributes, 
   emp_id?: string;
   bank_name?: string;
   branch_name?: string;
-  account_no?: number;
+  account_no?: string;
   ifsc_code?: string;
   is_active?: boolean;
   is_deleted?: boolean;
@@ -79,20 +79,19 @@ export class employee_bank_detail extends Model<employee_bank_detailAttributes, 
     },
     bank_name: {
       type: DataTypes.STRING(255),
-      allowNull: true,
-      unique: "employee_bank_details_bank_name_key"
+      allowNull: true
     },
     branch_name: {
       type: DataTypes.STRING(255),
-      allowNull: true,
-      unique: "employee_bank_details_branch_name_key"
-    },
-    account_no: {
-      type: DataTypes.INTEGER,
       allowNull: true
     },
+    account_no: {
+      type: DataTypes.STRING(30),
+      allowNull: true,
+      unique: "employee_bank_details_account_no_key"
+    },
     ifsc_code: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.STRING(30),
       allowNull: true
     },
     is_active: {
@@ -148,17 +147,10 @@ export class employee_bank_detail extends Model<employee_bank_detailAttributes, 
     timestamps: false,
     indexes: [
       {
-        name: "employee_bank_details_bank_name_key",
+        name: "employee_bank_details_account_no_key",
         unique: true,
         fields: [
-          { name: "bank_name" },
-        ]
-      },
-      {
-        name: "employee_bank_details_branch_name_key",
-        unique: true,
-        fields: [
-          { name: "branch_name" },
+          { name: "account_no" },
         ]
       },
       {

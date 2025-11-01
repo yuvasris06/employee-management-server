@@ -16,7 +16,6 @@ export interface employee_work_detailAttributes {
   work_location?: string;
   joining_date?: string;
   work_type?: string;
-  work_email?: string;
   is_active?: boolean;
   is_deleted?: boolean;
   created_by?: string;
@@ -29,7 +28,7 @@ export interface employee_work_detailAttributes {
 
 export type employee_work_detailPk = "id";
 export type employee_work_detailId = employee_work_detail[employee_work_detailPk];
-export type employee_work_detailOptionalAttributes = "emp_id" | "department" | "designation" | "shift" | "role" | "work_location" | "joining_date" | "work_type" | "work_email" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at";
+export type employee_work_detailOptionalAttributes = "emp_id" | "department" | "designation" | "shift" | "role" | "work_location" | "joining_date" | "work_type" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at";
 export type employee_work_detailCreationAttributes = Optional<employee_work_detailAttributes, employee_work_detailOptionalAttributes>;
 
 export class employee_work_detail extends Model<employee_work_detailAttributes, employee_work_detailCreationAttributes> implements employee_work_detailAttributes {
@@ -42,7 +41,6 @@ export class employee_work_detail extends Model<employee_work_detailAttributes, 
   work_location?: string;
   joining_date?: string;
   work_type?: string;
-  work_email?: string;
   is_active?: boolean;
   is_deleted?: boolean;
   created_by?: string;
@@ -143,11 +141,6 @@ export class employee_work_detail extends Model<employee_work_detailAttributes, 
       type: DataTypes.STRING(255),
       allowNull: true
     },
-    work_email: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
-      unique: "employee_work_details_work_email_key"
-    },
     is_active: {
       type: DataTypes.BOOLEAN,
       allowNull: true,
@@ -205,13 +198,6 @@ export class employee_work_detail extends Model<employee_work_detailAttributes, 
         unique: true,
         fields: [
           { name: "id" },
-        ]
-      },
-      {
-        name: "employee_work_details_work_email_key",
-        unique: true,
-        fields: [
-          { name: "work_email" },
         ]
       },
     ]

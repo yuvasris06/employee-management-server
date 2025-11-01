@@ -115,6 +115,7 @@ model employee_informations {
   marital_status                                String?                       @db.VarChar(255)
   religion                                      String?                       @db.VarChar(255)
   date_of_birth                                 DateTime?                     @db.Date
+  employee_code                                 String?                       @unique @db.VarChar(255)
   employee_address                              employee_address[]
   employee_allowances                           employee_allowances[]
   employee_bank_details                         employee_bank_details[]
@@ -325,10 +326,10 @@ model employee_allowances {
 model employee_bank_details {
   id                                            String                 @id @db.Uuid
   emp_id                                        String?                @db.Uuid
-  bank_name                                     String?                @unique @db.VarChar(255)
-  branch_name                                   String?                @unique @db.VarChar(255)
-  account_no                                    Int?
-  ifsc_code                                     Int?
+  bank_name                                     String?                @db.VarChar(255)
+  branch_name                                   String?                @db.VarChar(255)
+  account_no                                    String?                @unique @db.VarChar(30)
+  ifsc_code                                     String?                @db.VarChar(30)
   is_active                                     Boolean?               @default(true)
   is_deleted                                    Boolean?               @default(false)
   created_by                                    String?                @db.Uuid
@@ -399,7 +400,6 @@ model employee_work_details {
   work_location                                 String?                @db.VarChar(255)
   joining_date                                  DateTime?              @db.Date
   work_type                                     String?                @db.VarChar(255)
-  work_email                                    String?                @unique @db.VarChar(255)
   is_active                                     Boolean?               @default(true)
   is_deleted                                    Boolean?               @default(false)
   created_by                                    String?                @db.Uuid
