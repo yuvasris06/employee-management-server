@@ -15,7 +15,6 @@ import {
 } from '@models';
 import { Op, Transaction } from 'sequelize';
 
-
 /* ---------- Payload Interfaces ---------- */
 interface CreateEmployeeInformationPayload {
   id: string;
@@ -138,7 +137,7 @@ class Employees {
       });
     } catch (error: any) {
       console.error('Error deleting employee allowances:', error.message);
-     throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
   static async deleteDocuments(employeeId: string, transaction: Transaction) {
@@ -149,7 +148,7 @@ class Employees {
       });
     } catch (error: any) {
       console.error('Error deleting employee documents:', error.message);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
   /*******  4814fc31-a70f-4f95-96cd-2c0dd7f927b2  *******/
@@ -274,7 +273,7 @@ class Employees {
       };
     } catch (error: any) {
       console.error(null, 'Employees service error', error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -311,7 +310,7 @@ class Employees {
       return employeeInformation.toJSON();
     } catch (error: any) {
       console.error('Error creating employee information:', error.message, error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -341,7 +340,7 @@ class Employees {
       return employeeWorkDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating employee work detail:', error.message, error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -366,7 +365,7 @@ class Employees {
       return employeeRoleMapping.toJSON();
     } catch (error: any) {
       console.error('Error creating employee role mapping:', error.message, error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -393,7 +392,7 @@ class Employees {
       return employeeAddress.toJSON();
     } catch (error: any) {
       console.error('Error creating employee address:', error.message, error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -418,7 +417,7 @@ class Employees {
       return salaryDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating salary detail:', error.message, error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -444,7 +443,7 @@ class Employees {
       return employeeAllowance.toJSON();
     } catch (error: any) {
       console.error('Error creating employee allowance:', error.message, error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -468,7 +467,7 @@ class Employees {
       return bankDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating bank detail:', error.message, error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -490,7 +489,7 @@ class Employees {
       return document.toJSON();
     } catch (error: any) {
       console.error('Error creating document:', error.message, error);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -500,96 +499,95 @@ class Employees {
    * @returns {Promise<any>} - The employee object if found, null otherwise.
    * @throws {Error} - If an error occurs while fetching the employee.
    */
-static async findById(employeeId: string, workspaceId?: string): Promise<any> {
-  try {
-    // Build dynamic where clause
-    const where: any = { id: employeeId };
-    if (workspaceId) {
-      where.workspace_id = workspaceId;
+  static async findById(employeeId: string, workspaceId?: string): Promise<any> {
+    try {
+      // Build dynamic where clause
+      const where: any = { id: employeeId };
+      if (workspaceId) {
+        where.workspace_id = workspaceId;
+      }
+
+      const employee = await employee_information.findOne({
+        where,
+        attributes: [
+          'id',
+          'workspace_id',
+          'name',
+          'email',
+          'mobile_number',
+          'date_of_birth',
+          'profile_pic',
+          'employee_code',
+          'emergency_number',
+          'nationality',
+          'blood_group',
+          'marital_status',
+          'religion',
+          'created_at',
+        ],
+        include: [
+          {
+            model: master_gender,
+            as: 'gender_master_gender',
+            attributes: ['id', 'name'],
+          },
+          {
+            model: employee_work_detail,
+            as: 'employee_work_details',
+            include: [
+              {
+                model: master_department,
+                as: 'department_master_department',
+                attributes: ['id', 'name'],
+              },
+              {
+                model: master_designation,
+                as: 'designation_master_designation',
+                attributes: ['id', 'name'],
+              },
+              { model: workspace_shift, as: 'shift_workspace_shift', attributes: ['id', 'name'] },
+            ],
+            attributes: ['id', 'joining_date', 'work_type', 'is_active'],
+          },
+          {
+            model: employee_salary_information,
+            as: 'employee_salary_informations',
+            attributes: ['id', 'basic_salary', 'payment_cycle', 'probation_period', 'hra'],
+          },
+          {
+            model: employee_allowance,
+            as: 'employee_allowances',
+            attributes: ['id', 'allowance_name', 'allowance_amount', 'allowance_description'],
+          },
+          {
+            model: employee_bank_detail,
+            as: 'employee_bank_details',
+            attributes: ['id', 'bank_name', 'branch_name', 'account_no', 'ifsc_code'],
+          },
+          {
+            model: employee_document,
+            as: 'employee_documents',
+            attributes: ['id', 'meta_data', 'document_url'],
+          },
+          {
+            model: employee_address,
+            as: 'employee_addresses',
+            attributes: ['id', 'permanent_address', 'current_address', 'pincode'],
+          },
+          {
+            model: employee_role_mapping,
+            as: 'employee_role_mappings',
+            include: [{ model: master_user_role, as: 'role', attributes: ['id', 'name'] }],
+          },
+        ],
+      });
+
+      return employee ? employee.toJSON() : null;
+    } catch (error: any) {
+      console.error('Error fetching employee by ID:', error.message);
+      throw new Error(error.message);
     }
-
-    const employee = await employee_information.findOne({
-      where,
-      attributes: [
-        'id',
-        'workspace_id',
-        'name',
-        'email',
-        'mobile_number',
-        'date_of_birth',
-        'profile_pic',
-        'employee_code',
-        'emergency_number',
-        'nationality',
-        'blood_group',
-        'marital_status',
-        'religion',
-        'created_at',
-      ],
-      include: [
-        {
-          model: master_gender,
-          as: 'gender_master_gender',
-          attributes: ['id', 'name'],
-        },
-        {
-          model: employee_work_detail,
-          as: 'employee_work_details',
-          include: [
-            {
-              model: master_department,
-              as: 'department_master_department',
-              attributes: ['id', 'name'],
-            },
-            {
-              model: master_designation,
-              as: 'designation_master_designation',
-              attributes: ['id', 'name'],
-            },
-            { model: workspace_shift, as: 'shift_workspace_shift', attributes: ['id', 'name'] },
-          ],
-          attributes: ['id', 'joining_date', 'work_type', 'is_active'],
-        },
-        {
-          model: employee_salary_information,
-          as: 'employee_salary_informations',
-          attributes: ['id', 'basic_salary', 'payment_cycle', 'probation_period', 'hra'],
-        },
-        {
-          model: employee_allowance,
-          as: 'employee_allowances',
-          attributes: ['id', 'allowance_name', 'allowance_amount', 'allowance_description'],
-        },
-        {
-          model: employee_bank_detail,
-          as: 'employee_bank_details',
-          attributes: ['id', 'bank_name', 'branch_name', 'account_no', 'ifsc_code'],
-        },
-        {
-          model: employee_document,
-          as: 'employee_documents',
-          attributes: ['id', 'meta_data', 'document_url'],
-        },
-        {
-          model: employee_address,
-          as: 'employee_addresses',
-          attributes: ['id', 'permanent_address', 'current_address', 'pincode'],
-        },
-        {
-          model: employee_role_mapping,
-          as: 'employee_role_mappings',
-          include: [{ model: master_user_role, as: 'role', attributes: ['id', 'name'] }],
-        },
-      ],
-    });
-
-    return employee ? employee.toJSON() : null;
-  } catch (error: any) {
-    console.error('Error fetching employee by ID:', error.message);
-     throw new Error(error.message);
   }
-}
-
 
   /* =======================================================
    UPDATE EMPLOYEE FUNCTIONS
@@ -623,7 +621,7 @@ static async findById(employeeId: string, workspaceId?: string): Promise<any> {
       return result;
     } catch (error: any) {
       console.error('Error updating employee info:', error.message);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -649,7 +647,7 @@ static async findById(employeeId: string, workspaceId?: string): Promise<any> {
       return result;
     } catch (error: any) {
       console.error('Error updating employee work detail:', error.message);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -672,7 +670,7 @@ static async findById(employeeId: string, workspaceId?: string): Promise<any> {
       return result;
     } catch (error: any) {
       console.error('Error updating employee address:', error.message);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -696,7 +694,7 @@ static async findById(employeeId: string, workspaceId?: string): Promise<any> {
       return result;
     } catch (error: any) {
       console.error('Error updating salary detail:', error.message);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -720,7 +718,7 @@ static async findById(employeeId: string, workspaceId?: string): Promise<any> {
       return result;
     } catch (error: any) {
       console.error('Error updating bank detail:', error.message);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
   static async updateEmployeeAllowance(
@@ -742,7 +740,7 @@ static async findById(employeeId: string, workspaceId?: string): Promise<any> {
       return result;
     } catch (error: any) {
       console.error('Error updating employee allowance:', error.message);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 
@@ -764,7 +762,7 @@ static async findById(employeeId: string, workspaceId?: string): Promise<any> {
       return result;
     } catch (error: any) {
       console.error('Error updating document:', error.message);
-       throw new Error(error.message);
+      throw new Error(error.message);
     }
   }
 }
