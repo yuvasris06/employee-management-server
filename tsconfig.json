@@ -14,7 +14,7 @@
       "@utils": ["utils/index"],
       "@models": ["models/init-models"],
       "@queries": ["queries/index"],
-      "@types": ["types/fastify"],
+      "@types": ["types/index"],
       "@schemas": ["schemas/index"]
     },
     "sourceMap": true,

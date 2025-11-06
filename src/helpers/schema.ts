@@ -2,10 +2,8 @@ import Schema, { JSONSchema } from 'fluent-json-schema';
 
 export const commonHeaders = Schema.object()
   .id('commonHeaders')
-  .prop(
-    'authorization',
-    Schema.string().description('The authorization token for authentication.')
-  );
+  .prop('authorization', Schema.string().description('The authorization token for authentication.'))
+  .prop('x-workspace-id', Schema.string().format('uuid').description('The workspace ID.'));
 
 export const commonQuerys = Schema.object()
   .id('commonQuerys')

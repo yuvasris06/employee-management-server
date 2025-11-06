@@ -1,5 +1,6 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
+import type { employee_work_detail, employee_work_detailId } from './employee_work_detail';
 import type { workspace_department, workspace_departmentId } from './workspace_department';
 
 export interface master_departmentAttributes {
@@ -35,6 +36,39 @@ export class master_department
   created_at?: Date;
   updated_at?: Date;
 
+  // master_department hasMany employee_work_detail via department
+  employee_work_details!: employee_work_detail[];
+  getEmployee_work_details!: Sequelize.HasManyGetAssociationsMixin<employee_work_detail>;
+  setEmployee_work_details!: Sequelize.HasManySetAssociationsMixin<
+    employee_work_detail,
+    employee_work_detailId
+  >;
+  addEmployee_work_detail!: Sequelize.HasManyAddAssociationMixin<
+    employee_work_detail,
+    employee_work_detailId
+  >;
+  addEmployee_work_details!: Sequelize.HasManyAddAssociationsMixin<
+    employee_work_detail,
+    employee_work_detailId
+  >;
+  createEmployee_work_detail!: Sequelize.HasManyCreateAssociationMixin<employee_work_detail>;
+  removeEmployee_work_detail!: Sequelize.HasManyRemoveAssociationMixin<
+    employee_work_detail,
+    employee_work_detailId
+  >;
+  removeEmployee_work_details!: Sequelize.HasManyRemoveAssociationsMixin<
+    employee_work_detail,
+    employee_work_detailId
+  >;
+  hasEmployee_work_detail!: Sequelize.HasManyHasAssociationMixin<
+    employee_work_detail,
+    employee_work_detailId
+  >;
+  hasEmployee_work_details!: Sequelize.HasManyHasAssociationsMixin<
+    employee_work_detail,
+    employee_work_detailId
+  >;
+  countEmployee_work_details!: Sequelize.HasManyCountAssociationsMixin;
   // master_department hasMany workspace_department via department_id
   workspace_departments!: workspace_department[];
   getWorkspace_departments!: Sequelize.HasManyGetAssociationsMixin<workspace_department>;
