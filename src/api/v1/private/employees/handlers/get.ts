@@ -39,7 +39,7 @@ export async function GET_EMPLOYEES(request: FastifyRequest, reply: FastifyReply
     Logger.error(request, error.message, error);
     return handleResponse(request, reply, responseType?.INTERNAL_SERVER_ERROR, {
       error: {
-        message: responseType?.INTERNAL_SERVER_ERROR,
+        message: error?.message || 'Failed to fetch employees',
       },
     });
   }
