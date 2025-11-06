@@ -5,7 +5,6 @@ import { getEmployees } from '@interactors';
 import { Logger, handleResponse, responseType } from '@helpers';
 import { preparePagination } from '@serializers';
 
-
 export async function GET_EMPLOYEES(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------

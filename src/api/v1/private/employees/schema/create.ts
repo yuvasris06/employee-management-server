@@ -35,10 +35,11 @@ export const CREATE_EMPLOYEE = {
         .prop('roleId', Schema.number().required())
         .prop('workType', Schema.string().required())
         .prop('workLocation', Schema.string().required())
-        
     )
     // Address Info
-    .prop('address', Schema.object()
+    .prop(
+      'address',
+      Schema.object()
         .prop('permanentAddress', Schema.string().required())
         .prop('currentAddress', Schema.string().required())
         .prop('pinCode', Schema.number().required())

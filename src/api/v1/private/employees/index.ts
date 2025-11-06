@@ -10,5 +10,4 @@ const workspaces: FastifyPluginAsync = async (fastify): Promise<void> => {
   fastify.put('/:id', { schema: schema.EDIT_EMPLOYEE }, handler.EDIT_EMPLOYEE);
 };
 
-
 export default workspaces;

@@ -14,6 +14,7 @@ import {
   master_gender,
 } from '@models';
 import { Op, Transaction } from 'sequelize';
+import { AppError } from '@helpers';
 
 /* ---------- Payload Interfaces ---------- */
 interface CreateEmployeeInformationPayload {
@@ -116,6 +117,7 @@ interface FindAllOptions {
   limit: number;
   sort?: string;
   filter?: Filter;
+  workspaceId: string;
 }
 
 interface Filter {
@@ -129,113 +131,151 @@ interface Filter {
 ======================================================= */
 class Employees {
   static async deleteAllowances(employeeId: string, transaction: Transaction) {
-  try {
-    await employee_allowance.destroy({
-      where: { emp_id: employeeId },
-      transaction,
-    });
-  } catch (error: any) {
-    console.error('Error deleting employee allowances:', error.message);
-    throw new Error(error.message);
-  }
-}
- static async deleteDocuments(employeeId: string, transaction: Transaction) {
-  try {
-    await employee_document.destroy({
-      where: { emp_id: employeeId },
-      transaction,
-    });
-  } catch (error: any) {
-    console.error('Error deleting employee documents:', error.message);
-    throw new Error(error.message);
-  }
-}
-  /*******  4814fc31-a70f-4f95-96cd-2c0dd7f927b2  *******/
-  static async findAll(
-    options: FindAllOptions
-  ): Promise<{ EmployeeResult: employee_information[]; totalCount: number }> {
     try {
-      const { search, offset, limit, sort, filter } = options;
-
-      let whereClause: any = { is_active: true, is_deleted: false };
-      let orderClause: any = [['created_at', 'desc']];
-
-      if (sort === 'desc') orderClause = [['name', 'desc']];
-      else if (sort === 'asc') orderClause = [['name', 'asc']];
-
-      const searchConditions = buildSearchConditions(search);
-      if (searchConditions.length > 0) {
-        whereClause = { ...whereClause, [Op.and]: [...searchConditions] };
-      }
-
-      if (filter) {
-        if (filter.departments)
-          whereClause = {
-            ...whereClause,
-            [Op.and]: [{ department_id: { [Op.in]: filter.departments } }],
-          };
-        if (filter.designations)
-          whereClause = {
-            ...whereClause,
-            [Op.and]: [{ designation_id: { [Op.in]: filter.designations } }],
-          };
-        if (filter.roles)
-          whereClause = {
-            ...whereClause,
-            [Op.and]: [{ role_id: { [Op.in]: filter.roles } }],
-          };
-      }
-
-      const { count, rows: EmployeeResults } = await employee_information.findAndCountAll({
-        attributes: [
-          'id',
-          'name',
-          'email',
-          'mobile_number',
-          'profile_pic',
-          'is_active',
-          'created_at',
-        ],
-        include: [
-          {
-            attributes: ['id', 'joining_date', 'work_email'],
-            model: employee_work_detail,
-            as: 'employee_work_details',
-            include: [
-              { model: master_department, as: 'department_master_department', required: false },
-              { model: master_designation, as: 'designation_master_designation', required: false },
-              {
-                attributes: ['id', 'name'],
-                model: workspace_shift,
-                as: 'shift_workspace_shift',
-                required: false,
-              },
-            ],
-          },
-          {
-            attributes: ['id'],
-            model: employee_role_mapping,
-            as: 'employee_role_mappings',
-            include: [
-              { attributes: ['id', 'name'], model: master_user_role, as: 'role', required: false },
-            ],
-          },
-        ],
-        order: orderClause,
-        where: whereClause,
-        limit,
-        offset,
+      await employee_allowance.destroy({
+        where: { emp_id: employeeId },
+        transaction,
       });
-
-      return {
-        EmployeeResult: JSON.parse(JSON.stringify(EmployeeResults)) ?? [],
-        totalCount: count,
-      };
     } catch (error: any) {
-      console.error('Employees service error:', error.message, error);
-      throw new Error(error.message);
+      console.error('Error deleting employee allowances:', error.message);
+     throw new AppError(500, 'Failed to delete employee allowances');
     }
   }
+  static async deleteDocuments(employeeId: string, transaction: Transaction) {
+    try {
+      await employee_document.destroy({
+        where: { emp_id: employeeId },
+        transaction,
+      });
+    } catch (error: any) {
+      console.error('Error deleting employee documents:', error.message);
+      throw new AppError( 500, 'Failed to delete employee documents');
+    }
+  }
+  /*******  4814fc31-a70f-4f95-96cd-2c0dd7f927b2  *******/
+ static async findAll(
+  options: FindAllOptions
+): Promise<{ EmployeeResult: employee_information[]; totalCount: number }> {
+  try {
+    const { search, offset, limit, sort, filter, workspaceId } = options;
+
+    // Base where clause with workspace scope
+    const whereClause: any = {
+      is_active: true,
+      is_deleted: false,
+      workspace_id: workspaceId,
+    };
+
+    // Sorting logic
+    const orderClause: any =
+      sort === 'desc' ? [['name', 'desc']] :
+      sort === 'asc' ? [['name', 'asc']] :
+      [['created_at', 'desc']];
+
+    // Search conditions
+    const searchConditions = buildSearchConditions(search);
+    const andConditions: any[] = [];
+    if (searchConditions.length > 0) {
+      andConditions.push(...searchConditions);
+    }
+
+    // Include conditions for associations
+    const includeConditions: any[] = [];
+
+    // Department & Designation filters
+    if (filter?.departments || filter?.designations) {
+      includeConditions.push({
+        model: employee_work_detail,
+        as: 'employee_work_details',
+        where: {
+          ...(filter.departments && { department: { [Op.in]: filter.departments } }),
+          ...(filter.designations && { designation: { [Op.in]: filter.designations } }),
+        },
+        required: true,
+        include: [
+          { model: master_department, as: 'department_master_department', required: false },
+          { model: master_designation, as: 'designation_master_designation', required: false },
+          {
+            attributes: ['id', 'name'],
+            model: workspace_shift,
+            as: 'shift_workspace_shift',
+            required: false,
+          },
+        ],
+      });
+    } else {
+      includeConditions.push({
+        model: employee_work_detail,
+        as: 'employee_work_details',
+        required: false,
+        include: [
+          { model: master_department, as: 'department_master_department', required: false },
+          { model: master_designation, as: 'designation_master_designation', required: false },
+          {
+            attributes: ['id', 'name'],
+            model: workspace_shift,
+            as: 'shift_workspace_shift',
+            required: false,
+          },
+        ],
+      });
+    }
+
+    // Role filters
+    if (filter?.roles) {
+      includeConditions.push({
+        model: employee_role_mapping,
+        as: 'employee_role_mappings',
+        where: {
+          role_id: { [Op.in]: filter.roles },
+        },
+        required: true,
+        include: [
+          { attributes: ['id', 'name'], model: master_user_role, as: 'role', required: false },
+        ],
+      });
+    } else {
+      includeConditions.push({
+        model: employee_role_mapping,
+        as: 'employee_role_mappings',
+        required: false,
+        include: [
+          { attributes: ['id', 'name'], model: master_user_role, as: 'role', required: false },
+        ],
+      });
+    }
+
+    // Final query
+    const { count, rows: EmployeeResults } = await employee_information.findAndCountAll({
+      attributes: [
+        'id',
+        'name',
+        'email',
+        'mobile_number',
+        'profile_pic',
+        'is_active',
+        'created_at',
+      ],
+      include: includeConditions,
+      order: orderClause,
+      where: {
+        ...whereClause,
+        ...(andConditions.length > 0 && { [Op.and]: andConditions }),
+      },
+      limit,
+      offset,
+    });
+
+    return {
+      EmployeeResult: EmployeeResults.map(emp => emp.toJSON()),
+      totalCount: count,
+    };
+  } catch (error: any) {
+    console.error(null, 'Employees service error', error);
+   throw new AppError( 500, 'Failed to fetch employees list');
+  }
+}
+
 
   static async createEmployeeInformation(
     payload: CreateEmployeeInformationPayload,
@@ -270,7 +310,7 @@ class Employees {
       return employeeInformation.toJSON();
     } catch (error: any) {
       console.error('Error creating employee information:', error.message, error);
-      throw new Error(error.message);
+      throw new AppError( 400, 'Failed to create employee information');
     }
   }
 
@@ -300,7 +340,7 @@ class Employees {
       return employeeWorkDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating employee work detail:', error.message, error);
-      throw new Error(error.message);
+      throw new AppError( 400, 'Failed to create employee work detail');
     }
   }
 
@@ -325,7 +365,7 @@ class Employees {
       return employeeRoleMapping.toJSON();
     } catch (error: any) {
       console.error('Error creating employee role mapping:', error.message, error);
-      throw new Error(error.message);
+      throw new AppError(400, 'Failed to create employee role mapping');
     }
   }
 
@@ -352,7 +392,7 @@ class Employees {
       return employeeAddress.toJSON();
     } catch (error: any) {
       console.error('Error creating employee address:', error.message, error);
-      throw new Error(error.message);
+      throw new AppError( 400, 'Failed to create employee address');
     }
   }
 
@@ -377,7 +417,7 @@ class Employees {
       return salaryDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating salary detail:', error.message, error);
-      throw new Error(error.message);
+      throw new AppError( 400, 'Failed to create salary detail');
     }
   }
 
@@ -403,7 +443,7 @@ class Employees {
       return employeeAllowance.toJSON();
     } catch (error: any) {
       console.error('Error creating employee allowance:', error.message, error);
-      throw new Error(error.message);
+      throw new AppError( 400, 'Failed to create employee allowance');
     }
   }
 
@@ -427,7 +467,7 @@ class Employees {
       return bankDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating bank detail:', error.message, error);
-      throw new Error(error.message);
+    throw new AppError( 400, 'Failed to create bank detail');
     }
   }
 
@@ -449,7 +489,7 @@ class Employees {
       return document.toJSON();
     } catch (error: any) {
       console.error('Error creating document:', error.message, error);
-      throw new Error(error.message);
+      throw new AppError(  400, 'Failed to create employee document');
     }
   }
 
@@ -537,190 +577,189 @@ class Employees {
         ],
       });
 
-      return employee ? JSON.parse(JSON.stringify(employee)) : null;
+      return employee ? employee.toJSON() : null;
     } catch (error: any) {
       console.error('Error fetching employee by ID:', error.message);
-      throw new Error(error.message);
+      throw new AppError( 404, 'Failed to fetch employee by ID');
     }
   }
 
-
-/* =======================================================
+  /* =======================================================
    UPDATE EMPLOYEE FUNCTIONS
 ======================================================= */
-static async updateEmployeeInformation(
-  employeeId: string,
-  data: Partial<CreateEmployeeInformationPayload>,
-  transaction: Transaction
-) {
-  try {
-    const result = await employee_information.update(
-      {
-        name: data.name,
-        mobile_number: data.mobile_number,
-        employee_code: data.employee_code,
-        profile_pic: data.profile_pic,
-        marital_status: data.marital_status,
-        nationality: data.nationality,
-        gender: data.gender,
-        emergency_number: data.emergency_number,
-        blood_group: data.blood_group,
-        religion: data.religion,
-        email: data.email,
-        date_of_birth: data.dob,
-        updated_by: data.updatedBy,
-        updated_at: new Date(),
-      },
-      { where: { id: employeeId }, transaction }
-    );
+  static async updateEmployeeInformation(
+    employeeId: string,
+    data: Partial<CreateEmployeeInformationPayload>,
+    transaction: Transaction
+  ) {
+    try {
+      const result = await employee_information.update(
+        {
+          name: data.name,
+          mobile_number: data.mobile_number,
+          employee_code: data.employee_code,
+          profile_pic: data.profile_pic,
+          marital_status: data.marital_status,
+          nationality: data.nationality,
+          gender: data.gender,
+          emergency_number: data.emergency_number,
+          blood_group: data.blood_group,
+          religion: data.religion,
+          email: data.email,
+          date_of_birth: data.dob,
+          updated_by: data.updatedBy,
+          updated_at: new Date(),
+        },
+        { where: { id: employeeId }, transaction }
+      );
 
-    return result;
-  } catch (error: any) {
-    console.error('Error updating employee info:', error.message);
-    throw new Error(error.message);
+      return result;
+    } catch (error: any) {
+      console.error('Error updating employee info:', error.message);
+      throw new AppError( 400, 'Failed to update employee information');
+    }
   }
-}
 
-static async updateEmployeeWorkDetail(
-  employeeId: string,
-  data: Partial<CreateEmployeeWorkDetailPayload>,
-  transaction: Transaction
-) {
-  try {
-    const result = await employee_work_detail.update(
-      {
-        department: data.departmentId,
-        designation: data.designationId,
-        shift: data.shiftId,
-        joining_date: data.joiningDate,
-        work_type: data.workType,
-        work_location: data.workLocation,
-        updated_by: data.updatedBy,
-        updated_at: new Date(),
-      },
-      { where: { emp_id: employeeId }, transaction }
-    );
-    return result;
-  } catch (error: any) {
-    console.error('Error updating employee work detail:', error.message);
-    throw new Error(error.message);
+  static async updateEmployeeWorkDetail(
+    employeeId: string,
+    data: Partial<CreateEmployeeWorkDetailPayload>,
+    transaction: Transaction
+  ) {
+    try {
+      const result = await employee_work_detail.update(
+        {
+          department: data.departmentId,
+          designation: data.designationId,
+          shift: data.shiftId,
+          joining_date: data.joiningDate,
+          work_type: data.workType,
+          work_location: data.workLocation,
+          updated_by: data.updatedBy,
+          updated_at: new Date(),
+        },
+        { where: { emp_id: employeeId }, transaction }
+      );
+      return result;
+    } catch (error: any) {
+      console.error('Error updating employee work detail:', error.message);
+      throw new AppError( 400, 'Failed to update employee work detail');
+    }
   }
-}
 
-static async updateEmployeeAddress(
-  employeeId: string,
-  data: Partial<createEmployeeaddressPayload>,
-  transaction: Transaction
-) {
-  try {
-    const result = await employee_address.update(
-      {
-        permanent_address: data.permanentAddress,
-        current_address: data.currentAddress,
-        pincode: data.pinCode,
-        updated_by: data.updatedBy,
-        updated_at: new Date(),
-      },
-      { where: { emp_id: employeeId }, transaction }
-    );
-    return result;
-  } catch (error: any) {
-    console.error('Error updating employee address:', error.message);
-    throw new Error(error.message);
+  static async updateEmployeeAddress(
+    employeeId: string,
+    data: Partial<createEmployeeaddressPayload>,
+    transaction: Transaction
+  ) {
+    try {
+      const result = await employee_address.update(
+        {
+          permanent_address: data.permanentAddress,
+          current_address: data.currentAddress,
+          pincode: data.pinCode,
+          updated_by: data.updatedBy,
+          updated_at: new Date(),
+        },
+        { where: { emp_id: employeeId }, transaction }
+      );
+      return result;
+    } catch (error: any) {
+      console.error('Error updating employee address:', error.message);
+      throw new AppError( 400, 'Failed to update employee address');
+    }
   }
-}
 
-static async updateSalaryDetail(
-  employeeId: string,
-  data: Partial<CreateSalaryDetailPayload>,
-  transaction: Transaction
-) {
-  try {
-    const result = await employee_salary_information.update(
-      {
-        basic_salary: data.baseSalary,
-        payment_cycle: data.paymentCycle,
-        probation_period: data.probationPeriod,
-        hra: data.hra,
-        updated_by: data.updatedBy,
-        updated_at: new Date(),
-      },
-      { where: { emp_id: employeeId }, transaction }
-    );
-    return result;
-  } catch (error: any) {
-    console.error('Error updating salary detail:', error.message);
-    throw new Error(error.message);
+  static async updateSalaryDetail(
+    employeeId: string,
+    data: Partial<CreateSalaryDetailPayload>,
+    transaction: Transaction
+  ) {
+    try {
+      const result = await employee_salary_information.update(
+        {
+          basic_salary: data.baseSalary,
+          payment_cycle: data.paymentCycle,
+          probation_period: data.probationPeriod,
+          hra: data.hra,
+          updated_by: data.updatedBy,
+          updated_at: new Date(),
+        },
+        { where: { emp_id: employeeId }, transaction }
+      );
+      return result;
+    } catch (error: any) {
+      console.error('Error updating salary detail:', error.message);
+      throw new AppError( 400, 'Failed to update salary detail');
+    }
   }
-}
 
-static async updateBankDetail(
-  employeeId: string,
-  data: Partial<CreateBankDetailPayload>,
-  transaction: Transaction
-) {
-  try {
-    const result = await employee_bank_detail.update(
-      {
-        bank_name: data.bankName,
-        branch_name: data.branchName,
-        account_no: data.accountNumber,
-        ifsc_code: data.ifscCode,
-        updated_by: data.updatedBy,
-        updated_at: new Date(),
-      },
-      { where: { emp_id: employeeId }, transaction }
-    );
-    return result;
-  } catch (error: any) {
-    console.error('Error updating bank detail:', error.message);
-    throw new Error(error.message);
+  static async updateBankDetail(
+    employeeId: string,
+    data: Partial<CreateBankDetailPayload>,
+    transaction: Transaction
+  ) {
+    try {
+      const result = await employee_bank_detail.update(
+        {
+          bank_name: data.bankName,
+          branch_name: data.branchName,
+          account_no: data.accountNumber,
+          ifsc_code: data.ifscCode,
+          updated_by: data.updatedBy,
+          updated_at: new Date(),
+        },
+        { where: { emp_id: employeeId }, transaction }
+      );
+      return result;
+    } catch (error: any) {
+      console.error('Error updating bank detail:', error.message);
+      throw new AppError( 400, 'Failed to update bank detail');
+    }
   }
-}
-static async updateEmployeeAllowance(
-  employeeId: string,
-  data: Partial<CreateEmployeeAllowancePayload>,
-  transaction: Transaction
-) {
-  try {
-    const result = await employee_allowance.update(
-      {
-        allowance_name: data.allowanceName,
-        allowance_amount: data.allowanceAmount,
-        allowance_description: data.allowanceDescription,
-        updated_by: data.updatedBy,
-        updated_at: new Date(),
-      },
-      { where: { emp_id: employeeId }, transaction }
-    );
-    return result;
-  } catch (error: any) {
-    console.error('Error updating employee allowance:', error.message);
-    throw new Error(error.message);
+  static async updateEmployeeAllowance(
+    employeeId: string,
+    data: Partial<CreateEmployeeAllowancePayload>,
+    transaction: Transaction
+  ) {
+    try {
+      const result = await employee_allowance.update(
+        {
+          allowance_name: data.allowanceName,
+          allowance_amount: data.allowanceAmount,
+          allowance_description: data.allowanceDescription,
+          updated_by: data.updatedBy,
+          updated_at: new Date(),
+        },
+        { where: { emp_id: employeeId }, transaction }
+      );
+      return result;
+    } catch (error: any) {
+      console.error('Error updating employee allowance:', error.message);
+      throw new AppError( 400, 'Failed to update employee allowance');
+    }
   }
-}
 
-static async updateDocument(
-  employeeId: string,
-  data: Partial<CreateDocumentPayload>,
-  transaction: Transaction
-) {
-  try {
-    const result = await employee_document.update(
-      {
-        meta_data: data.metaData,
-        document_url: data.documentUrl,
-        updated_by: data.updatedBy,
-        updated_at: new Date(),
-      },
-      { where: { emp_id: employeeId }, transaction }
-    );
-    return result;
-  } catch (error: any) {
-    console.error('Error updating document:', error.message);
-    throw new Error(error.message);
+  static async updateDocument(
+    employeeId: string,
+    data: Partial<CreateDocumentPayload>,
+    transaction: Transaction
+  ) {
+    try {
+      const result = await employee_document.update(
+        {
+          meta_data: data.metaData,
+          document_url: data.documentUrl,
+          updated_by: data.updatedBy,
+          updated_at: new Date(),
+        },
+        { where: { emp_id: employeeId }, transaction }
+      );
+      return result;
+    } catch (error: any) {
+      console.error('Error updating document:', error.message);
+      throw new AppError( 400, 'Failed to update employee document');
+    }
   }
-}
 }
 /* ---------- Helper ---------- */
 function buildSearchConditions(search?: string) {

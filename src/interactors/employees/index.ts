@@ -3,8 +3,8 @@ import { v4 as uuidv4 } from 'uuid';
 import * as bcrypt from 'bcrypt';
 import { AppError } from '@helpers';
 import { constants } from '@config';
-import { employee_information } from '@models';
-import { Auth, Employees } from '@services';
+import { Auth,Employees} from '@services';
+import { Employee, EmployeeListItem } from '@types';
 
 
 interface Payload {
@@ -13,6 +13,7 @@ interface Payload {
   search?: string;
   sort?: string;
   filter?: Filter;
+  workspaceId: string;
 }
 interface Filter {
   departments?: number[];
@@ -85,7 +86,7 @@ interface GetEmployeeByIdPayload {
 }
 
 interface UpdateEmployeePayload {
- personal: {
+  personal: {
     employeeCode?: string;
     mobileNumber?: string;
     profilePic?: string;
@@ -100,7 +101,6 @@ interface UpdateEmployeePayload {
     address?: string;
     dob?: string;
     updated_by: string;
-
   };
   work: {
     departmentId: number;
@@ -146,7 +146,6 @@ interface UpdateEmployeePayload {
   updated_by: string;
 }
 
-
 /**
  * Retrieves a list of employees with pagination and search capabilities.
  *
@@ -164,12 +163,12 @@ interface UpdateEmployeePayload {
 export const getEmployees = async (
   options: Payload
 ): Promise<{
-  page: employee_information[];
+  page: EmployeeListItem[];
   count: number;
   totalCount: number;
 }> => {
   try {
-    const { offset = 0, limit = 10, search = '', sort, filter } = options;
+    const { offset = 0, limit = 10, search = '', sort, filter, workspaceId } = options;
 
     const { EmployeeResult, totalCount } = await Employees.findAll({
       search,
@@ -177,17 +176,19 @@ export const getEmployees = async (
       limit,
       sort,
       filter,
+      workspaceId,
     });
 
-    const updatedEmployeeResult = EmployeeResult.map((employee: any) => {
-      return {
+    const updatedEmployeeResult: EmployeeListItem[] = (EmployeeResult as Employee[]).map(
+      employee => ({
         ...employee,
-        department: employee?.employee_work_details[0]?.department_master_department ?? {},
-        designation: employee?.employee_work_details[0]?.designation_master_designation ?? {},
-        joiningDate: employee?.employee_work_details[0]?.joining_date,
-        workEmail: employee?.employee_work_details[0]?.work_email,
-      };
-    });
+        name: employee.name ?? '',
+        department: employee?.employee_work_details?.[0]?.department_master_department ?? {},
+        designation: employee?.employee_work_details?.[0]?.designation_master_designation ?? {},
+        joiningDate: employee?.employee_work_details?.[0]?.joining_date,
+        workEmail: employee?.email,
+      })
+    );
 
     return {
       page: updatedEmployeeResult,
@@ -195,7 +196,7 @@ export const getEmployees = async (
       totalCount,
     };
   } catch (error: any) {
-    console.error('Departments interactor error:', error.message, error);
+    console.error('Employees interactor error:', error.message, error);
     throw new Error(error.message);
   }
 };
@@ -384,7 +385,9 @@ export const createEmployee = async (payload: CreateEmployeePayload) => {
   }
 };
 
-export const getEmployeeById = async (payload: GetEmployeeByIdPayload) => {
+export const getEmployeeById = async (
+  payload: GetEmployeeByIdPayload & { workspaceId: string }
+) => {
   try {
     const { id } = payload;
 
@@ -392,6 +395,9 @@ export const getEmployeeById = async (payload: GetEmployeeByIdPayload) => {
 
     if (!employee) {
       throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
+    }
+    if (employee.workspace_id !== payload.workspaceId) {
+      throw new AppError(403, 'Access denied', 'EMPLOYEE_ACCESS_DENIED');
     }
 
     let workInfo = employee?.employee_work_details[0] || {};
@@ -432,7 +438,6 @@ export const getEmployeeById = async (payload: GetEmployeeByIdPayload) => {
   }
 };
 
-
 export const editEmployeeById = async (id: string, payload: UpdateEmployeePayload) => {
   const transaction = await sequelize.transaction();
 
@@ -442,28 +447,32 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
       throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
     }
 
+    if (employee.workspace_id !== payload.workspaceId) {
+      throw new AppError(403, 'Access denied', 'EMPLOYEE_ACCESS_DENIED');
+    }
+
     // ✅ 1. Update personal information
     if (payload.personal) {
       await Employees.updateEmployeeInformation(
         id,
         {
-        id: employee.id,
-        userId: employee.user_id,
-        name: payload.personal.name,
-        email: payload.personal.email,
-        mobile_number: payload.personal.mobileNumber,
-        dob: payload.personal.dob,
-        workspaceId: payload.workspaceId,
-        profile_pic: payload.personal.profilePic,
-        emergency_number: payload.personal.emergencyNumber,
-        employee_code: payload.personal.employeeCode,
-        nationality: payload.personal.nationality,
-        blood_group: payload.personal.bloodGroup,
-        marital_status: payload.personal.maritalStatus,
-        gender: payload.personal.gender,
-        religion: payload.personal.religion,
-        createdBy: payload.createdBy,
-        updatedBy: payload.personal.updated_by,
+          id: employee.id,
+          userId: employee.user_id,
+          name: payload.personal.name,
+          email: payload.personal.email,
+          mobile_number: payload.personal.mobileNumber,
+          dob: payload.personal.dob,
+          workspaceId: payload.workspaceId,
+          profile_pic: payload.personal.profilePic,
+          emergency_number: payload.personal.emergencyNumber,
+          employee_code: payload.personal.employeeCode,
+          nationality: payload.personal.nationality,
+          blood_group: payload.personal.bloodGroup,
+          marital_status: payload.personal.maritalStatus,
+          gender: payload.personal.gender,
+          religion: payload.personal.religion,
+          createdBy: payload.createdBy,
+          updatedBy: payload.personal.updated_by,
         },
         transaction
       );
@@ -482,7 +491,7 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
           workLocation: payload.work.workLocation,
           updatedBy: payload.work.updated_by,
         },
-        
+
         transaction
       );
     }
@@ -530,7 +539,6 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
 
     // ✅ 5. Update allowances — simplest way: delete old + reinsert
     if (payload.allowances && payload.allowances.length > 0) {
-
       await Employees.deleteAllowances(id, transaction);
       for (const allowance of payload.allowances) {
         await Employees.createEmployeeAllowance(
@@ -560,7 +568,6 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
             documentUrl: doc.documentUrl,
             createdBy: payload.createdBy,
             updatedBy: doc.updated_by,
-            
           },
           transaction
         );
@@ -575,4 +582,3 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
     throw new AppError(500, 'Employee update failed', 'EMPLOYEE_UPDATE_FAILURE');
   }
 };
-
