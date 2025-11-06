@@ -138,7 +138,7 @@ class Employees {
       });
     } catch (error: any) {
       console.error('Error deleting employee allowances:', error.message);
-     throw new AppError(500, 'Failed to delete employee allowances');
+      throw new AppError(500, 'Failed to delete employee allowances');
     }
   }
   static async deleteDocuments(employeeId: string, transaction: Transaction) {
@@ -149,133 +149,134 @@ class Employees {
       });
     } catch (error: any) {
       console.error('Error deleting employee documents:', error.message);
-      throw new AppError( 500, 'Failed to delete employee documents');
+      throw new AppError(500, 'Failed to delete employee documents');
     }
   }
   /*******  4814fc31-a70f-4f95-96cd-2c0dd7f927b2  *******/
- static async findAll(
-  options: FindAllOptions
-): Promise<{ EmployeeResult: employee_information[]; totalCount: number }> {
-  try {
-    const { search, offset, limit, sort, filter, workspaceId } = options;
+  static async findAll(
+    options: FindAllOptions
+  ): Promise<{ EmployeeResult: employee_information[]; totalCount: number }> {
+    try {
+      const { search, offset, limit, sort, filter, workspaceId } = options;
 
-    // Base where clause with workspace scope
-    const whereClause: any = {
-      is_active: true,
-      is_deleted: false,
-      workspace_id: workspaceId,
-    };
+      // Base where clause with workspace scope
+      const whereClause: any = {
+        is_active: true,
+        is_deleted: false,
+        workspace_id: workspaceId,
+      };
 
-    // Sorting logic
-    const orderClause: any =
-      sort === 'desc' ? [['name', 'desc']] :
-      sort === 'asc' ? [['name', 'asc']] :
-      [['created_at', 'desc']];
+      // Sorting logic
+      const orderClause: any =
+        sort === 'desc'
+          ? [['name', 'desc']]
+          : sort === 'asc'
+            ? [['name', 'asc']]
+            : [['created_at', 'desc']];
 
-    // Search conditions
-    const searchConditions = buildSearchConditions(search);
-    const andConditions: any[] = [];
-    if (searchConditions.length > 0) {
-      andConditions.push(...searchConditions);
-    }
+      // Search conditions
+      const searchConditions = buildSearchConditions(search);
+      const andConditions: any[] = [];
+      if (searchConditions.length > 0) {
+        andConditions.push(...searchConditions);
+      }
 
-    // Include conditions for associations
-    const includeConditions: any[] = [];
+      // Include conditions for associations
+      const includeConditions: any[] = [];
 
-    // Department & Designation filters
-    if (filter?.departments || filter?.designations) {
-      includeConditions.push({
-        model: employee_work_detail,
-        as: 'employee_work_details',
-        where: {
-          ...(filter.departments && { department: { [Op.in]: filter.departments } }),
-          ...(filter.designations && { designation: { [Op.in]: filter.designations } }),
-        },
-        required: true,
-        include: [
-          { model: master_department, as: 'department_master_department', required: false },
-          { model: master_designation, as: 'designation_master_designation', required: false },
-          {
-            attributes: ['id', 'name'],
-            model: workspace_shift,
-            as: 'shift_workspace_shift',
-            required: false,
+      // Department & Designation filters
+      if (filter?.departments || filter?.designations) {
+        includeConditions.push({
+          model: employee_work_detail,
+          as: 'employee_work_details',
+          where: {
+            ...(filter.departments && { department: { [Op.in]: filter.departments } }),
+            ...(filter.designations && { designation: { [Op.in]: filter.designations } }),
           },
-        ],
-      });
-    } else {
-      includeConditions.push({
-        model: employee_work_detail,
-        as: 'employee_work_details',
-        required: false,
-        include: [
-          { model: master_department, as: 'department_master_department', required: false },
-          { model: master_designation, as: 'designation_master_designation', required: false },
-          {
-            attributes: ['id', 'name'],
-            model: workspace_shift,
-            as: 'shift_workspace_shift',
-            required: false,
+          required: true,
+          include: [
+            { model: master_department, as: 'department_master_department', required: false },
+            { model: master_designation, as: 'designation_master_designation', required: false },
+            {
+              attributes: ['id', 'name'],
+              model: workspace_shift,
+              as: 'shift_workspace_shift',
+              required: false,
+            },
+          ],
+        });
+      } else {
+        includeConditions.push({
+          model: employee_work_detail,
+          as: 'employee_work_details',
+          required: false,
+          include: [
+            { model: master_department, as: 'department_master_department', required: false },
+            { model: master_designation, as: 'designation_master_designation', required: false },
+            {
+              attributes: ['id', 'name'],
+              model: workspace_shift,
+              as: 'shift_workspace_shift',
+              required: false,
+            },
+          ],
+        });
+      }
+
+      // Role filters
+      if (filter?.roles) {
+        includeConditions.push({
+          model: employee_role_mapping,
+          as: 'employee_role_mappings',
+          where: {
+            role_id: { [Op.in]: filter.roles },
           },
-        ],
-      });
-    }
+          required: true,
+          include: [
+            { attributes: ['id', 'name'], model: master_user_role, as: 'role', required: false },
+          ],
+        });
+      } else {
+        includeConditions.push({
+          model: employee_role_mapping,
+          as: 'employee_role_mappings',
+          required: false,
+          include: [
+            { attributes: ['id', 'name'], model: master_user_role, as: 'role', required: false },
+          ],
+        });
+      }
 
-    // Role filters
-    if (filter?.roles) {
-      includeConditions.push({
-        model: employee_role_mapping,
-        as: 'employee_role_mappings',
+      // Final query
+      const { count, rows: EmployeeResults } = await employee_information.findAndCountAll({
+        attributes: [
+          'id',
+          'name',
+          'email',
+          'mobile_number',
+          'profile_pic',
+          'is_active',
+          'created_at',
+        ],
+        include: includeConditions,
+        order: orderClause,
         where: {
-          role_id: { [Op.in]: filter.roles },
+          ...whereClause,
+          ...(andConditions.length > 0 && { [Op.and]: andConditions }),
         },
-        required: true,
-        include: [
-          { attributes: ['id', 'name'], model: master_user_role, as: 'role', required: false },
-        ],
+        limit,
+        offset,
       });
-    } else {
-      includeConditions.push({
-        model: employee_role_mapping,
-        as: 'employee_role_mappings',
-        required: false,
-        include: [
-          { attributes: ['id', 'name'], model: master_user_role, as: 'role', required: false },
-        ],
-      });
+
+      return {
+        EmployeeResult: EmployeeResults.map(emp => emp.toJSON()),
+        totalCount: count,
+      };
+    } catch (error: any) {
+      console.error(null, 'Employees service error', error);
+      throw new AppError(500, 'Failed to fetch employees list');
     }
-
-    // Final query
-    const { count, rows: EmployeeResults } = await employee_information.findAndCountAll({
-      attributes: [
-        'id',
-        'name',
-        'email',
-        'mobile_number',
-        'profile_pic',
-        'is_active',
-        'created_at',
-      ],
-      include: includeConditions,
-      order: orderClause,
-      where: {
-        ...whereClause,
-        ...(andConditions.length > 0 && { [Op.and]: andConditions }),
-      },
-      limit,
-      offset,
-    });
-
-    return {
-      EmployeeResult: EmployeeResults.map(emp => emp.toJSON()),
-      totalCount: count,
-    };
-  } catch (error: any) {
-    console.error(null, 'Employees service error', error);
-   throw new AppError( 500, 'Failed to fetch employees list');
   }
-}
-
 
   static async createEmployeeInformation(
     payload: CreateEmployeeInformationPayload,
@@ -310,7 +311,7 @@ class Employees {
       return employeeInformation.toJSON();
     } catch (error: any) {
       console.error('Error creating employee information:', error.message, error);
-      throw new AppError( 400, 'Failed to create employee information');
+      throw new AppError(400, 'Failed to create employee information');
     }
   }
 
@@ -340,7 +341,7 @@ class Employees {
       return employeeWorkDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating employee work detail:', error.message, error);
-      throw new AppError( 400, 'Failed to create employee work detail');
+      throw new AppError(400, 'Failed to create employee work detail');
     }
   }
 
@@ -392,7 +393,7 @@ class Employees {
       return employeeAddress.toJSON();
     } catch (error: any) {
       console.error('Error creating employee address:', error.message, error);
-      throw new AppError( 400, 'Failed to create employee address');
+      throw new AppError(400, 'Failed to create employee address');
     }
   }
 
@@ -417,7 +418,7 @@ class Employees {
       return salaryDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating salary detail:', error.message, error);
-      throw new AppError( 400, 'Failed to create salary detail');
+      throw new AppError(400, 'Failed to create salary detail');
     }
   }
 
@@ -443,7 +444,7 @@ class Employees {
       return employeeAllowance.toJSON();
     } catch (error: any) {
       console.error('Error creating employee allowance:', error.message, error);
-      throw new AppError( 400, 'Failed to create employee allowance');
+      throw new AppError(400, 'Failed to create employee allowance');
     }
   }
 
@@ -467,7 +468,7 @@ class Employees {
       return bankDetail.toJSON();
     } catch (error: any) {
       console.error('Error creating bank detail:', error.message, error);
-    throw new AppError( 400, 'Failed to create bank detail');
+      throw new AppError(400, 'Failed to create bank detail');
     }
   }
 
@@ -489,7 +490,7 @@ class Employees {
       return document.toJSON();
     } catch (error: any) {
       console.error('Error creating document:', error.message, error);
-      throw new AppError(  400, 'Failed to create employee document');
+      throw new AppError(400, 'Failed to create employee document');
     }
   }
 
@@ -580,7 +581,7 @@ class Employees {
       return employee ? employee.toJSON() : null;
     } catch (error: any) {
       console.error('Error fetching employee by ID:', error.message);
-      throw new AppError( 404, 'Failed to fetch employee by ID');
+      throw new AppError(404, 'Failed to fetch employee by ID');
     }
   }
 
@@ -616,7 +617,7 @@ class Employees {
       return result;
     } catch (error: any) {
       console.error('Error updating employee info:', error.message);
-      throw new AppError( 400, 'Failed to update employee information');
+      throw new AppError(400, 'Failed to update employee information');
     }
   }
 
@@ -642,7 +643,7 @@ class Employees {
       return result;
     } catch (error: any) {
       console.error('Error updating employee work detail:', error.message);
-      throw new AppError( 400, 'Failed to update employee work detail');
+      throw new AppError(400, 'Failed to update employee work detail');
     }
   }
 
@@ -665,7 +666,7 @@ class Employees {
       return result;
     } catch (error: any) {
       console.error('Error updating employee address:', error.message);
-      throw new AppError( 400, 'Failed to update employee address');
+      throw new AppError(400, 'Failed to update employee address');
     }
   }
 
@@ -689,7 +690,7 @@ class Employees {
       return result;
     } catch (error: any) {
       console.error('Error updating salary detail:', error.message);
-      throw new AppError( 400, 'Failed to update salary detail');
+      throw new AppError(400, 'Failed to update salary detail');
     }
   }
 
@@ -713,7 +714,7 @@ class Employees {
       return result;
     } catch (error: any) {
       console.error('Error updating bank detail:', error.message);
-      throw new AppError( 400, 'Failed to update bank detail');
+      throw new AppError(400, 'Failed to update bank detail');
     }
   }
   static async updateEmployeeAllowance(
@@ -735,7 +736,7 @@ class Employees {
       return result;
     } catch (error: any) {
       console.error('Error updating employee allowance:', error.message);
-      throw new AppError( 400, 'Failed to update employee allowance');
+      throw new AppError(400, 'Failed to update employee allowance');
     }
   }
 
@@ -757,7 +758,7 @@ class Employees {
       return result;
     } catch (error: any) {
       console.error('Error updating document:', error.message);
-      throw new AppError( 400, 'Failed to update employee document');
+      throw new AppError(400, 'Failed to update employee document');
     }
   }
 }

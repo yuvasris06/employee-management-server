@@ -14,7 +14,7 @@ export async function VIEW_EMPLOYEE(request: FastifyRequest, reply: FastifyReply
     // -----------------------------
     //  INTERACTOR
     // -----------------------------
-       const result = await getEmployeeById({ id, workspaceId });
+    const result = await getEmployeeById({ id, workspaceId });
     // -----------------------------
     //  RESPONSE
     // -----------------------------

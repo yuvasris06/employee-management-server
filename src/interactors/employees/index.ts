@@ -3,9 +3,8 @@ import { v4 as uuidv4 } from 'uuid';
 import * as bcrypt from 'bcrypt';
 import { AppError } from '@helpers';
 import { constants } from '@config';
-import { Auth,Employees} from '@services';
+import { Auth, Employees } from '@services';
 import { Employee, EmployeeListItem } from '@types';
-
 
 interface Payload {
   offset?: number;
