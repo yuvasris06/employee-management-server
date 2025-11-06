@@ -390,13 +390,10 @@ export const getEmployeeById = async (
   try {
     const { id } = payload;
 
-    const employee = await Employees.findById(id);
+    const employee = await Employees.findById(id, payload.workspaceId);
 
     if (!employee) {
       throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
-    }
-    if (employee.workspace_id !== payload.workspaceId) {
-      throw new AppError(403, 'Access denied', 'EMPLOYEE_ACCESS_DENIED');
     }
 
     let workInfo = employee?.employee_work_details[0] || {};
@@ -441,13 +438,9 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
   const transaction = await sequelize.transaction();
 
   try {
-    const employee = await Employees.findById(id);
+    const employee = await Employees.findById(id, payload.workspaceId);
     if (!employee) {
       throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
-    }
-
-    if (employee.workspace_id !== payload.workspaceId) {
-      throw new AppError(403, 'Access denied', 'EMPLOYEE_ACCESS_DENIED');
     }
 
     // ✅ 1. Update personal information
