@@ -10,7 +10,7 @@ export async function EDIT_EMPLOYEE(request: FastifyRequest, reply: FastifyReply
     // -----------------------------
     const { id } = request.params as { id: string };
 
-    // Extract workspaceId & user info from token (same as create.ts)
+    // Extract workspaceId & user info from token
     const { workspaceId, decodedToken, ...rest } = postRequestInfo(request);
 
     // -----------------------------

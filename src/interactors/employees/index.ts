@@ -463,7 +463,6 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
           marital_status: payload.personal.maritalStatus,
           gender: payload.personal.gender,
           religion: payload.personal.religion,
-          createdBy: payload.createdBy,
           updatedBy: payload.personal.updated_by,
         },
         transaction
@@ -523,46 +522,50 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
           branchName: payload.salary.branchName,
           accountNumber: payload.salary.accountNumber,
           ifscCode: payload.salary.ifscCode,
-          updatedBy: payload.updated_by,
+          updatedBy: payload.salary.updated_by,
         },
         transaction
       );
     }
 
     // ✅ 5. Update allowances — simplest way: delete old + reinsert
-    if (payload.allowances && payload.allowances.length > 0) {
+    if (payload.allowances) {
       await Employees.deleteAllowances(id, transaction);
-      for (const allowance of payload.allowances) {
-        await Employees.createEmployeeAllowance(
-          {
-            id: uuidv4(),
-            employeeId: id,
-            allowanceName: allowance.allowanceName,
-            allowanceAmount: allowance.allowanceAmount,
-            allowanceDescription: allowance.allowanceDescription,
-            createdBy: payload.createdBy,
-            updatedBy: allowance.updated_by,
-          },
-          transaction
-        );
+      if (payload.allowances.length > 0) {
+        for (const allowance of payload.allowances) {
+          await Employees.createEmployeeAllowance(
+            {
+              id: uuidv4(),
+              employeeId: id,
+              allowanceName: allowance.allowanceName,
+              allowanceAmount: allowance.allowanceAmount,
+              allowanceDescription: allowance.allowanceDescription,
+              createdBy: payload.createdBy,
+              updatedBy: allowance.updated_by,
+            },
+            transaction
+          );
+        }
       }
     }
 
     // ✅ 6. Update documents — delete old + reinsert
-    if (payload.documents && payload.documents.length > 0) {
+    if (payload.documents) {
       await Employees.deleteDocuments(id, transaction);
-      for (const doc of payload.documents) {
-        await Employees.createDocument(
-          {
-            id: uuidv4(),
-            employeeId: id,
-            metaData: doc.metaData,
-            documentUrl: doc.documentUrl,
-            createdBy: payload.createdBy,
-            updatedBy: doc.updated_by,
-          },
-          transaction
-        );
+      if (payload.documents.length > 0) {
+        for (const doc of payload.documents) {
+          await Employees.createDocument(
+            {
+              id: uuidv4(),
+              employeeId: id,
+              metaData: doc.metaData,
+              documentUrl: doc.documentUrl,
+              createdBy: payload.createdBy,
+              updatedBy: doc.updated_by,
+            },
+            transaction
+          );
+        }
       }
     }
 
@@ -572,5 +575,25 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
     await transaction.rollback();
     console.error('Employee update failed:', error);
     throw new AppError(500, 'Employee update failed', 'EMPLOYEE_UPDATE_FAILURE');
+  }
+};
+
+export const deleteEmployeeById = async (
+  id: string,
+  payload: { workspaceId: string; deleted_by: string }
+) => {
+  try {
+    const { workspaceId, deleted_by } = payload;
+
+    const employee = await Employees.findById(id, workspaceId);
+
+    if (!employee) {
+      throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
+    }
+    await Employees.softDeleteEmployee(id, deleted_by);
+
+    return { employeeId: id, message: 'Employee soft deleted successfully' };
+  } catch (error: any) {
+    throw new AppError(500, 'Employee soft delete failed', 'EMPLOYEE_DELETE_FAILURE');
   }
 };
