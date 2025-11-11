@@ -3,7 +3,10 @@ import { Logger, handleResponse, responseType } from '@helpers';
 import { getMasterUserRoles } from '@interactors';
 import { queryRequestInfo } from '@mappers';
 
-export async function GET_MASTER_USER_ROLES (request: FastifyRequest, reply: FastifyReply): Promise<void> {
+export async function GET_MASTER_USER_ROLES(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
   try {
     // -----------------------------
     //  MAPPER
@@ -13,14 +16,14 @@ export async function GET_MASTER_USER_ROLES (request: FastifyRequest, reply: Fas
     // -----------------------------
     //  INTERACTOR
     // -----------------------------
-   const result = await getMasterUserRoles();
+    const result = await getMasterUserRoles();
     // -----------------------------
     //  RESPONSE
     // -----------------------------
     return handleResponse(request, reply, responseType.OK, {
-       data: {
-    masterUserRoles: result,
-  },
+      data: {
+        masterUserRoles: result,
+      },
     });
   } catch (error: any) {
     Logger.error(request, error.message, error);

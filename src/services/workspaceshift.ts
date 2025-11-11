@@ -1,5 +1,4 @@
 import { workspace_shift } from '@models';
-   
 
 export class WorkspaceShiftService {
   static async getAll(): Promise<object[]> {

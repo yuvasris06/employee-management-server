@@ -1,6 +1,5 @@
 import { MasterUserRoleService } from '@services';
 
-
 /*
  * Retrieves all master user roles from the database.
  *
