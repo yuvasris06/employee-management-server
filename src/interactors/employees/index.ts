@@ -581,3 +581,23 @@ export const editEmployeeById = async (id: string, payload: UpdateEmployeePayloa
     throw new AppError(500, 'Employee update failed', 'EMPLOYEE_UPDATE_FAILURE');
   }
 };
+
+export const deleteEmployeeById = async (
+  id: string,
+  payload: { workspaceId: string; deleted_by: string }
+) => {
+  try {
+    const { workspaceId, deleted_by } = payload;
+
+    const employee = await Employees.findById(id, workspaceId);
+
+    if (!employee) {
+      throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
+    }
+    await Employees.softDeleteEmployee(id, deleted_by);
+
+    return { employeeId: id, message: 'Employee soft deleted successfully' };
+  } catch (error: any) {
+    throw new AppError(500, 'Employee soft delete failed', 'EMPLOYEE_DELETE_FAILURE');
+  }
+};

@@ -5,3 +5,6 @@ export * from './upload';
 export * from './redis';
 export * from './workspace';
 export * from './employees';
+export * from './mastergender';
+export * from './workspaceshift';
+export * from './masterUserRole';

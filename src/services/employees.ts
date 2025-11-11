@@ -765,6 +765,24 @@ class Employees {
       throw new Error(error.message);
     }
   }
+
+  static async softDeleteEmployee(id: string, deletedBy: string) {
+    try {
+      return await employee_information.update(
+        {
+          is_deleted: true,
+          deleted_by: deletedBy,
+          deleted_at: new Date(),
+        },
+        {
+          where: { id },
+        }
+      );
+    } catch (error: any) {
+      console.error('Error on Soft Deleting a Employee:', error.message);
+      throw new Error(error.message);
+    }
+  }
 }
 /* ---------- Helper ---------- */
 function buildSearchConditions(search?: string) {
