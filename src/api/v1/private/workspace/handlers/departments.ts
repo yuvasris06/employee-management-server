@@ -13,7 +13,7 @@ export async function GET_DEPARTMENTS(request: FastifyRequest, reply: FastifyRep
     //  INTERACTOR
     // -----------------------------
     const departments = await getWorkspaceDepartments(workspaceId);
-    console.log('departments:', departments)
+    console.log('departments:', departments);
     // -----------------------------
     //  RESPONSE
     // -----------------------------
@@ -29,5 +29,3 @@ export async function GET_DEPARTMENTS(request: FastifyRequest, reply: FastifyRep
     });
   }
 }
-
-

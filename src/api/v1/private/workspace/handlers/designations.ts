@@ -3,7 +3,10 @@ import { Logger, handleResponse, responseType } from '@helpers';
 import { queryRequestInfo } from '@mappers';
 import { getWorkspaceDesignations } from '@interactors';
 
-export async function GET_DESIGNATIONS(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+export async function GET_DESIGNATIONS(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
   try {
     // -----------------------------
     //  MAPPER
@@ -28,5 +31,3 @@ export async function GET_DESIGNATIONS(request: FastifyRequest, reply: FastifyRe
     });
   }
 }
-
-

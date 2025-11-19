@@ -420,7 +420,11 @@ const mapEmployeeCreationError = (error: any): AppError => {
       return new AppError(400, 'Selected department is invalid or inactive', 'INVALID_DEPARTMENT');
     }
     if (constraintPath.includes('designation')) {
-      return new AppError(400, 'Selected designation is invalid or inactive', 'INVALID_DESIGNATION');
+      return new AppError(
+        400,
+        'Selected designation is invalid or inactive',
+        'INVALID_DESIGNATION'
+      );
     }
     if (constraintPath.includes('shift')) {
       return new AppError(400, 'Selected shift is invalid or inactive', 'INVALID_SHIFT');

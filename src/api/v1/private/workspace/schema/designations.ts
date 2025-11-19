@@ -14,5 +14,3 @@ export const GET_DESIGNATIONS = {
   headers: Schema.ref('commonHeaders').valueOf() as JSONSchema,
   response: makeResponseSchema(designationsResponse),
 };
-
-

@@ -1,7 +1,6 @@
 import { makeResponseSchema } from '@helpers';
 import Schema, { JSONSchema } from 'fluent-json-schema';
 
-
 const getMasterGenderResponses: JSONSchema = Schema.object()
   .prop(
     'masterGenders',

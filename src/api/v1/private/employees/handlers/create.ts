@@ -3,10 +3,7 @@ import { AppError, Logger, handleResponse, responseType } from '@helpers';
 import { createEmployee } from '@interactors';
 import { postRequestInfo } from '@mappers';
 
-export async function CREATE_EMPLOYEE(
-  request: FastifyRequest,
-  reply: FastifyReply
-): Promise<void> {
+export async function CREATE_EMPLOYEE(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------
     //  MAPPERS

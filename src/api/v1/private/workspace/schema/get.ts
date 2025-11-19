@@ -7,8 +7,7 @@ const getWorkspaceResponses: JSONSchema = Schema.object()
   .valueOf() as JSONSchema;
 
 export const GET_LOGO = {
-  description:
-    'Returns the workspace logo for the provided workspace id.',
+  description: 'Returns the workspace logo for the provided workspace id.',
   tags: ['WORKSPACE'],
   headers: Schema.ref('commonHeaders').valueOf() as JSONSchema,
   response: makeResponseSchema(getWorkspaceResponses),

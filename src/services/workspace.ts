@@ -68,7 +68,7 @@ class Workspace {
       });
 
       const rows = mappings as unknown as DepartmentRow[];
-      return rows.map((m) => ({ id: m.department.id, name: m.department.name }));
+      return rows.map(m => ({ id: m.department.id, name: m.department.name }));
     } catch (error: unknown) {
       const err = error as Error & { message: string };
       console.error('Workspace error:', err.message, error);
@@ -102,7 +102,7 @@ class Workspace {
       });
 
       const rows = mappings as unknown as DesignationRow[];
-      return rows.map((m) => ({ id: m.designation.id, name: m.designation.name }));
+      return rows.map(m => ({ id: m.designation.id, name: m.designation.name }));
     } catch (error: unknown) {
       const err = error as Error & { message: string };
       console.error('Workspace error:', err.message, error);

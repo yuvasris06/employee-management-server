@@ -1,6 +1,5 @@
 import { master_user_role } from '@models';
 
-
 export class MasterUserRoleService {
   /**
    * Get all active roles

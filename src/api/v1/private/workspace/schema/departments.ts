@@ -14,5 +14,3 @@ export const GET_DEPARTMENTS = {
   headers: Schema.ref('commonHeaders').valueOf() as JSONSchema,
   response: makeResponseSchema(departmentsResponse),
 };
-
-

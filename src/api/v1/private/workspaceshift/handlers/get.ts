@@ -3,12 +3,15 @@ import { Logger, handleResponse, responseType } from '@helpers';
 import { getWorkspaceShifts } from '@interactors';
 import { queryRequestInfo } from '@mappers';
 
-export async function GET_WORKSPACE_SHIFT(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+export async function GET_WORKSPACE_SHIFT(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
   try {
     // -----------------------------
-    //  MAPPER 
+    //  MAPPER
     // -----------------------------
-    queryRequestInfo(request); 
+    queryRequestInfo(request);
     // -----------------------------
     //  INTERACTOR
     // -----------------------------

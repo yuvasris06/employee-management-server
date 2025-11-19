@@ -582,7 +582,7 @@ class Employees {
               },
               { model: workspace_shift, as: 'shift_workspace_shift', attributes: ['id', 'name'] },
             ],
-           attributes: ['id', 'joining_date', 'work_type', 'work_location', 'is_active'],
+            attributes: ['id', 'joining_date', 'work_type', 'work_location', 'is_active'],
           },
           {
             model: employee_salary_information,
@@ -824,7 +824,11 @@ function buildSearchConditions(search?: string) {
   if (!search) return [];
   return [
     {
-      [Op.or]: [{ name: { [Op.iLike]: `%${search}%` } }, { email: { [Op.iLike]: `%${search}%` } }, { employee_code: { [Op.iLike]: `%${search}%` } }],
+      [Op.or]: [
+        { name: { [Op.iLike]: `%${search}%` } },
+        { email: { [Op.iLike]: `%${search}%` } },
+        { employee_code: { [Op.iLike]: `%${search}%` } },
+      ],
     },
   ];
 }
