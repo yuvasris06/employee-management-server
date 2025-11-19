@@ -1,15 +1,14 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { Logger, handleResponse, responseType } from '@helpers';
 import { getEmployeeById } from '@interactors';
-import { postRequestInfo } from '@mappers';
+import { paramsRequestInfo } from '@mappers';
 
 export async function VIEW_EMPLOYEE(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------
     //  MAPPERS
     // -----------------------------
-    const { id } = request.params as { id: string };
-    const { workspaceId } = postRequestInfo(request);
+    const { id, workspaceId } = paramsRequestInfo(request);
 
     // -----------------------------
     //  INTERACTOR

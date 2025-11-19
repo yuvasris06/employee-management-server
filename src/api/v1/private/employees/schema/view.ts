@@ -29,6 +29,7 @@ export const VIEW_EMPLOYEE = {
           .prop('id', Schema.string().format('uuid'))
           .prop('joining_date', Schema.string())
           .prop('work_type', Schema.string())
+          .prop('workLocation', Schema.string())
           .prop('workEmail', Schema.string())
           .prop('is_active', Schema.boolean())
           .prop('role', Schema.object().prop('id', Schema.number()).prop('name', Schema.string()))

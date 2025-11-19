@@ -8,7 +8,7 @@ const getWorkspaceResponses: JSONSchema = Schema.object()
 
 export const GET_LOGO = {
   description:
-    'The purpose of this schema is to define the structure and constraints for an API endpoint that gets all departments.',
+    'Returns the workspace logo for the provided workspace id.',
   tags: ['WORKSPACE'],
   headers: Schema.ref('commonHeaders').valueOf() as JSONSchema,
   response: makeResponseSchema(getWorkspaceResponses),

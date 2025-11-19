@@ -181,11 +181,13 @@ export const getEmployees = async (
     const updatedEmployeeResult: EmployeeListItem[] = (EmployeeResult as Employee[]).map(
       employee => ({
         ...employee,
+        employeeCode: employee.employee_code,
         name: employee.name ?? '',
         department: employee?.employee_work_details?.[0]?.department_master_department ?? {},
         designation: employee?.employee_work_details?.[0]?.designation_master_designation ?? {},
         joiningDate: employee?.employee_work_details?.[0]?.joining_date,
         workEmail: employee?.email,
+        workLocation: employee?.employee_work_details?.[0]?.work_location,
       })
     );
 
@@ -216,6 +218,7 @@ export const getEmployees = async (
  * @throws {AppError} Throws an error if there's an issue with creating the employee.
  */
 export const createEmployee = async (payload: CreateEmployeePayload) => {
+  await validateUniqueFields(payload);
   const transaction = await sequelize.transaction();
 
   try {
@@ -380,7 +383,92 @@ export const createEmployee = async (payload: CreateEmployeePayload) => {
   } catch (error: any) {
     await transaction.rollback();
     console.error('Employee creation failed:', error);
-    throw new AppError(500, 'Employee creation failed', 'EMPLOYEE_CREATE_FAILURE');
+    throw mapEmployeeCreationError(error);
+  }
+};
+
+const mapEmployeeCreationError = (error: any): AppError => {
+  if (error instanceof AppError) {
+    return error;
+  }
+
+  const errorName = error?.name ?? '';
+  const normalizePath = (value?: string) => value?.toLowerCase() ?? '';
+  const constraintPath =
+    normalizePath(error?.errors?.[0]?.path) ||
+    normalizePath(error?.errors?.[0]?.message) ||
+    normalizePath(error?.index);
+
+  if (errorName === 'SequelizeUniqueConstraintError') {
+    if (constraintPath.includes('employee_code')) {
+      return new AppError(409, 'Employee code must be unique', 'EMPLOYEE_CODE_EXISTS');
+    }
+    if (constraintPath.includes('mobile') || constraintPath.includes('phone')) {
+      return new AppError(409, 'Mobile number already exists', 'EMPLOYEE_MOBILE_EXISTS');
+    }
+    if (constraintPath.includes('email')) {
+      return new AppError(409, 'Email address already exists', 'EMPLOYEE_EMAIL_EXISTS');
+    }
+    if (constraintPath.includes('account_number')) {
+      return new AppError(409, 'Bank account number already exists', 'EMPLOYEE_ACCOUNT_EXISTS');
+    }
+    return new AppError(409, 'Duplicate value detected', 'EMPLOYEE_DUPLICATE');
+  }
+
+  if (errorName === 'SequelizeForeignKeyConstraintError') {
+    if (constraintPath.includes('department')) {
+      return new AppError(400, 'Selected department is invalid or inactive', 'INVALID_DEPARTMENT');
+    }
+    if (constraintPath.includes('designation')) {
+      return new AppError(400, 'Selected designation is invalid or inactive', 'INVALID_DESIGNATION');
+    }
+    if (constraintPath.includes('shift')) {
+      return new AppError(400, 'Selected shift is invalid or inactive', 'INVALID_SHIFT');
+    }
+    if (constraintPath.includes('role')) {
+      return new AppError(400, 'Selected role is invalid or inactive', 'INVALID_ROLE');
+    }
+    return new AppError(400, 'One or more references are invalid', 'INVALID_REFERENCE');
+  }
+
+  if (errorName === 'SequelizeValidationError') {
+    const validationMessage =
+      error?.errors?.map((err: any) => err.message).join(', ') || 'Validation failed';
+    return new AppError(400, validationMessage, 'VALIDATION_ERROR');
+  }
+
+  return new AppError(500, error?.message || 'Employee creation failed', 'EMPLOYEE_CREATE_FAILURE');
+};
+
+const validateUniqueFields = async (payload: CreateEmployeePayload) => {
+  const {
+    personal: { email, mobileNumber, employeeCode },
+    salary: { accountNumber },
+  } = payload;
+
+  if (employeeCode) {
+    const exists = await Employees.findByEmployeeCode(employeeCode);
+    if (exists) {
+      throw new AppError(409, 'Employee code must be unique', 'EMPLOYEE_CODE_EXISTS');
+    }
+  }
+  if (mobileNumber) {
+    const exists = await Employees.findByMobile(mobileNumber);
+    if (exists) {
+      throw new AppError(409, 'Mobile number already exists', 'EMPLOYEE_MOBILE_EXISTS');
+    }
+  }
+  if (email) {
+    const exists = await Employees.findByEmail(email);
+    if (exists) {
+      throw new AppError(409, 'Email address already exists', 'EMPLOYEE_EMAIL_EXISTS');
+    }
+  }
+  if (accountNumber) {
+    const exists = await Employees.findByAccountNumber(accountNumber);
+    if (exists) {
+      throw new AppError(409, 'Bank account number already exists', 'EMPLOYEE_ACCOUNT_EXISTS');
+    }
   }
 };
 
@@ -403,6 +491,7 @@ export const getEmployeeById = async (
     workInfo = {
       ...workInfo,
       workEmail: employee?.email,
+      workLocation: workInfo?.work_location,
       role: employee?.employee_role_mappings[0]?.role || {},
       department: workInfo?.department_master_department || {},
       designation: workInfo?.designation_master_designation || {},

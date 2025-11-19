@@ -27,6 +27,7 @@ interface Employee {
   id: string;
   name?: string;
   email: string;
+  employee_code?: string;
   mobile_number?: string | null;
   profile_pic?: string | null;
   is_active: boolean;
@@ -40,6 +41,8 @@ interface EmployeeListItem extends Employee {
   designation: Designation;
   joiningDate?: string;
   workEmail?: string;
+  workLocation?: string;
+  employeeCode?: string;
 }
 
 export { Employee, EmployeeListItem };

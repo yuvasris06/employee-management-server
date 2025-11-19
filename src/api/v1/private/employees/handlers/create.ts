@@ -1,9 +1,12 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { Logger, handleResponse, responseType } from '@helpers';
+import { AppError, Logger, handleResponse, responseType } from '@helpers';
 import { createEmployee } from '@interactors';
 import { postRequestInfo } from '@mappers';
 
-export async function CREATE_EMPLOYEE(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+export async function CREATE_EMPLOYEE(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
   try {
     // -----------------------------
     //  MAPPERS
@@ -25,6 +28,17 @@ export async function CREATE_EMPLOYEE(request: FastifyRequest, reply: FastifyRep
     //  ERROR HANDLING
     // -----------------------------
     Logger.error(request, error.message, error);
+
+    if (error instanceof AppError) {
+      return reply.status(error.statusCode).send({
+        isError: true,
+        message: error.message,
+        code: error.code,
+        origin: request.url,
+        timestamp: new Date(),
+      });
+    }
+
     return handleResponse(request, reply, responseType?.INTERNAL_SERVER_ERROR, {
       error: {
         message: error?.message || 'Employee creation failed',

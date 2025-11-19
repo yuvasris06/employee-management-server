@@ -129,6 +129,40 @@ interface Filter {
    EMPLOYEES SERVICE
 ======================================================= */
 class Employees {
+  static async findByEmployeeCode(employeeCode: string) {
+    return employee_information.findOne({
+      where: {
+        employee_code: employeeCode,
+        is_deleted: false,
+      },
+    });
+  }
+
+  static async findByMobile(mobileNumber: string) {
+    return employee_information.findOne({
+      where: {
+        mobile_number: mobileNumber,
+        is_deleted: false,
+      },
+    });
+  }
+
+  static async findByEmail(email: string) {
+    return employee_information.findOne({
+      where: {
+        email,
+        is_deleted: false,
+      },
+    });
+  }
+
+  static async findByAccountNumber(accountNumber: string) {
+    return employee_bank_detail.findOne({
+      where: {
+        account_no: accountNumber,
+      },
+    });
+  }
   static async deleteAllowances(employeeId: string, transaction: Transaction) {
     try {
       await employee_allowance.destroy({
@@ -253,6 +287,7 @@ class Employees {
           'name',
           'email',
           'mobile_number',
+          'employee_code',
           'profile_pic',
           'is_active',
           'created_at',
@@ -547,7 +582,7 @@ class Employees {
               },
               { model: workspace_shift, as: 'shift_workspace_shift', attributes: ['id', 'name'] },
             ],
-            attributes: ['id', 'joining_date', 'work_type', 'is_active'],
+           attributes: ['id', 'joining_date', 'work_type', 'work_location', 'is_active'],
           },
           {
             model: employee_salary_information,
@@ -789,7 +824,7 @@ function buildSearchConditions(search?: string) {
   if (!search) return [];
   return [
     {
-      [Op.or]: [{ name: { [Op.iLike]: `%${search}%` } }, { email: { [Op.iLike]: `%${search}%` } }],
+      [Op.or]: [{ name: { [Op.iLike]: `%${search}%` } }, { email: { [Op.iLike]: `%${search}%` } }, { employee_code: { [Op.iLike]: `%${search}%` } }],
     },
   ];
 }
