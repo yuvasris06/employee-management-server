@@ -302,7 +302,6 @@ export const createAsset = async (payload: CreateAssetPayload) => {
       console.error('Error during rollback:', rollbackError);
     }
 
-
     throw mapAssetCreationError(error);
   }
 };
