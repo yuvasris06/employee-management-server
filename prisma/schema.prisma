@@ -51,6 +51,16 @@ model users {
   master_user_statuses                                                      master_user_statuses?         @relation(fields: [status], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users_users_updated_byTousers                                             users?                        @relation("users_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   other_users_users_updated_byTousers                                       users[]                       @relation("users_updated_byTousers")
+  asset_images_asset_images_created_byTousers                               asset_images[]                @relation("asset_images_created_byTousers")
+  asset_images_asset_images_deleted_byTousers                               asset_images[]                @relation("asset_images_deleted_byTousers")
+  asset_images_asset_images_updated_byTousers                               asset_images[]                @relation("asset_images_updated_byTousers")
+  asset_user_informations_asset_user_informations_assigned_byTousers        asset_user_informations[]     @relation("asset_user_informations_assigned_byTousers")
+  asset_user_informations_asset_user_informations_created_byTousers         asset_user_informations[]     @relation("asset_user_informations_created_byTousers")
+  asset_user_informations_asset_user_informations_deleted_byTousers         asset_user_informations[]     @relation("asset_user_informations_deleted_byTousers")
+  asset_user_informations_asset_user_informations_updated_byTousers         asset_user_informations[]     @relation("asset_user_informations_updated_byTousers")
+  assets_informations_assets_informations_created_byTousers                 assets_informations[]         @relation("assets_informations_created_byTousers")
+  assets_informations_assets_informations_deleted_byTousers                 assets_informations[]         @relation("assets_informations_deleted_byTousers")
+  assets_informations_assets_informations_updated_byTousers                 assets_informations[]         @relation("assets_informations_updated_byTousers")
   employee_address_employee_address_created_byTousers                       employee_address[]            @relation("employee_address_created_byTousers")
   employee_address_employee_address_deleted_byTousers                       employee_address[]            @relation("employee_address_deleted_byTousers")
   employee_address_employee_address_updated_byTousers                       employee_address[]            @relation("employee_address_updated_byTousers")
@@ -93,42 +103,44 @@ model users {
 }
 
 model employee_informations {
-  id                                            String                        @id @db.Uuid
-  user_id                                       String                        @db.Uuid
-  workspace_id                                  String?                       @db.Uuid
-  name                                          String?                       @db.VarChar(255)
-  gender                                        Int?
-  email                                         String?                       @unique @db.VarChar(255)
-  mobile_number                                 String?                       @unique @db.VarChar(255)
-  profile_pic                                   String?                       @db.VarChar(255)
-  is_active                                     Boolean?                      @default(true)
-  is_deleted                                    Boolean?                      @default(false)
-  created_by                                    String?                       @db.Uuid
-  created_at                                    DateTime?                     @db.Timestamp(6)
-  updated_by                                    String?                       @db.Uuid
-  updated_at                                    DateTime?                     @db.Timestamp(6)
-  deleted_by                                    String?                       @db.Uuid
-  deleted_at                                    DateTime?                     @db.Timestamp(6)
-  emergency_number                              String?                       @unique @db.VarChar(255)
-  nationality                                   String?                       @db.VarChar(255)
-  blood_group                                   String?                       @db.VarChar(255)
-  marital_status                                String?                       @db.VarChar(255)
-  religion                                      String?                       @db.VarChar(255)
-  date_of_birth                                 DateTime?                     @db.Date
-  employee_code                                 String?                       @unique @db.VarChar(255)
-  employee_address                              employee_address[]
-  employee_allowances                           employee_allowances[]
-  employee_bank_details                         employee_bank_details[]
-  employee_documents                            employee_documents[]
-  users_employee_informations_created_byTousers users?                        @relation("employee_informations_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  users_employee_informations_deleted_byTousers users?                        @relation("employee_informations_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  master_genders                                master_genders?               @relation(fields: [gender], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  users_employee_informations_updated_byTousers users?                        @relation("employee_informations_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  users                                         users                         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  workspaces                                    workspaces?                   @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  employee_role_mappings                        employee_role_mappings[]
-  employee_salary_information                   employee_salary_information[]
-  employee_work_details                         employee_work_details[]
+  id                                                                                   String                        @id @db.Uuid
+  user_id                                                                              String                        @db.Uuid
+  workspace_id                                                                         String?                       @db.Uuid
+  name                                                                                 String?                       @db.VarChar(255)
+  gender                                                                               Int?
+  email                                                                                String?                       @unique @db.VarChar(255)
+  mobile_number                                                                        String?                       @unique @db.VarChar(255)
+  profile_pic                                                                          String?                       @db.VarChar(255)
+  is_active                                                                            Boolean?                      @default(true)
+  is_deleted                                                                           Boolean?                      @default(false)
+  created_by                                                                           String?                       @db.Uuid
+  created_at                                                                           DateTime?                     @db.Timestamp(6)
+  updated_by                                                                           String?                       @db.Uuid
+  updated_at                                                                           DateTime?                     @db.Timestamp(6)
+  deleted_by                                                                           String?                       @db.Uuid
+  deleted_at                                                                           DateTime?                     @db.Timestamp(6)
+  emergency_number                                                                     String?                       @unique @db.VarChar(255)
+  nationality                                                                          String?                       @db.VarChar(255)
+  blood_group                                                                          String?                       @db.VarChar(255)
+  marital_status                                                                       String?                       @db.VarChar(255)
+  religion                                                                             String?                       @db.VarChar(255)
+  date_of_birth                                                                        DateTime?                     @db.Date
+  employee_code                                                                        String?                       @unique @db.VarChar(255)
+  asset_user_informations_asset_user_informations_assigned_toToemployee_informations   asset_user_informations[]     @relation("asset_user_informations_assigned_toToemployee_informations")
+  asset_user_informations_asset_user_informations_maintained_byToemployee_informations asset_user_informations[]     @relation("asset_user_informations_maintained_byToemployee_informations")
+  employee_address                                                                     employee_address[]
+  employee_allowances                                                                  employee_allowances[]
+  employee_bank_details                                                                employee_bank_details[]
+  employee_documents                                                                   employee_documents[]
+  users_employee_informations_created_byTousers                                        users?                        @relation("employee_informations_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_employee_informations_deleted_byTousers                                        users?                        @relation("employee_informations_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  master_genders                                                                       master_genders?               @relation(fields: [gender], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_employee_informations_updated_byTousers                                        users?                        @relation("employee_informations_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                                                                                users                         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                                                                           workspaces?                   @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_role_mappings                                                               employee_role_mappings[]
+  employee_salary_information                                                          employee_salary_information[]
+  employee_work_details                                                                employee_work_details[]
 
   @@schema("public")
 }
@@ -246,6 +258,7 @@ model workspaces {
   updated_at                         DateTime?                @db.Timestamp(6)
   deleted_by                         String?                  @db.Uuid
   deleted_at                         DateTime?                @db.Timestamp(6)
+  assets_informations                assets_informations[]
   employee_informations              employee_informations[]
   workspace_departments              workspace_departments[]
   workspace_designations             workspace_designations[]
@@ -415,6 +428,86 @@ model employee_work_details {
   employee_informations                         employee_informations? @relation(fields: [emp_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   workspace_shifts                              workspace_shifts?      @relation(fields: [shift], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users_employee_work_details_updated_byTousers users?                 @relation("employee_work_details_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+model asset_images {
+  id                                   String               @id @db.Uuid
+  asset_id                             String?              @db.Uuid
+  document_url                         String?              @db.VarChar(255)
+  meta_data                            Json?
+  is_active                            Boolean?             @default(true)
+  is_deleted                           Boolean?             @default(false)
+  created_by                           String?              @db.Uuid
+  created_at                           DateTime?            @db.Timestamp(6)
+  updated_by                           String?              @db.Uuid
+  updated_at                           DateTime?            @db.Timestamp(6)
+  deleted_by                           String?              @db.Uuid
+  deleted_at                           DateTime?            @db.Timestamp(6)
+  assets_informations                  assets_informations? @relation(fields: [asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_asset_images_created_byTousers users?               @relation("asset_images_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_asset_images_deleted_byTousers users?               @relation("asset_images_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_asset_images_updated_byTousers users?               @relation("asset_images_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+model asset_user_informations {
+  id                                                                                 String                 @id @db.Uuid
+  asset_id                                                                           String?                @db.Uuid
+  assigned_to                                                                        String?                @db.Uuid
+  assigned_by                                                                        String?                @db.Uuid
+  maintained_by                                                                      String?                @db.Uuid
+  assigned_from                                                                      DateTime?              @db.Date
+  assigned_until                                                                     DateTime?              @db.Date
+  remarks                                                                            String?
+  is_active                                                                          Boolean?               @default(true)
+  is_deleted                                                                         Boolean?               @default(false)
+  created_by                                                                         String?                @db.Uuid
+  created_at                                                                         DateTime?              @db.Timestamp(6)
+  updated_by                                                                         String?                @db.Uuid
+  updated_at                                                                         DateTime?              @db.Timestamp(6)
+  deleted_by                                                                         String?                @db.Uuid
+  deleted_at                                                                         DateTime?              @db.Timestamp(6)
+  assets_informations                                                                assets_informations?   @relation(fields: [asset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_asset_user_informations_assigned_byTousers                                   users?                 @relation("asset_user_informations_assigned_byTousers", fields: [assigned_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations_asset_user_informations_assigned_toToemployee_informations   employee_informations? @relation("asset_user_informations_assigned_toToemployee_informations", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_asset_user_informations_created_byTousers                                    users?                 @relation("asset_user_informations_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_asset_user_informations_deleted_byTousers                                    users?                 @relation("asset_user_informations_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations_asset_user_informations_maintained_byToemployee_informations employee_informations? @relation("asset_user_informations_maintained_byToemployee_informations", fields: [maintained_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_asset_user_informations_updated_byTousers                                    users?                 @relation("asset_user_informations_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+model assets_informations {
+  id                                          String                    @id @db.Uuid
+  workspace_id                                String?                   @db.Uuid
+  asset_tag                                   String?                   @unique @db.VarChar(255)
+  asset_name                                  String                    @db.VarChar(255)
+  model_name                                  String?                   @db.VarChar(255)
+  category                                    String?                   @db.VarChar(255)
+  asset_type                                  String?                   @db.VarChar(255)
+  amount                                      Int?
+  identification_name                         String?                   @db.VarChar(255)
+  identification_type                         String?                   @db.VarChar(255)
+  condition                                   String?                   @db.VarChar(255)
+  remarks                                     String?
+  is_active                                   Boolean?                  @default(true)
+  is_deleted                                  Boolean?                  @default(false)
+  created_by                                  String?                   @db.Uuid
+  created_at                                  DateTime?                 @db.Timestamp(6)
+  updated_by                                  String?                   @db.Uuid
+  updated_at                                  DateTime?                 @db.Timestamp(6)
+  deleted_by                                  String?                   @db.Uuid
+  deleted_at                                  DateTime?                 @db.Timestamp(6)
+  asset_images                                asset_images[]
+  asset_user_informations                     asset_user_informations[]
+  users_assets_informations_created_byTousers users?                    @relation("assets_informations_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_assets_informations_deleted_byTousers users?                    @relation("assets_informations_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_assets_informations_updated_byTousers users?                    @relation("assets_informations_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                                  workspaces?               @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@schema("public")
 }
