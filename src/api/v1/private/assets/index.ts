@@ -12,4 +12,3 @@ const assets: FastifyPluginAsync = async (fastify): Promise<void> => {
 };
 
 export default assets;
-

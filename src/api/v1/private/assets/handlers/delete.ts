@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { Logger, handleResponse, responseType } from '@helpers';
+import { AppError, Logger, handleResponse, responseType } from '@helpers';
 import { deleteAssetById } from '@interactors';
 import { paramsRequestInfo } from '@mappers';
 
@@ -22,10 +22,23 @@ export async function DELETE_ASSET(request: FastifyRequest, reply: FastifyReply)
     // -----------------------------
     return handleResponse(request, reply, responseType.OK, { data: result });
   } catch (error: any) {
+    // -----------------------------
+    //  ERROR HANDLING
+    // -----------------------------
     Logger.error(request, error.message, error);
+
+    if (error instanceof AppError) {
+      return reply.status(error.statusCode).send({
+        isError: true,
+        message: error.message,
+        code: error.code,
+        origin: request.url,
+        timestamp: new Date(),
+      });
+    }
+
     return handleResponse(request, reply, responseType.INTERNAL_SERVER_ERROR, {
       error: { message: error?.message || 'Asset deletion failed' },
     });
   }
 }
-

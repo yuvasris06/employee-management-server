@@ -2,7 +2,8 @@ import Schema, { JSONSchema } from 'fluent-json-schema';
 import { makeResponseSchema } from '@helpers';
 
 export const VIEW_ASSET = {
-  description: 'Get complete details of an asset by ID including employee details, images, asset details, and allocation history',
+  description:
+    'Get complete details of an asset by ID including employee details, images, asset details, and allocation history',
   tags: ['ASSETS'],
   headers: Schema.ref('commonHeaders').valueOf() as JSONSchema,
   params: Schema.object()
@@ -66,4 +67,3 @@ export const VIEW_ASSET = {
       .prop('meta', Schema.object().prop('message', Schema.string()))
   ),
 };
-

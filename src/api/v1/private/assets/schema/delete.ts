@@ -16,4 +16,3 @@ export const DELETE_ASSET = {
       .prop('message', Schema.string())
   ),
 };
-

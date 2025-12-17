@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { Logger, handleResponse, responseType } from '@helpers';
+import { AppError, Logger, handleResponse, responseType } from '@helpers';
 import { getAssetById } from '@interactors';
 import { paramsRequestInfo } from '@mappers';
 
@@ -24,9 +24,19 @@ export async function VIEW_ASSET(request: FastifyRequest, reply: FastifyReply): 
     //  ERROR HANDLING
     // -----------------------------
     Logger.error(request, error.message, error);
+
+    if (error instanceof AppError) {
+      return reply.status(error.statusCode).send({
+        isError: true,
+        message: error.message,
+        code: error.code,
+        origin: request.url,
+        timestamp: new Date(),
+      });
+    }
+
     return handleResponse(request, reply, responseType.INTERNAL_SERVER_ERROR, {
       error: { message: error.message || 'Failed to fetch asset details' },
     });
   }
 }
-

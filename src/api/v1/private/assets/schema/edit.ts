@@ -46,4 +46,3 @@ export const EDIT_ASSET = {
       .prop('message', Schema.string())
   ),
 };
-

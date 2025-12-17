@@ -53,4 +53,3 @@ export const GET_ASSETS = {
     .valueOf() as JSONSchema,
   response: makeResponseSchema(getAssetsResponses),
 };
-

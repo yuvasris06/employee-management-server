@@ -9,6 +9,7 @@ import {
 } from '@models';
 import { Transaction, Op, Sequelize } from 'sequelize';
 import { sequelize } from '@utils';
+import { v4 as uuidv4 } from 'uuid';
 
 /* ---------- Payload Interfaces ---------- */
 interface CreateAssetInformationPayload {
@@ -244,10 +245,7 @@ class Assets {
    * @param {Transaction} transaction - Sequelize transaction object.
    * @returns {Promise<any>} - Created asset image.
    */
-  static async createAssetImage(
-    payload: CreateAssetImagePayload,
-    transaction: Transaction
-  ) {
+  static async createAssetImage(payload: CreateAssetImagePayload, transaction: Transaction) {
     try {
       const assetImage = await asset_image.create(
         {
@@ -291,16 +289,16 @@ class Assets {
   ) {
     try {
       // Convert date string to date string for DATEONLY field (Sequelize DATEONLY expects string 'YYYY-MM-DD')
-      const assignedFromDate: string | undefined = payload.assignedFrom 
-        ? (typeof payload.assignedFrom === 'string' 
-            ? payload.assignedFrom 
-            : new Date(payload.assignedFrom).toISOString().split('T')[0])
+      const assignedFromDate: string | undefined = payload.assignedFrom
+        ? typeof payload.assignedFrom === 'string'
+          ? payload.assignedFrom
+          : new Date(payload.assignedFrom).toISOString().split('T')[0]
         : undefined;
 
-      const assignedUntilDate: string | undefined = payload.assignedUntil 
-        ? (typeof payload.assignedUntil === 'string' 
-            ? payload.assignedUntil 
-            : new Date(payload.assignedUntil).toISOString().split('T')[0])
+      const assignedUntilDate: string | undefined = payload.assignedUntil
+        ? typeof payload.assignedUntil === 'string'
+          ? payload.assignedUntil
+          : new Date(payload.assignedUntil).toISOString().split('T')[0]
         : undefined;
 
       const assetUserInfo = await asset_user_information.create(
@@ -470,8 +468,10 @@ class Assets {
       if (payload.assetType !== undefined) updateData.asset_type = payload.assetType;
       if (payload.assetTag !== undefined) updateData.asset_tag = payload.assetTag;
       if (payload.amount !== undefined) updateData.amount = payload.amount;
-      if (payload.identificationName !== undefined) updateData.identification_name = payload.identificationName;
-      if (payload.identificationType !== undefined) updateData.identification_type = payload.identificationType;
+      if (payload.identificationName !== undefined)
+        updateData.identification_name = payload.identificationName;
+      if (payload.identificationType !== undefined)
+        updateData.identification_type = payload.identificationType;
       if (payload.condition !== undefined) updateData.condition = payload.condition;
       if (payload.remarks !== undefined) updateData.remarks = payload.remarks;
       if (payload.updatedBy !== undefined) updateData.updated_by = payload.updatedBy;
@@ -537,7 +537,7 @@ class Assets {
       const createdImages = [];
       for (const image of images) {
         const imagePayload: CreateAssetImagePayload = {
-          id: require('uuid').v4(),
+          id: uuidv4(),
           assetId,
           documentUrl: image.documentUrl,
           metaData: image.metaData,
@@ -569,9 +569,8 @@ class Assets {
     transaction: Transaction
   ) {
     try {
-      const endDateFormatted = typeof endDate === 'string' 
-        ? endDate 
-        : new Date(endDate).toISOString().split('T')[0];
+      const endDateFormatted =
+        typeof endDate === 'string' ? endDate : new Date(endDate).toISOString().split('T')[0];
 
       await asset_user_information.update(
         {
@@ -627,10 +626,15 @@ class Assets {
         if (activeAssignment) {
           // If assignedUntil is provided, end the previous assignment
           if (payload.assignedUntil) {
-            await Assets.endPreviousAssignment(assetId, payload.assignedUntil, payload.updatedBy!, transaction);
+            await Assets.endPreviousAssignment(
+              assetId,
+              payload.assignedUntil,
+              payload.updatedBy!,
+              transaction
+            );
             // Create new assignment
             const newAssignmentPayload: CreateAssetUserInformationPayload = {
-              id: require('uuid').v4(),
+              id: uuidv4(),
               assetId,
               assignedTo: payload.assignedTo,
               assignedBy: payload.assignedBy,
@@ -652,9 +656,10 @@ class Assets {
             if (payload.assignedBy !== undefined) updateData.assigned_by = payload.assignedBy;
             if (payload.maintainedBy !== undefined) updateData.maintained_by = payload.maintainedBy;
             if (payload.assignedFrom !== undefined) {
-              updateData.assigned_from = typeof payload.assignedFrom === 'string' 
-                ? payload.assignedFrom 
-                : new Date(payload.assignedFrom).toISOString().split('T')[0];
+              updateData.assigned_from =
+                typeof payload.assignedFrom === 'string'
+                  ? payload.assignedFrom
+                  : new Date(payload.assignedFrom).toISOString().split('T')[0];
             }
             if (payload.remarks !== undefined) updateData.remarks = payload.remarks;
             if (payload.updatedBy !== undefined) updateData.updated_by = payload.updatedBy;
@@ -664,13 +669,15 @@ class Assets {
               transaction,
             });
 
-            const updated = await asset_user_information.findByPk(activeAssignment.id, { transaction });
+            const updated = await asset_user_information.findByPk(activeAssignment.id, {
+              transaction,
+            });
             return updated ? updated.toJSON() : null;
           }
         } else {
           // No active assignment, create new one
           const newAssignmentPayload: CreateAssetUserInformationPayload = {
-            id: require('uuid').v4(),
+            id: uuidv4(),
             assetId,
             assignedTo: payload.assignedTo,
             assignedBy: payload.assignedBy,
@@ -776,4 +783,3 @@ function buildAssetSearchConditions(search?: string) {
 }
 
 export { Assets };
-

@@ -5,4 +5,3 @@ import { EDIT_ASSET } from './edit';
 import { DELETE_ASSET } from './delete';
 
 export default { CREATE_ASSET, GET_ASSETS, VIEW_ASSET, EDIT_ASSET, DELETE_ASSET };
-

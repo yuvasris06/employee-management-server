@@ -43,4 +43,3 @@ export async function CREATE_ASSET(request: FastifyRequest, reply: FastifyReply)
     });
   }
 }
-

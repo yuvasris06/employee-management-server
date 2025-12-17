@@ -65,7 +65,9 @@ const validateForeignKeys = async (payload: CreateAssetPayload) => {
     try {
       const employee = await Employees.findById(payload.maintainedBy, payload.workspaceId);
       if (!employee) {
-        errors.push(`maintainedBy (${payload.maintainedBy}) does not exist in employee_informations`);
+        errors.push(
+          `maintainedBy (${payload.maintainedBy}) does not exist in employee_informations`
+        );
       }
     } catch (error: any) {
       errors.push(`Error validating maintainedBy: ${error.message}`);
@@ -120,12 +122,12 @@ const mapAssetCreationError = (error: any): AppError => {
     actualError = actualError.parent || actualError.original;
     depth++;
   }
-  
+
   const errorName = actualError?.name || error?.name || '';
   const errorMessage = actualError?.message || error?.message || '';
   const constraint = actualError?.constraint || error?.parent?.constraint;
   const table = actualError?.table || error?.parent?.table;
-  
+
   const normalizePath = (value?: string) => value?.toLowerCase() ?? '';
   const constraintPath =
     normalizePath(error?.errors?.[0]?.path) ||
@@ -157,23 +159,47 @@ const mapAssetCreationError = (error: any): AppError => {
     return new AppError(409, 'Duplicate value detected', 'ASSET_DUPLICATE');
   }
 
-  if (errorName === 'SequelizeForeignKeyConstraintError' || constraintPath.includes('foreign key') || constraintPath.includes('violates foreign key')) {
+  if (
+    errorName === 'SequelizeForeignKeyConstraintError' ||
+    constraintPath.includes('foreign key') ||
+    constraintPath.includes('violates foreign key')
+  ) {
     // Check constraint name and table to identify which foreign key failed
     const constraintLower = normalizePath(constraint);
     const tableLower = normalizePath(table);
-    
+
     if (constraintLower.includes('workspace') || tableLower.includes('workspace')) {
       return new AppError(404, 'Workspace not found', 'WORKSPACE_NOT_FOUND');
     }
-    if (constraintLower.includes('employee') || constraintLower.includes('assigned_to') || constraintLower.includes('maintained_by') || 
-        tableLower.includes('employee_information')) {
-      return new AppError(404, 'Employee not found - check assignedTo or maintainedBy UUIDs', 'EMPLOYEE_NOT_FOUND');
+    if (
+      constraintLower.includes('employee') ||
+      constraintLower.includes('assigned_to') ||
+      constraintLower.includes('maintained_by') ||
+      tableLower.includes('employee_information')
+    ) {
+      return new AppError(
+        404,
+        'Employee not found - check assignedTo or maintainedBy UUIDs',
+        'EMPLOYEE_NOT_FOUND'
+      );
     }
-    if (constraintLower.includes('user') || constraintLower.includes('assigned_by') || constraintLower.includes('created_by') ||
-        tableLower.includes('users')) {
-      return new AppError(404, 'User not found - check assignedBy or createdBy UUIDs', 'USER_NOT_FOUND');
+    if (
+      constraintLower.includes('user') ||
+      constraintLower.includes('assigned_by') ||
+      constraintLower.includes('created_by') ||
+      tableLower.includes('users')
+    ) {
+      return new AppError(
+        404,
+        'User not found - check assignedBy or createdBy UUIDs',
+        'USER_NOT_FOUND'
+      );
     }
-    return new AppError(400, `Invalid reference: ${constraint || table || 'unknown'}`, 'ASSET_INVALID_REFERENCE');
+    return new AppError(
+      400,
+      `Invalid reference: ${constraint || table || 'unknown'}`,
+      'ASSET_INVALID_REFERENCE'
+    );
   }
 
   if (errorName === 'SequelizeValidationError') {
@@ -181,10 +207,17 @@ const mapAssetCreationError = (error: any): AppError => {
   }
 
   // For transaction abort errors, try to extract more info
-  if (errorName === 'SequelizeDatabaseError' && errorMessage.includes('current transaction is aborted')) {
+  if (
+    errorName === 'SequelizeDatabaseError' &&
+    errorMessage.includes('current transaction is aborted')
+  ) {
     // Try to find the original error in the error chain
     const originalMsg = actualError?.message || errorMessage;
-    return new AppError(400, `Transaction failed - an earlier step failed. Check server logs for details. Original: ${originalMsg}`, 'ASSET_TRANSACTION_ABORTED');
+    return new AppError(
+      400,
+      `Transaction failed - an earlier step failed. Check server logs for details. Original: ${originalMsg}`,
+      'ASSET_TRANSACTION_ABORTED'
+    );
   }
 
   return new AppError(500, `Asset creation failed: ${errorMessage}`, 'ASSET_CREATION_FAILED');
@@ -195,143 +228,66 @@ export const createAsset = async (payload: CreateAssetPayload) => {
   await validateForeignKeys(payload);
   const transaction = await sequelize.transaction();
 
-  let step1Error: any = null;
-  let step2Error: any = null;
-  let step3Error: any = null;
-
   try {
     const assetId = uuidv4();
 
     // Step 1: Create Asset Basic Information
-    console.log('Step 1: Creating asset basic information...');
-    console.log('Step 1 payload:', JSON.stringify({
-      id: assetId,
-      workspaceId: payload.workspaceId,
-      assetTag: payload.uniqueId,
-      assetName: payload.assetName,
-      createdBy: payload.createdBy,
-    }, null, 2));
-    
-    try {
-      await Assets.createAssetInformation(
+    await Assets.createAssetInformation(
+      {
+        id: assetId,
+        workspaceId: payload.workspaceId,
+        assetTag: payload.uniqueId,
+        assetName: payload.assetName,
+        modelName: payload.modelName,
+        category: payload.category,
+        assetType: payload.assetType,
+        amount: payload.amount,
+        identificationName: payload.identificationName,
+        identificationType: payload.identificationType,
+        remarks: payload.remark,
+        createdBy: payload.createdBy,
+        updatedBy: payload.createdBy,
+      },
+      transaction
+    );
+
+    // Step 2: Create Asset Images
+    if (payload.images && payload.images.length > 0) {
+      for (const image of payload.images) {
+        await Assets.createAssetImage(
+          {
+            id: uuidv4(),
+            assetId,
+            documentUrl: image.documentUrl,
+            metaData: image.metaData,
+            createdBy: payload.createdBy,
+            updatedBy: payload.createdBy,
+          },
+          transaction
+        );
+      }
+    }
+
+    // Step 3: Create Asset User Information (Assignment)
+    if (payload.assignedTo || payload.assignedBy || payload.maintainedBy) {
+      await Assets.createAssetUserInformation(
         {
-          id: assetId,
-          workspaceId: payload.workspaceId,
-          assetTag: payload.uniqueId,
-          assetName: payload.assetName,
-          modelName: payload.modelName,
-          category: payload.category,
-          assetType: payload.assetType,
-          amount: payload.amount,
-          identificationName: payload.identificationName,
-          identificationType: payload.identificationType,
+          id: uuidv4(),
+          assetId,
+          assignedTo: payload.assignedTo,
+          assignedBy: payload.assignedBy,
+          maintainedBy: payload.maintainedBy,
+          assignedFrom: payload.assignedFrom,
+          assignedUntil: undefined, // Will be set when asset is returned
           remarks: payload.remark,
           createdBy: payload.createdBy,
           updatedBy: payload.createdBy,
         },
         transaction
       );
-      console.log('Step 1: Asset basic information created successfully');
-    } catch (stepError: any) {
-      step1Error = stepError;
-      console.error('Step 1 FAILED with error:', {
-        name: stepError?.name,
-        message: stepError?.message,
-        parent: stepError?.parent?.message,
-        original: stepError?.original?.message,
-        constraint: stepError?.parent?.constraint,
-        table: stepError?.parent?.table,
-        fullError: stepError,
-      });
-      await transaction.rollback();
-      throw stepError;
-    }
-
-    // Step 2: Create Asset Images
-    if (payload.images && payload.images.length > 0) {
-      console.log(`Step 2: Creating ${payload.images.length} asset image(s)...`);
-      try {
-        for (let i = 0; i < payload.images.length; i++) {
-          const image = payload.images[i];
-          console.log(`Step 2: Creating image ${i + 1}/${payload.images.length}`);
-          await Assets.createAssetImage(
-            {
-              id: uuidv4(),
-              assetId,
-              documentUrl: image.documentUrl,
-              metaData: image.metaData,
-              createdBy: payload.createdBy,
-              updatedBy: payload.createdBy,
-            },
-            transaction
-          );
-        }
-        console.log('Step 2: Asset images created successfully');
-      } catch (stepError: any) {
-        step2Error = stepError;
-        console.error('Step 2 FAILED with error:', {
-          name: stepError?.name,
-          message: stepError?.message,
-          parent: stepError?.parent?.message,
-          original: stepError?.original?.message,
-          constraint: stepError?.parent?.constraint,
-          table: stepError?.parent?.table,
-          fullError: stepError,
-        });
-        await transaction.rollback();
-        throw stepError;
-      }
-    }
-
-    // Step 3: Create Asset User Information (Assignment)
-    if (payload.assignedTo || payload.assignedBy || payload.maintainedBy) {
-      console.log('Step 3: Creating asset user information...');
-      console.log('Step 3 payload:', JSON.stringify({
-        assetId,
-        assignedTo: payload.assignedTo,
-        assignedBy: payload.assignedBy,
-        maintainedBy: payload.maintainedBy,
-        assignedFrom: payload.assignedFrom,
-        createdBy: payload.createdBy,
-      }, null, 2));
-      
-      try {
-        await Assets.createAssetUserInformation(
-          {
-            id: uuidv4(),
-            assetId,
-            assignedTo: payload.assignedTo,
-            assignedBy: payload.assignedBy,
-            maintainedBy: payload.maintainedBy,
-            assignedFrom: payload.assignedFrom,
-            assignedUntil: undefined, // Will be set when asset is returned
-            remarks: payload.remark,
-            createdBy: payload.createdBy,
-            updatedBy: payload.createdBy,
-          },
-          transaction
-        );
-        console.log('Step 3: Asset user information created successfully');
-      } catch (stepError: any) {
-        step3Error = stepError;
-        console.error('Step 3 FAILED with error:', {
-          name: stepError?.name,
-          message: stepError?.message,
-          parent: stepError?.parent?.message,
-          original: stepError?.original?.message,
-          constraint: stepError?.parent?.constraint,
-          table: stepError?.parent?.table,
-          sql: stepError?.sql,
-          parameters: stepError?.parameters,
-          fullError: stepError,
-        });
-        await transaction.rollback();
-        throw stepError;
-      }
     }
 
     await transaction.commit();
-    console.log('Transaction committed successfully');
     return {
       assetId,
       assetTag: payload.uniqueId,
@@ -345,31 +301,8 @@ export const createAsset = async (payload: CreateAssetPayload) => {
     } catch (rollbackError: any) {
       console.error('Error during rollback:', rollbackError);
     }
-    
-    console.error('Asset creation failed - Summary:', {
-      step1Error: step1Error ? {
-        name: step1Error?.name,
-        message: step1Error?.message,
-        constraint: step1Error?.parent?.constraint,
-      } : null,
-      step2Error: step2Error ? {
-        name: step2Error?.name,
-        message: step2Error?.message,
-        constraint: step2Error?.parent?.constraint,
-      } : null,
-      step3Error: step3Error ? {
-        name: step3Error?.name,
-        message: step3Error?.message,
-        constraint: step3Error?.parent?.constraint,
-      } : null,
-      finalError: {
-        name: error?.name,
-        message: error?.message,
-        constraint: error?.parent?.constraint,
-        table: error?.parent?.table,
-      },
-    });
-    
+
+
     throw mapAssetCreationError(error);
   }
 };
@@ -416,7 +349,9 @@ export const getAssets = async (
       assetType: asset.asset_type,
       condition: asset.condition || 'Good',
       assignedTo: asset.assigned_to_employee_information?.name || null,
-      department: asset.assigned_to_employee_information?.employee_work_details?.[0]?.department_master_department?.name || null,
+      department:
+        asset.assigned_to_employee_information?.employee_work_details?.[0]
+          ?.department_master_department?.name || null,
       assignedFrom: asset.asset_user_informations?.[0]?.assigned_from || null,
       purchaseDate: asset.asset_user_informations?.[0]?.assigned_from || null,
       remarks: asset.asset_user_informations?.[0]?.remarks || asset.remarks || null,
@@ -442,9 +377,7 @@ interface GetAssetByIdPayload {
   workspaceId: string;
 }
 
-export const getAssetById = async (
-  payload: GetAssetByIdPayload
-): Promise<any> => {
+export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> => {
   try {
     const { id, workspaceId } = payload;
 
@@ -510,9 +443,10 @@ export const getAssetById = async (
     const allocationHistory = allAllocations.map((allocation: any) => {
       const assignedEmployee = allocation.assigned_to_employee_information;
       const employeeWorkDetail = assignedEmployee?.employee_work_details?.[0];
-      
+
       // Determine status: if assigned_until is null or in the future, it's Active, else Returned
-      const isActive = !allocation.assigned_until || new Date(allocation.assigned_until) >= new Date();
+      const isActive =
+        !allocation.assigned_until || new Date(allocation.assigned_until) >= new Date();
       const status = isActive ? 'Active' : 'Returned';
 
       return {
@@ -757,4 +691,3 @@ export const deleteAssetById = async (
     throw new AppError(500, error.message || 'Asset soft delete failed', 'ASSET_DELETE_FAILURE');
   }
 };
-
