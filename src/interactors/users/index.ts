@@ -68,4 +68,3 @@ export const getUsers = async (
     throw new Error(error.message || 'Failed to fetch users');
   }
 };
-

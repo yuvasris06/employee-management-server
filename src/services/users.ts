@@ -68,12 +68,7 @@ class Users {
 
       // Final query
       const { count, rows: UserResults } = await user.findAndCountAll({
-        attributes: [
-          'id',
-          'email_id',
-          'is_active',
-          'created_at',
-        ],
+        attributes: ['id', 'email_id', 'is_active', 'created_at'],
         include: includeConditions,
         order: orderClause,
         where: {
@@ -100,12 +95,9 @@ function buildSearchConditions(search?: string) {
   if (!search) return [];
   return [
     {
-      [Op.or]: [
-        { email_id: { [Op.iLike]: `%${search}%` } },
-      ],
+      [Op.or]: [{ email_id: { [Op.iLike]: `%${search}%` } }],
     },
   ];
 }
 
 export { Users };
-

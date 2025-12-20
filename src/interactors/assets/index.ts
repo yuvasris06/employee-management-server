@@ -331,7 +331,7 @@ export const getAssets = async (
       // Get the current assignment (most recent one)
       const currentAssignment = asset.asset_user_informations?.[0] || null;
       const assignedEmployee = currentAssignment?.assigned_to_employee_information || null;
-      
+
       // Handle employee_work_details - could be array or single object
       let employeeWorkDetails = null;
       if (assignedEmployee?.employee_work_details) {
@@ -400,24 +400,24 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
     let employeeEmail: string | null = null;
     let employeeCode: string | null = null;
     let employeeName: string | null = null;
-    
+
     // ALWAYS fetch employee separately if we have an employee ID
     // This ensures we get complete data including profile_pic, regardless of nested include issues
     if (assignedToEmployee?.id) {
       try {
         const employee = await Employees.findById(assignedToEmployee.id, workspaceId);
-        
+
         if (employee) {
           // Get profile_pic - EXACTLY like employee view does
           // Employee view uses: profilePic: employee.profile_pic
           // But we need to ensure it's never undefined (undefined gets removed in JSON)
           profilePic = employee.profile_pic ?? null; // Use nullish coalescing to convert undefined to null
-          
+
           // Get employee basic info
           employeeName = employee.name || assignedToEmployee?.name || null;
           employeeEmail = employee.email || assignedToEmployee?.email || null;
           employeeCode = employee.employee_code || assignedToEmployee?.employee_code || null;
-          
+
           // Get work details
           if (employee?.employee_work_details) {
             if (Array.isArray(employee.employee_work_details)) {
@@ -432,7 +432,7 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
           employeeName = assignedToEmployee?.name || null;
           employeeEmail = assignedToEmployee?.email || null;
           employeeCode = assignedToEmployee?.employee_code || null;
-          
+
           if (assignedToEmployee?.employee_work_details) {
             if (Array.isArray(assignedToEmployee.employee_work_details)) {
               employeeWorkDetails = assignedToEmployee.employee_work_details[0] || null;
@@ -447,7 +447,7 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
         employeeName = assignedToEmployee?.name || null;
         employeeEmail = assignedToEmployee?.email || null;
         employeeCode = assignedToEmployee?.employee_code || null;
-        
+
         if (assignedToEmployee?.employee_work_details) {
           if (Array.isArray(assignedToEmployee.employee_work_details)) {
             employeeWorkDetails = assignedToEmployee.employee_work_details[0] || null;
@@ -462,7 +462,7 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
       employeeName = assignedToEmployee?.name || null;
       employeeEmail = assignedToEmployee?.email || null;
       employeeCode = assignedToEmployee?.employee_code || null;
-      
+
       // Get work details from nested include if available
       if (assignedToEmployee?.employee_work_details) {
         if (Array.isArray(assignedToEmployee.employee_work_details)) {
@@ -483,7 +483,7 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
     } else {
       finalProfilePic = null; // Explicitly set to null (not undefined)
     }
-    
+
     // Create object with profilePic explicitly included
     const employeeBasicDetails: {
       employeeId: string | null;
@@ -502,7 +502,6 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
       joiningDate: employeeWorkDetails?.joining_date || '',
       profilePic: finalProfilePic, // Always string or null, never undefined
     };
-
 
     // Format Asset Images
     const images = (asset.asset_images || []).map((img: any) => ({
@@ -528,7 +527,8 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
       maintainedBy: maintainedByEmployee?.id || null,
       maintainedByName: maintainedByEmployee?.name || null, // Name for display without API call
       assignedBy: assignedByUser?.id || null,
-      assignedByName: assignedByUser?.user_employee_informations?.[0]?.name || assignedByUser?.email_id || null, // Name for display without API call
+      assignedByName:
+        assignedByUser?.user_employee_informations?.[0]?.name || assignedByUser?.email_id || null, // Name for display without API call
       assignedFrom: currentAssignment?.assigned_from || null,
       remarks: currentAssignment?.remarks || asset.remarks || null,
       status: asset.is_active ? 'Active' : 'Inactive',
@@ -537,40 +537,41 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
     // Format Allocation History (all records, sorted by created_at desc)
     // Get all allocation history records for this asset
     const allAllocations = asset.asset_user_informations || [];
-    
+
     // Deduplicate allocations - check by ID first, then by data combination
     // This handles cases where duplicates might have same ID or same data
     const uniqueAllocations: any[] = [];
     const seenIds = new Set<string>();
     const seenDataKeys = new Set<string>();
-    
+
     allAllocations.forEach((allocation: any) => {
       // Create a data key from key fields to catch duplicates based on content
-      const employeeId = allocation.assigned_to || allocation.assigned_to_employee_information?.id || 'null';
+      const employeeId =
+        allocation.assigned_to || allocation.assigned_to_employee_information?.id || 'null';
       const dataKey = `${employeeId}-${allocation.assigned_from || 'null'}-${allocation.assigned_until || 'null'}-${allocation.created_at || 'null'}-${allocation.remarks || 'null'}`;
-      
+
       // Check if we've seen this allocation by ID or by data combination
       const id = allocation.id;
       const isDuplicateById = id && seenIds.has(id);
       const isDuplicateByData = seenDataKeys.has(dataKey);
-      
+
       if (!isDuplicateById && !isDuplicateByData) {
         uniqueAllocations.push(allocation);
         if (id) seenIds.add(id);
         seenDataKeys.add(dataKey);
       }
     });
-    
+
     // Sort by created_at descending (most recent first)
     uniqueAllocations.sort((a: any, b: any) => {
       const dateA = new Date(a.created_at || 0).getTime();
       const dateB = new Date(b.created_at || 0).getTime();
       return dateB - dateA;
     });
-    
+
     const allocationHistory = uniqueAllocations.map((allocation: any) => {
       const assignedEmployee = allocation.assigned_to_employee_information;
-      
+
       // Handle employee_work_details - could be array or single object
       let employeeWorkDetail = null;
       if (assignedEmployee?.employee_work_details) {
@@ -614,7 +615,7 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
       ...assetDetails,
       allocationHistory,
     };
-    
+
     return returnData;
   } catch (error: any) {
     // Log error without request context (interactor doesn't have access to request)

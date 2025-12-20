@@ -9,7 +9,12 @@ const getUsersResponses: JSONSchema = Schema.object()
         .prop('id', Schema.string().format('uuid').description('User ID from auth.users'))
         .prop('email', Schema.string().description('User email'))
         .prop('email_id', Schema.string().description('User email (alias for compatibility)'))
-        .prop('name', Schema.string().description('User name (from associated employee if available, otherwise email)'))
+        .prop(
+          'name',
+          Schema.string().description(
+            'User name (from associated employee if available, otherwise email)'
+          )
+        )
         .additionalProperties(true)
     )
   )
@@ -42,4 +47,3 @@ export const GET_USERS = {
     .valueOf() as JSONSchema,
   response: makeResponseSchema(getUsersResponses),
 };
-

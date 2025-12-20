@@ -44,4 +44,3 @@ export async function GET_USERS(request: FastifyRequest, reply: FastifyReply): P
     });
   }
 }
-

@@ -45,11 +45,20 @@ export const VIEW_ASSET = {
       .prop('identificationName', Schema.string())
       .prop('identificationType', Schema.string())
       .prop('assignedTo', Schema.string())
-      .prop('assignedToName', Schema.string().description('Name of the employee assigned to this asset'))
+      .prop(
+        'assignedToName',
+        Schema.string().description('Name of the employee assigned to this asset')
+      )
       .prop('maintainedBy', Schema.string())
-      .prop('maintainedByName', Schema.string().description('Name of the employee maintaining this asset'))
+      .prop(
+        'maintainedByName',
+        Schema.string().description('Name of the employee maintaining this asset')
+      )
       .prop('assignedBy', Schema.string())
-      .prop('assignedByName', Schema.string().description('Name of the user who assigned this asset'))
+      .prop(
+        'assignedByName',
+        Schema.string().description('Name of the user who assigned this asset')
+      )
       .prop('assignedFrom', Schema.string())
       .prop('remarks', Schema.string())
       .prop('status', Schema.string())

@@ -8,4 +8,3 @@ const users: FastifyPluginAsync = async (fastify): Promise<void> => {
 };
 
 export default users;
-
