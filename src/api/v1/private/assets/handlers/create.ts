@@ -9,10 +9,39 @@ export async function CREATE_ASSET(request: FastifyRequest, reply: FastifyReply)
     //  MAPPERS
     // -----------------------------
     const { workspaceId, decodedToken, ...rest } = postRequestInfo(request);
+    const body = request.body as any;
+
+    // -----------------------------
+    //  VALIDATION
+    // -----------------------------
+    if (!body.assetName || !body.uniqueId) {
+      return handleResponse(request, reply, responseType.BAD_REQUEST, {
+        error: { message: 'assetName and uniqueId are required fields' },
+      });
+    }
+
     // -----------------------------
     //  INTERACTOR
     // -----------------------------
-    const result = await createAsset({ ...rest, createdBy: decodedToken?.userId, workspaceId });
+    const result = await createAsset({
+      ...rest,
+      assetName: body.assetName,
+      modelName: body.modelName,
+      category: body.category,
+      assetType: body.assetType,
+      uniqueId: body.uniqueId,
+      assignedFrom: body.assignedFrom,
+      amount: body.amount,
+      identificationName: body.identificationName,
+      identificationType: body.identificationType,
+      assignedTo: body.assignedTo,
+      maintainedBy: body.maintainedBy,
+      assignedBy: body.assignedBy,
+      remark: body.remark,
+      images: body.images,
+      createdBy: decodedToken?.userId,
+      workspaceId,
+    });
 
     // -----------------------------
     //  RESPONSE

@@ -9,3 +9,4 @@ export * from './mastergender';
 export * from './workspaceshift';
 export * from './masterUserRole';
 export * from './assets';
+export * from './users';

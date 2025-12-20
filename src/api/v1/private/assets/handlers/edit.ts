@@ -11,15 +11,28 @@ export async function EDIT_ASSET(request: FastifyRequest, reply: FastifyReply): 
     const { id } = request.params as { id: string };
 
     // Extract workspaceId & user info from token
-    const { workspaceId, decodedToken, ...rest } = postRequestInfo(request);
+    const { workspaceId, decodedToken } = postRequestInfo(request);
+    const body = request.body as any;
 
     // -----------------------------
     //  INTERACTOR
     // -----------------------------
-    // Pass updated_by and workspaceId to interactor
+    // Explicitly map only allowed fields to prevent security issues
     const result = await updateAssetById(id, {
-      ...rest,
-      ...(request.body as any),
+      assetName: body.assetName,
+      modelName: body.modelName,
+      category: body.category,
+      assetType: body.assetType,
+      uniqueId: body.uniqueId,
+      assignedFrom: body.assignedFrom,
+      amount: body.amount,
+      identificationName: body.identificationName,
+      identificationType: body.identificationType,
+      assignedTo: body.assignedTo,
+      maintainedBy: body.maintainedBy,
+      assignedBy: body.assignedBy,
+      remark: body.remark,
+      images: body.images,
       updated_by: decodedToken?.userId,
       workspaceId,
     });

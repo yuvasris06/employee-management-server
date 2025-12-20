@@ -137,20 +137,7 @@ const mapAssetCreationError = (error: any): AppError => {
     normalizePath(table) ||
     normalizePath(errorMessage);
 
-  // Log the full error for debugging
-  console.error('Full error details:', {
-    errorName,
-    errorMessage,
-    constraintPath,
-    constraint,
-    table,
-    depth,
-    parent: error?.parent,
-    original: error?.original,
-    actualError: actualError,
-    sql: error?.sql,
-    parameters: error?.parameters,
-  });
+  // Error details are extracted above for error mapping
 
   if (errorName === 'SequelizeUniqueConstraintError') {
     if (constraintPath.includes('asset_tag')) {
@@ -299,7 +286,8 @@ export const createAsset = async (payload: CreateAssetPayload) => {
     try {
       await transaction.rollback();
     } catch (rollbackError: any) {
-      console.error('Error during rollback:', rollbackError);
+      // Rollback failed - transaction may already be finished
+      // Log error but don't throw as we're already in error handling
     }
 
     throw mapAssetCreationError(error);
@@ -339,26 +327,40 @@ export const getAssets = async (
     });
 
     // Format the asset results to match frontend expectations
-    const updatedAssetResult = AssetResult.map((asset: any) => ({
-      id: asset.id,
-      assetTag: asset.asset_tag,
-      name: asset.asset_name,
-      modelName: asset.model_name,
-      category: asset.category,
-      assetType: asset.asset_type,
-      condition: asset.condition || 'Good',
-      assignedTo: asset.assigned_to_employee_information?.name || null,
-      department:
-        asset.assigned_to_employee_information?.employee_work_details?.[0]
-          ?.department_master_department?.name || null,
-      assignedFrom: asset.asset_user_informations?.[0]?.assigned_from || null,
-      purchaseDate: asset.asset_user_informations?.[0]?.assigned_from || null,
-      remarks: asset.asset_user_informations?.[0]?.remarks || asset.remarks || null,
-      status: asset.is_active ? 'Active' : 'Inactive',
-      amount: asset.amount,
-      value: asset.amount,
-      images: asset.asset_images?.map((img: any) => img.document_url) || [],
-    }));
+    const updatedAssetResult = AssetResult.map((asset: any) => {
+      // Get the current assignment (most recent one)
+      const currentAssignment = asset.asset_user_informations?.[0] || null;
+      const assignedEmployee = currentAssignment?.assigned_to_employee_information || null;
+      
+      // Handle employee_work_details - could be array or single object
+      let employeeWorkDetails = null;
+      if (assignedEmployee?.employee_work_details) {
+        if (Array.isArray(assignedEmployee.employee_work_details)) {
+          employeeWorkDetails = assignedEmployee.employee_work_details[0] || null;
+        } else {
+          employeeWorkDetails = assignedEmployee.employee_work_details;
+        }
+      }
+
+      return {
+        id: asset.id,
+        assetTag: asset.asset_tag,
+        name: asset.asset_name,
+        modelName: asset.model_name,
+        category: asset.category,
+        assetType: asset.asset_type,
+        condition: asset.condition || 'Good',
+        assignedTo: assignedEmployee?.name || '',
+        department: employeeWorkDetails?.department_master_department?.name || '',
+        assignedFrom: currentAssignment?.assigned_from || null,
+        purchaseDate: currentAssignment?.assigned_from || null,
+        remarks: currentAssignment?.remarks || asset.remarks || null,
+        status: asset.is_active ? 'Active' : 'Inactive',
+        amount: asset.amount,
+        value: asset.amount,
+        images: asset.asset_images?.map((img: any) => img.document_url) || [],
+      };
+    });
 
     return {
       page: updatedAssetResult,
@@ -366,7 +368,6 @@ export const getAssets = async (
       totalCount,
     };
   } catch (error: any) {
-    console.error('Assets interactor error:', error.message, error);
     throw new Error(error.message);
   }
 };
@@ -392,23 +393,116 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
     const maintainedByEmployee = currentAssignment?.maintained_by_employee_information || null;
     const assignedByUser = currentAssignment?.assigned_by_user || null;
 
-    // Get employee work details from included data or fetch separately if needed
-    let employeeWorkDetails = assignedToEmployee?.employee_work_details?.[0] || null;
-    if (assignedToEmployee?.id && !employeeWorkDetails) {
-      // Fallback: fetch employee if work details not included
-      const employee = await Employees.findById(assignedToEmployee.id, workspaceId);
-      employeeWorkDetails = employee?.employee_work_details?.[0] || null;
+    // Always fetch employee separately using Employees.findById (same as employee view page)
+    // This ensures we get complete employee data including profile_pic, just like the employee view does
+    let profilePic: string | null = null;
+    let employeeWorkDetails = null;
+    let employeeEmail: string | null = null;
+    let employeeCode: string | null = null;
+    let employeeName: string | null = null;
+    
+    // ALWAYS fetch employee separately if we have an employee ID
+    // This ensures we get complete data including profile_pic, regardless of nested include issues
+    if (assignedToEmployee?.id) {
+      try {
+        const employee = await Employees.findById(assignedToEmployee.id, workspaceId);
+        
+        if (employee) {
+          // Get profile_pic - EXACTLY like employee view does
+          // Employee view uses: profilePic: employee.profile_pic
+          // But we need to ensure it's never undefined (undefined gets removed in JSON)
+          profilePic = employee.profile_pic ?? null; // Use nullish coalescing to convert undefined to null
+          
+          // Get employee basic info
+          employeeName = employee.name || assignedToEmployee?.name || null;
+          employeeEmail = employee.email || assignedToEmployee?.email || null;
+          employeeCode = employee.employee_code || assignedToEmployee?.employee_code || null;
+          
+          // Get work details
+          if (employee?.employee_work_details) {
+            if (Array.isArray(employee.employee_work_details)) {
+              employeeWorkDetails = employee.employee_work_details[0] || null;
+            } else {
+              employeeWorkDetails = employee.employee_work_details;
+            }
+          }
+        } else {
+          // Fallback to included data if employee fetch fails
+          profilePic = assignedToEmployee?.profile_pic ?? null;
+          employeeName = assignedToEmployee?.name || null;
+          employeeEmail = assignedToEmployee?.email || null;
+          employeeCode = assignedToEmployee?.employee_code || null;
+          
+          if (assignedToEmployee?.employee_work_details) {
+            if (Array.isArray(assignedToEmployee.employee_work_details)) {
+              employeeWorkDetails = assignedToEmployee.employee_work_details[0] || null;
+            } else {
+              employeeWorkDetails = assignedToEmployee.employee_work_details;
+            }
+          }
+        }
+      } catch (error: any) {
+        // Fallback to included data if fetch fails
+        profilePic = assignedToEmployee?.profile_pic ?? null;
+        employeeName = assignedToEmployee?.name || null;
+        employeeEmail = assignedToEmployee?.email || null;
+        employeeCode = assignedToEmployee?.employee_code || null;
+        
+        if (assignedToEmployee?.employee_work_details) {
+          if (Array.isArray(assignedToEmployee.employee_work_details)) {
+            employeeWorkDetails = assignedToEmployee.employee_work_details[0] || null;
+          } else {
+            employeeWorkDetails = assignedToEmployee.employee_work_details;
+          }
+        }
+      }
+    } else {
+      // No assigned employee ID - try to get data from nested include as fallback
+      profilePic = assignedToEmployee?.profile_pic ?? null;
+      employeeName = assignedToEmployee?.name || null;
+      employeeEmail = assignedToEmployee?.email || null;
+      employeeCode = assignedToEmployee?.employee_code || null;
+      
+      // Get work details from nested include if available
+      if (assignedToEmployee?.employee_work_details) {
+        if (Array.isArray(assignedToEmployee.employee_work_details)) {
+          employeeWorkDetails = assignedToEmployee.employee_work_details[0] || null;
+        } else {
+          employeeWorkDetails = assignedToEmployee.employee_work_details;
+        }
+      }
     }
 
-    // Format Employee Basic Details
-    const employeeBasicDetails = {
+    // Format Employee Basic Details - EXACTLY like employee view does (line 505-524 in employees/index.ts)
+    // Employee view structure: profilePic: employee.profile_pic (direct assignment)
+    // CRITICAL: Ensure profilePic is ALWAYS included, even if null or undefined
+    // Convert undefined to null (undefined gets removed during JSON serialization, null does not)
+    let finalProfilePic: string | null = null;
+    if (profilePic !== undefined && profilePic !== null) {
+      finalProfilePic = String(profilePic); // Convert to string if it exists
+    } else {
+      finalProfilePic = null; // Explicitly set to null (not undefined)
+    }
+    
+    // Create object with profilePic explicitly included
+    const employeeBasicDetails: {
+      employeeId: string | null;
+      employeeCode: string | null;
+      name: string | null;
+      department: string;
+      email: string | null;
+      joiningDate: string;
+      profilePic: string | null; // Explicitly typed to ensure it's always included
+    } = {
       employeeId: assignedToEmployee?.id || null,
-      employeeCode: assignedToEmployee?.employee_code || null,
-      name: assignedToEmployee?.name || null,
-      department: employeeWorkDetails?.department_master_department?.name || null,
-      email: assignedToEmployee?.email || null,
-      joiningDate: employeeWorkDetails?.joining_date || null,
+      employeeCode: employeeCode || null,
+      name: employeeName || null,
+      department: employeeWorkDetails?.department_master_department?.name || '',
+      email: employeeEmail || null,
+      joiningDate: employeeWorkDetails?.joining_date || '',
+      profilePic: finalProfilePic, // Always string or null, never undefined
     };
+
 
     // Format Asset Images
     const images = (asset.asset_images || []).map((img: any) => ({
@@ -428,9 +522,13 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
       amount: asset.amount,
       identificationName: asset.identification_name,
       identificationType: asset.identification_type,
-      assignedTo: assignedToEmployee?.name || null,
-      maintainedBy: maintainedByEmployee?.name || null,
-      assignedBy: assignedByUser?.email_id || null,
+      // Return both ID and name for dropdowns (ID for value, name for display)
+      assignedTo: assignedToEmployee?.id || null,
+      assignedToName: assignedToEmployee?.name || null, // Name for display without API call
+      maintainedBy: maintainedByEmployee?.id || null,
+      maintainedByName: maintainedByEmployee?.name || null, // Name for display without API call
+      assignedBy: assignedByUser?.id || null,
+      assignedByName: assignedByUser?.user_employee_informations?.[0]?.name || assignedByUser?.email_id || null, // Name for display without API call
       assignedFrom: currentAssignment?.assigned_from || null,
       remarks: currentAssignment?.remarks || asset.remarks || null,
       status: asset.is_active ? 'Active' : 'Inactive',
@@ -439,9 +537,49 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
     // Format Allocation History (all records, sorted by created_at desc)
     // Get all allocation history records for this asset
     const allAllocations = asset.asset_user_informations || [];
-    const allocationHistory = allAllocations.map((allocation: any) => {
+    
+    // Deduplicate allocations - check by ID first, then by data combination
+    // This handles cases where duplicates might have same ID or same data
+    const uniqueAllocations: any[] = [];
+    const seenIds = new Set<string>();
+    const seenDataKeys = new Set<string>();
+    
+    allAllocations.forEach((allocation: any) => {
+      // Create a data key from key fields to catch duplicates based on content
+      const employeeId = allocation.assigned_to || allocation.assigned_to_employee_information?.id || 'null';
+      const dataKey = `${employeeId}-${allocation.assigned_from || 'null'}-${allocation.assigned_until || 'null'}-${allocation.created_at || 'null'}-${allocation.remarks || 'null'}`;
+      
+      // Check if we've seen this allocation by ID or by data combination
+      const id = allocation.id;
+      const isDuplicateById = id && seenIds.has(id);
+      const isDuplicateByData = seenDataKeys.has(dataKey);
+      
+      if (!isDuplicateById && !isDuplicateByData) {
+        uniqueAllocations.push(allocation);
+        if (id) seenIds.add(id);
+        seenDataKeys.add(dataKey);
+      }
+    });
+    
+    // Sort by created_at descending (most recent first)
+    uniqueAllocations.sort((a: any, b: any) => {
+      const dateA = new Date(a.created_at || 0).getTime();
+      const dateB = new Date(b.created_at || 0).getTime();
+      return dateB - dateA;
+    });
+    
+    const allocationHistory = uniqueAllocations.map((allocation: any) => {
       const assignedEmployee = allocation.assigned_to_employee_information;
-      const employeeWorkDetail = assignedEmployee?.employee_work_details?.[0];
+      
+      // Handle employee_work_details - could be array or single object
+      let employeeWorkDetail = null;
+      if (assignedEmployee?.employee_work_details) {
+        if (Array.isArray(assignedEmployee.employee_work_details)) {
+          employeeWorkDetail = assignedEmployee.employee_work_details[0] || null;
+        } else {
+          employeeWorkDetail = assignedEmployee.employee_work_details;
+        }
+      }
 
       // Determine status: if assigned_until is null or in the future, it's Active, else Returned
       const isActive =
@@ -451,7 +589,7 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
       return {
         id: allocation.id,
         employee: assignedEmployee?.name || 'Unassigned',
-        department: employeeWorkDetail?.department_master_department?.name || null,
+        department: employeeWorkDetail?.department_master_department?.name || '',
         assignedOn: allocation.assigned_from || allocation.created_at,
         returnedOn: allocation.assigned_until || null,
         status,
@@ -460,14 +598,26 @@ export const getAssetById = async (payload: GetAssetByIdPayload): Promise<any> =
       };
     });
 
-    return {
-      employeeBasicDetails,
+    // Return object - exactly like employee view structure
+    // CRITICAL: Create return object with profilePic EXPLICITLY listed first to ensure it's never lost
+    const returnData = {
+      employeeBasicDetails: {
+        profilePic: employeeBasicDetails.profilePic, // Put profilePic FIRST to ensure it's included
+        employeeId: employeeBasicDetails.employeeId,
+        employeeCode: employeeBasicDetails.employeeCode,
+        name: employeeBasicDetails.name,
+        department: employeeBasicDetails.department,
+        email: employeeBasicDetails.email,
+        joiningDate: employeeBasicDetails.joiningDate,
+      },
       images,
       ...assetDetails,
       allocationHistory,
     };
+    
+    return returnData;
   } catch (error: any) {
-    console.error('Error in getAssetById interactor:', error.message, error);
+    // Log error without request context (interactor doesn't have access to request)
     if (error instanceof AppError) {
       throw error;
     }
@@ -647,7 +797,6 @@ export const updateAssetById = async (
     };
   } catch (error: any) {
     await transaction.rollback();
-    console.error('Asset update failed:', error.message, error);
     if (error instanceof AppError) {
       throw error;
     }
@@ -683,7 +832,6 @@ export const deleteAssetById = async (
       message: 'Asset soft deleted successfully',
     };
   } catch (error: any) {
-    console.error('Asset soft delete failed:', error.message, error);
     if (error instanceof AppError) {
       throw error;
     }

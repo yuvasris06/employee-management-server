@@ -115,17 +115,24 @@ class Assets {
             {
               model: employee_information,
               as: 'assigned_to_employee_information',
+              attributes: ['id', 'name', 'email', 'employee_code', 'profile_pic'],
               required: false,
               include: [
                 {
                   model: employee_work_detail,
                   as: 'employee_work_details',
+                  attributes: ['id', 'joining_date', 'department', 'created_at'],
                   required: false,
+                  where: { is_deleted: false, is_active: true },
+                  separate: true, // Separate query for better performance with limit
+                  limit: 1,
+                  order: [['created_at', 'DESC']],
                   include: [
                     {
                       model: master_department,
                       as: 'department_master_department',
                       required: false,
+                      attributes: ['id', 'name'],
                     },
                   ],
                 },
@@ -400,14 +407,18 @@ class Assets {
               {
                 model: employee_information,
                 as: 'assigned_to_employee_information',
-                attributes: ['id', 'name', 'email', 'employee_code'],
+                attributes: ['id', 'name', 'email', 'employee_code', 'profile_pic'],
                 required: false,
                 include: [
                   {
                     model: employee_work_detail,
                     as: 'employee_work_details',
-                    attributes: ['joining_date'],
+                    attributes: ['id', 'joining_date', 'department', 'created_at'],
                     required: false,
+                    where: { is_deleted: false, is_active: true },
+                    separate: true, // Separate query for better performance with limit
+                    limit: 1,
+                    order: [['created_at', 'DESC']],
                     include: [
                       {
                         model: master_department,
@@ -426,12 +437,20 @@ class Assets {
                 attributes: ['id', 'name'],
                 required: false,
               },
-              // Assigned By User
+              // Assigned By User (with employee info to get name)
               {
                 model: user,
                 as: 'assigned_by_user',
                 attributes: ['id', 'email_id'],
                 required: false,
+                include: [
+                  {
+                    model: employee_information,
+                    as: 'user_employee_informations',
+                    attributes: ['id', 'name', 'email'],
+                    required: false,
+                  },
+                ],
               },
             ],
           },
