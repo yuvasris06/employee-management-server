@@ -17,14 +17,44 @@ const routes = async (fastify: FastifyInstance) => {
   fastify.addHook('onRequest', async (request: AuthenticatedRequest) => {
     const authorizationHeader = request.headers.authorization;
     if (authorizationHeader) {
-      const splittoken = authorizationHeader.split(' ')[1];
-      if (splittoken) {
+      try {
+        const parts = authorizationHeader.split(' ');
+        const tokenPrefix = parts[0];
+        const splittoken = parts[1];
+        
+        if (!splittoken) {
+          console.warn('⚠️ Token not found in Authorization header. Format should be: "Bearer <token>"');
+          return;
+        }
+        
+        if (tokenPrefix.toLowerCase() !== 'bearer') {
+          console.warn('⚠️ Authorization header should start with "Bearer". Got:', tokenPrefix);
+        }
+        
         const decodedToken = fastify.jwt.decode(splittoken, {
           complete: false,
         });
+        
         if (decodedToken) {
           request.decodedToken = decodedToken as any;
+          // Debug log for announcements route
+          if (request.url?.includes('/announcements')) {
+            console.log('🔍 [GLOBAL HOOK] Token decoded for announcements:', {
+              hasUserId: !!(decodedToken as any)?.userId,
+              userId: (decodedToken as any)?.userId,
+              keys: Object.keys(decodedToken as any),
+              fullPayload: decodedToken,
+            });
+          }
+        } else {
+          console.warn('⚠️ [GLOBAL HOOK] Token decode returned null/undefined. Token might be invalid or malformed.');
+          if (request.url?.includes('/announcements')) {
+            console.warn('⚠️ [GLOBAL HOOK] Announcements request - token decode failed. Token:', splittoken?.substring(0, 50) + '...');
+          }
         }
+      } catch (error: any) {
+        console.error('❌ Error decoding token:', error.message);
+        // Don't throw - let individual routes handle auth
       }
     }
   });

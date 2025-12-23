@@ -51,6 +51,12 @@ model users {
   master_user_statuses                                                      master_user_statuses?         @relation(fields: [status], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users_users_updated_byTousers                                             users?                        @relation("users_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   other_users_users_updated_byTousers                                       users[]                       @relation("users_updated_byTousers")
+  announcement_attachments_announcement_attachments_created_byTousers       announcement_attachments[]    @relation("announcement_attachments_created_byTousers")
+  announcement_attachments_announcement_attachments_deleted_byTousers       announcement_attachments[]    @relation("announcement_attachments_deleted_byTousers")
+  announcement_attachments_announcement_attachments_updated_byTousers       announcement_attachments[]    @relation("announcement_attachments_updated_byTousers")
+  announcements_announcements_created_byTousers                             announcements[]               @relation("announcements_created_byTousers")
+  announcements_announcements_deleted_byTousers                             announcements[]               @relation("announcements_deleted_byTousers")
+  announcements_announcements_updated_byTousers                             announcements[]               @relation("announcements_updated_byTousers")
   asset_images_asset_images_created_byTousers                               asset_images[]                @relation("asset_images_created_byTousers")
   asset_images_asset_images_deleted_byTousers                               asset_images[]                @relation("asset_images_deleted_byTousers")
   asset_images_asset_images_updated_byTousers                               asset_images[]                @relation("asset_images_updated_byTousers")
@@ -258,6 +264,7 @@ model workspaces {
   updated_at                         DateTime?                @db.Timestamp(6)
   deleted_by                         String?                  @db.Uuid
   deleted_at                         DateTime?                @db.Timestamp(6)
+  announcements                      announcements[]
   assets_informations                assets_informations[]
   employee_informations              employee_informations[]
   workspace_departments              workspace_departments[]
@@ -509,5 +516,61 @@ model assets_informations {
   users_assets_informations_updated_byTousers users?                    @relation("assets_informations_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   workspaces                                  workspaces?               @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
+  @@schema("public")
+}
+
+model announcement_attachments {
+  id                                               String        @id @db.Uuid
+  announcement_id                                  String        @db.Uuid
+  document_url                                     String        @db.VarChar(500)
+  file_name                                        String?       @db.VarChar(255)
+  file_size                                        Int?
+  file_type                                        String?       @db.VarChar(100)
+  meta_data                                        Json?
+  is_active                                        Boolean?      @default(true)
+  is_deleted                                       Boolean?      @default(false)
+  created_by                                       String?       @db.Uuid
+  created_at                                       DateTime?     @default(now()) @db.Timestamp(6)
+  updated_by                                       String?       @db.Uuid
+  updated_at                                       DateTime?     @default(now()) @db.Timestamp(6)
+  deleted_by                                       String?       @db.Uuid
+  deleted_at                                       DateTime?     @db.Timestamp(6)
+  announcements                                    announcements @relation(fields: [announcement_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_announcement_attachments_created_byTousers users?        @relation("announcement_attachments_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_announcement_attachments_deleted_byTousers users?        @relation("announcement_attachments_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_announcement_attachments_updated_byTousers users?        @relation("announcement_attachments_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([announcement_id], map: "idx_announcement_attachments_announcement_id")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model announcements {
+  id                                    String                     @id @db.Uuid
+  workspace_id                          String                     @db.Uuid
+  title                                 String                     @db.VarChar(255)
+  description                           String?
+  scheduled_date                        DateTime?                  @db.Timestamp(6)
+  target_type                           String                     @db.VarChar(20)
+  target_ids                            Json?                      @default("[]")
+  is_active                             Boolean?                   @default(true)
+  is_deleted                            Boolean?                   @default(false)
+  created_by                            String?                    @db.Uuid
+  created_at                            DateTime?                  @default(now()) @db.Timestamp(6)
+  updated_by                            String?                    @db.Uuid
+  updated_at                            DateTime?                  @default(now()) @db.Timestamp(6)
+  deleted_by                            String?                    @db.Uuid
+  deleted_at                            DateTime?                  @db.Timestamp(6)
+  announcement_attachments              announcement_attachments[]
+  users_announcements_created_byTousers users?                     @relation("announcements_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_announcements_deleted_byTousers users?                     @relation("announcements_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_announcements_updated_byTousers users?                     @relation("announcements_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                            workspaces                 @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([created_at(sort: Desc)], map: "idx_announcements_created_at")
+  @@index([is_deleted], map: "idx_announcements_is_deleted")
+  @@index([target_ids], map: "idx_announcements_target_ids", type: Gin)
+  @@index([target_type], map: "idx_announcements_target_type")
+  @@index([workspace_id], map: "idx_announcements_workspace_id")
   @@schema("public")
 }
