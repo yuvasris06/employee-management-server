@@ -154,7 +154,7 @@ class Announcements {
         const inputDate = new Date(scheduledDate.getTime());
         // Set to start of day in UTC
         inputDate.setUTCHours(0, 0, 0, 0);
-        
+
         const nextDay = new Date(inputDate.getTime());
         nextDay.setUTCDate(nextDay.getUTCDate() + 1);
 
@@ -232,16 +232,15 @@ class Announcements {
    * @param {Transaction} transaction - Sequelize transaction object.
    * @returns {Promise<any>} - Created announcement.
    */
-  static async createAnnouncement(
-    payload: CreateAnnouncementPayload,
-    transaction: Transaction
-  ) {
+  static async createAnnouncement(payload: CreateAnnouncementPayload, transaction: Transaction) {
     try {
       // Ensure target_ids is properly formatted for JSONB
       // For JSONB, Sequelize expects the value directly (array or null)
       // Empty array should be [] not null for JSONB
-      const targetIdsValue = Array.isArray(payload.targetIds) 
-        ? (payload.targetIds.length > 0 ? payload.targetIds : [])
+      const targetIdsValue = Array.isArray(payload.targetIds)
+        ? payload.targetIds.length > 0
+          ? payload.targetIds
+          : []
         : [];
 
       console.log('📝 Creating announcement with:', {
@@ -364,7 +363,9 @@ class Announcements {
       if (payload.targetType !== undefined) updateData.target_type = payload.targetType;
       if (payload.targetIds !== undefined) {
         updateData.target_ids = Array.isArray(payload.targetIds)
-          ? (payload.targetIds.length > 0 ? payload.targetIds : [])
+          ? payload.targetIds.length > 0
+            ? payload.targetIds
+            : []
           : [];
       }
       if (payload.updatedBy !== undefined) updateData.updated_by = payload.updatedBy;
@@ -543,7 +544,11 @@ class Announcements {
         totalCount: count,
       };
     } catch (error: any) {
-      console.error('Announcements service findAnnouncementsForEmployee error:', error.message, error);
+      console.error(
+        'Announcements service findAnnouncementsForEmployee error:',
+        error.message,
+        error
+      );
       throw new Error(error.message);
     }
   }
@@ -567,4 +572,3 @@ function buildAnnouncementSearchConditions(search?: string) {
 }
 
 export { Announcements };
-

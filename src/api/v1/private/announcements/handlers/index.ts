@@ -11,4 +11,3 @@ export default {
   DELETE_ANNOUNCEMENT,
   EDIT_ANNOUNCEMENT,
 };
-

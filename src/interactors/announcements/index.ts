@@ -168,7 +168,7 @@ const validateForeignKeys = async (payload: CreateAnnouncementPayload) => {
 const validateDuplicateAnnouncement = async (payload: CreateAnnouncementPayload) => {
   try {
     let scheduledDate: Date | undefined = undefined;
-    
+
     // Parse and validate scheduledDate if provided
     if (payload.scheduledDate) {
       const parsedDate = new Date(payload.scheduledDate);
@@ -205,7 +205,11 @@ const validateDuplicateAnnouncement = async (payload: CreateAnnouncementPayload)
       original: error?.original?.message,
       fullError: error,
     });
-    throw new AppError(500, `Error checking for duplicate announcement: ${error?.message || 'Unknown error'}`, 'DUPLICATE_CHECK_FAILED');
+    throw new AppError(
+      500,
+      `Error checking for duplicate announcement: ${error?.message || 'Unknown error'}`,
+      'DUPLICATE_CHECK_FAILED'
+    );
   }
 };
 
@@ -240,14 +244,17 @@ const mapAnnouncementCreationError = (error: any): AppError => {
       const parent = rootError?.parent || rootError?.original;
       if (!parent) break;
       const parentMsg = parent?.message || '';
-      if (!parentMsg.includes('transaction is aborted') && !parentMsg.includes('current transaction is aborted')) {
+      if (
+        !parentMsg.includes('transaction is aborted') &&
+        !parentMsg.includes('current transaction is aborted')
+      ) {
         rootError = parent;
         rootErrorMsg = parentMsg;
         break;
       }
       rootError = parent;
     }
-    
+
     return new AppError(
       400,
       `Transaction failed: ${rootErrorMsg || errorMessage}. Check server logs for full details.`,
@@ -282,7 +289,11 @@ const mapAnnouncementCreationError = (error: any): AppError => {
     }
   }
 
-  return new AppError(500, `Announcement creation failed: ${errorMessage}`, 'ANNOUNCEMENT_CREATION_FAILED');
+  return new AppError(
+    500,
+    `Announcement creation failed: ${errorMessage}`,
+    'ANNOUNCEMENT_CREATION_FAILED'
+  );
 };
 
 export const createAnnouncement = async (payload: CreateAnnouncementPayload) => {
@@ -291,11 +302,7 @@ export const createAnnouncement = async (payload: CreateAnnouncementPayload) => 
 
   // Validate BEFORE starting transaction
   // This ensures any validation errors don't affect transaction state
-  await validateTargetIds(
-    payload.targetType,
-    payload.targetIds || [],
-    payload.workspaceId
-  );
+  await validateTargetIds(payload.targetType, payload.targetIds || [], payload.workspaceId);
   await validateForeignKeys(payload);
   await validateDuplicateAnnouncement(payload);
 
@@ -503,11 +510,7 @@ export const updateAnnouncementById = async (
 
     // Validate targetIds if targetType is provided
     if (payload.targetType && payload.targetIds !== undefined) {
-      await validateTargetIds(
-        payload.targetType,
-        payload.targetIds,
-        payload.workspaceId
-      );
+      await validateTargetIds(payload.targetType, payload.targetIds, payload.workspaceId);
     }
 
     // Update announcement
@@ -679,4 +682,3 @@ export const getAnnouncementsForEmployee = async (
     );
   }
 };
-

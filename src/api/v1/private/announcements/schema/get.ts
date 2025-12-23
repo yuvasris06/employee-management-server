@@ -60,4 +60,3 @@ export const GET_ANNOUNCEMENTS = {
     .valueOf() as JSONSchema,
   response: makeResponseSchema(getAnnouncementsResponses),
 };
-

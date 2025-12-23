@@ -12,4 +12,3 @@ const announcements: FastifyPluginAsync = async (fastify): Promise<void> => {
 };
 
 export default announcements;
-

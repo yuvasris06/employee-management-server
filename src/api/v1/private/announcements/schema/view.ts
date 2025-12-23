@@ -36,4 +36,3 @@ export const VIEW_ANNOUNCEMENT = {
     .valueOf() as JSONSchema,
   response: makeResponseSchema(viewAnnouncementResponse),
 };
-
