@@ -176,7 +176,7 @@ const validateDuplicateAnnouncement = async (payload: CreateAnnouncementPayload)
       if (isNaN(parsedDate.getTime())) {
         // Invalid date format - skip duplicate check for this date
         // (The schema validation will catch invalid dates anyway)
-        console.warn(`Invalid scheduledDate format provided: ${payload.scheduledDate}`);
+        return;
       } else {
         scheduledDate = parsedDate;
       }
@@ -198,13 +198,7 @@ const validateDuplicateAnnouncement = async (payload: CreateAnnouncementPayload)
     if (error instanceof AppError) {
       throw error;
     }
-    console.error('Error validating duplicate announcement:', {
-      message: error?.message,
-      stack: error?.stack,
-      name: error?.name,
-      original: error?.original?.message,
-      fullError: error,
-    });
+    console.error('Error validating duplicate announcement:', error?.message, error);
     throw new AppError(
       500,
       `Error checking for duplicate announcement: ${error?.message || 'Unknown error'}`,
@@ -312,63 +306,38 @@ export const createAnnouncement = async (payload: CreateAnnouncementPayload) => 
     const announcementId = uuidv4();
 
     // Step 1: Create Announcement
-    // Wrap in try-catch to catch the FIRST error before transaction aborts
-    try {
-      await Announcements.createAnnouncement(
-        {
-          id: announcementId,
-          workspaceId: payload.workspaceId,
-          title: payload.title,
-          description: payload.description,
-          scheduledDate: payload.scheduledDate ? new Date(payload.scheduledDate) : undefined,
-          targetType: payload.targetType,
-          targetIds: payload.targetIds || [],
-          createdBy: payload.createdBy,
-          updatedBy: payload.createdBy,
-        },
-        transaction
-      );
-    } catch (createError: any) {
-      // Log the FIRST error that causes transaction abort
-      console.error('❌ FIRST ERROR - Announcement creation failed:', {
-        message: createError.message,
-        name: createError.name,
-        original: createError.original?.message || createError.parent?.message,
-        code: createError.original?.code || createError.parent?.code,
-        sql: createError.sql || createError.original?.sql,
-        table: createError.original?.table || createError.parent?.table,
-        fullError: createError,
-      });
-      // Re-throw to trigger transaction rollback
-      throw createError;
-    }
+    await Announcements.createAnnouncement(
+      {
+        id: announcementId,
+        workspaceId: payload.workspaceId,
+        title: payload.title,
+        description: payload.description,
+        scheduledDate: payload.scheduledDate ? new Date(payload.scheduledDate) : undefined,
+        targetType: payload.targetType,
+        targetIds: payload.targetIds || [],
+        createdBy: payload.createdBy,
+        updatedBy: payload.createdBy,
+      },
+      transaction
+    );
 
     // Step 2: Create Attachments
     if (payload.attachments && payload.attachments.length > 0) {
       for (const attachment of payload.attachments) {
-        try {
-          await Announcements.createAnnouncementAttachment(
-            {
-              id: uuidv4(),
-              announcementId,
-              documentUrl: attachment.documentUrl,
-              fileName: attachment.fileName,
-              fileSize: attachment.fileSize,
-              fileType: attachment.fileType,
-              metaData: attachment.metaData,
-              createdBy: payload.createdBy,
-              updatedBy: payload.createdBy,
-            },
-            transaction
-          );
-        } catch (attachmentError: any) {
-          console.error('❌ FIRST ERROR - Attachment creation failed:', {
-            message: attachmentError.message,
-            name: attachmentError.name,
-            original: attachmentError.original?.message || attachmentError.parent?.message,
-          });
-          throw attachmentError;
-        }
+        await Announcements.createAnnouncementAttachment(
+          {
+            id: uuidv4(),
+            announcementId,
+            documentUrl: attachment.documentUrl,
+            fileName: attachment.fileName,
+            fileSize: attachment.fileSize,
+            fileType: attachment.fileType,
+            metaData: attachment.metaData,
+            createdBy: payload.createdBy,
+            updatedBy: payload.createdBy,
+          },
+          transaction
+        );
       }
     }
 
@@ -379,32 +348,8 @@ export const createAnnouncement = async (payload: CreateAnnouncementPayload) => 
       message: 'Announcement created successfully',
     };
   } catch (error: any) {
-    // Log the error with full details before rollback
-    const originalErr = error?.original || error?.parent || error;
-    console.error('❌ Transaction Error Details:', {
-      errorMessage: error.message,
-      errorName: error.name,
-      originalMessage: originalErr?.message,
-      originalName: originalErr?.name,
-      originalCode: originalErr?.code,
-      sql: error.sql || originalErr?.sql,
-      table: originalErr?.table,
-      constraint: originalErr?.constraint,
-      parameters: error.parameters || originalErr?.parameters,
-      stack: error.stack,
-      fullError: JSON.stringify(error, Object.getOwnPropertyNames(error)),
-    });
-
-    // Always rollback on error
-    try {
-      await transaction.rollback();
-      console.log('✅ Transaction rolled back successfully');
-    } catch (rollbackError: any) {
-      // Rollback failed - transaction may already be finished
-      // Log error but don't throw as we're already in error handling
-      console.error('⚠️ Error during transaction rollback:', rollbackError.message);
-    }
-
+    console.error('Announcement creation failed:', error);
+    await transaction.rollback();
     throw mapAnnouncementCreationError(error);
   }
 };

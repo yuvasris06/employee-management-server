@@ -15,11 +15,7 @@ export async function CREATE_ANNOUNCEMENT(
     // -----------------------------
     //  INTERACTOR
     // -----------------------------
-    const result = await createAnnouncement({
-      ...rest,
-      createdBy: decodedToken?.userId,
-      workspaceId,
-    });
+    const result = await createAnnouncement({ ...rest, createdBy: decodedToken?.userId, workspaceId });
 
     // -----------------------------
     //  RESPONSE

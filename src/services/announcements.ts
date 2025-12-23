@@ -243,16 +243,6 @@ class Announcements {
           : []
         : [];
 
-      console.log('📝 Creating announcement with:', {
-        id: payload.id,
-        workspace_id: payload.workspaceId,
-        title: payload.title,
-        target_type: payload.targetType,
-        target_ids: targetIdsValue,
-        target_ids_type: typeof targetIdsValue,
-        target_ids_is_array: Array.isArray(targetIdsValue),
-      });
-
       const announcementData = await announcement.create(
         {
           id: payload.id,
@@ -272,36 +262,8 @@ class Announcements {
 
       return announcementData.toJSON();
     } catch (error: any) {
-      // Extract detailed error information
-      const originalError = error?.original || error?.parent || error;
-      const errorDetails = {
-        message: error.message,
-        name: error.name,
-        originalMessage: originalError?.message,
-        originalName: originalError?.name,
-        sql: error?.sql || originalError?.sql,
-        parameters: error?.parameters || originalError?.parameters,
-        code: originalError?.code,
-        table: originalError?.table,
-        constraint: originalError?.constraint,
-      };
-
-      console.error('Error creating announcement:', errorDetails);
-
-      // Check for table doesn't exist error
-      if (
-        originalError?.message?.includes('does not exist') ||
-        originalError?.message?.includes('relation') ||
-        originalError?.code === '42P01'
-      ) {
-        const tableError = new Error(
-          'Announcements table does not exist. Please run the migration: prisma/migrations/20250115000000_create_announcements_tables/migration.sql'
-        );
-        (tableError as any).name = 'TableNotFoundError';
-        throw tableError;
-      }
-
-      throw error;
+      console.error('Error creating announcement:', error.message, error);
+      throw new Error(error.message);
     }
   }
 
