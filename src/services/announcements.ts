@@ -1,4 +1,10 @@
-import { announcement, announcement_attachment } from '@models';
+import {
+  announcement,
+  announcement_attachment,
+  workspace_department,
+  master_department,
+  employee_information,
+} from '@models';
 import { Transaction, Op } from 'sequelize';
 
 /* ---------- Payload Interfaces ---------- */
@@ -117,8 +123,82 @@ class Announcements {
         distinct: true,
       });
 
+      // Resolve department and employee names from target_ids
+      const resolvedAnnouncements = await Promise.all(
+        AnnouncementResults.map(async ann => {
+          const annData: any = ann.toJSON();
+
+          // If target_type is 'department', resolve department names
+          if (
+            annData.target_type === 'department' &&
+            Array.isArray(annData.target_ids) &&
+            annData.target_ids.length > 0
+          ) {
+            try {
+              const deptMappings = await workspace_department.findAll({
+                where: {
+                  id: { [Op.in]: annData.target_ids },
+                  workspace_id: workspaceId,
+                  is_deleted: false,
+                },
+                include: [
+                  {
+                    model: master_department,
+                    as: 'department',
+                    attributes: ['id', 'name'],
+                    required: true,
+                  },
+                ],
+                attributes: ['id'],
+                raw: false,
+              });
+
+              // Convert to JSON to get nested structure, similar to workspace.ts pattern
+              const deptNames = deptMappings
+                .map((m: any) => {
+                  const json = m.toJSON ? m.toJSON() : m;
+                  return json.department?.name;
+                })
+                .filter((name: string | undefined) => name);
+
+              annData.target_department_names = deptNames;
+            } catch (error) {
+              console.error('Error resolving department names:', error);
+              annData.target_department_names = [];
+            }
+          }
+
+          // If target_type is 'employee', resolve employee names
+          if (
+            annData.target_type === 'employee' &&
+            Array.isArray(annData.target_ids) &&
+            annData.target_ids.length > 0
+          ) {
+            try {
+              const employees = await employee_information.findAll({
+                where: {
+                  user_id: { [Op.in]: annData.target_ids },
+                  workspace_id: workspaceId,
+                  is_deleted: false,
+                },
+                attributes: ['user_id', 'name'],
+              });
+
+              const empNames = employees.map((e: any) => e.name).filter((name: string) => name);
+
+              annData.target_employee_names = empNames;
+            } catch (error) {
+              console.error('Error resolving employee names:', error);
+              annData.target_employee_names = [];
+            }
+          }
+
+          return annData;
+        })
+      );
+
       return {
-        AnnouncementResult: AnnouncementResults.map(ann => ann.toJSON()),
+        AnnouncementResult: resolvedAnnouncements,
         totalCount: count,
       };
     } catch (error: any) {
@@ -219,7 +299,78 @@ class Announcements {
         ],
       });
 
-      return ann ? ann.toJSON() : null;
+      if (!ann) {
+        return null;
+      }
+
+      const annData: any = ann.toJSON();
+
+      // Resolve department names if target_type is 'department'
+      if (
+        annData.target_type === 'department' &&
+        Array.isArray(annData.target_ids) &&
+        annData.target_ids.length > 0
+      ) {
+        try {
+          const deptMappings = await workspace_department.findAll({
+            where: {
+              id: { [Op.in]: annData.target_ids },
+              workspace_id: workspaceId,
+              is_deleted: false,
+            },
+            include: [
+              {
+                model: master_department,
+                as: 'department',
+                attributes: ['id', 'name'],
+                required: true,
+              },
+            ],
+            attributes: ['id'],
+            raw: false,
+          });
+
+          const deptNames = deptMappings
+            .map((m: any) => {
+              // Access department from Sequelize instance
+              const dept = m.department || (m.toJSON ? m.toJSON().department : null);
+              return dept?.name || dept?.get?.('name');
+            })
+            .filter((name: string | undefined) => name);
+
+          annData.target_department_names = deptNames;
+        } catch (error) {
+          console.error('Error resolving department names:', error);
+          annData.target_department_names = [];
+        }
+      }
+
+      // Resolve employee names if target_type is 'employee'
+      if (
+        annData.target_type === 'employee' &&
+        Array.isArray(annData.target_ids) &&
+        annData.target_ids.length > 0
+      ) {
+        try {
+          const employees = await employee_information.findAll({
+            where: {
+              user_id: { [Op.in]: annData.target_ids },
+              workspace_id: workspaceId,
+              is_deleted: false,
+            },
+            attributes: ['user_id', 'name'],
+          });
+
+          const empNames = employees.map((e: any) => e.name).filter((name: string) => name);
+
+          annData.target_employee_names = empNames;
+        } catch (error) {
+          console.error('Error resolving employee names:', error);
+          annData.target_employee_names = [];
+        }
+      }
+
+      return annData;
     } catch (error: any) {
       console.error('Error fetching announcement by ID:', error.message, error);
       throw error;

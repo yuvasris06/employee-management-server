@@ -9,6 +9,18 @@ const viewAnnouncementResponse: JSONSchema = Schema.object()
   .prop('scheduled_date', Schema.anyOf([Schema.string(), Schema.null()]))
   .prop('target_type', Schema.string().enum(['all', 'department', 'employee']))
   .prop('target_ids', Schema.array().items(Schema.string()))
+  .prop(
+    'target_department_names',
+    Schema.array()
+      .items(Schema.string())
+      .description('Department names (populated when target_type is department)')
+  )
+  .prop(
+    'target_employee_names',
+    Schema.array()
+      .items(Schema.string())
+      .description('Employee names (populated when target_type is employee)')
+  )
   .prop('is_active', Schema.boolean())
   .prop('created_at', Schema.string())
   .prop('updated_at', Schema.string())
