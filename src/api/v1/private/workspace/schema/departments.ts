@@ -1,7 +1,10 @@
 import { makeResponseSchema } from '@helpers';
 import Schema, { JSONSchema } from 'fluent-json-schema';
 
-const item = Schema.object().prop('id', Schema.number()).prop('name', Schema.string());
+const item = Schema.object()
+  .prop('id', Schema.number())
+  .prop('name', Schema.string())
+  .prop('workspaceDepartmentId', Schema.string().format('uuid'));
 
 const departmentsResponse: JSONSchema = Schema.object()
   .prop('departments', Schema.array().items(item))

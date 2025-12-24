@@ -177,14 +177,21 @@ class Announcements {
             try {
               const employees = await employee_information.findAll({
                 where: {
-                  user_id: { [Op.in]: annData.target_ids },
+                  id: { [Op.in]: annData.target_ids },
                   workspace_id: workspaceId,
                   is_deleted: false,
                 },
-                attributes: ['user_id', 'name'],
+                attributes: ['id', 'name'],
+                raw: false,
               });
 
-              const empNames = employees.map((e: any) => e.name).filter((name: string) => name);
+              // Convert to JSON to get plain object, similar to department pattern
+              const empNames = employees
+                .map((e: any) => {
+                  const json = e.toJSON ? e.toJSON() : e;
+                  return json.name;
+                })
+                .filter((name: string | undefined) => name);
 
               annData.target_employee_names = empNames;
             } catch (error) {
@@ -354,14 +361,21 @@ class Announcements {
         try {
           const employees = await employee_information.findAll({
             where: {
-              user_id: { [Op.in]: annData.target_ids },
+              id: { [Op.in]: annData.target_ids },
               workspace_id: workspaceId,
               is_deleted: false,
             },
-            attributes: ['user_id', 'name'],
+            attributes: ['id', 'name'],
+            raw: false,
           });
 
-          const empNames = employees.map((e: any) => e.name).filter((name: string) => name);
+          // Convert to JSON to get plain object, similar to department pattern
+          const empNames = employees
+            .map((e: any) => {
+              const json = e.toJSON ? e.toJSON() : e;
+              return json.name;
+            })
+            .filter((name: string | undefined) => name);
 
           annData.target_employee_names = empNames;
         } catch (error) {

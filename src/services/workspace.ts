@@ -8,7 +8,6 @@ import {
 import { NotFoundError } from '@helpers';
 
 type SimpleMaster = { id: number; name: string };
-type DepartmentRow = { department: SimpleMaster };
 type DesignationRow = { designation: SimpleMaster };
 
 /**
@@ -46,14 +45,15 @@ class Workspace {
    * Finds all departments linked to a workspace.
    *
    * @param {string} workspaceId - Workspace ID to filter mappings.
-   * @returns {Promise<Array<{ id: number; name: string }>>}
+   * @returns {Promise<Array<{ id: number; name: string; workspaceDepartmentId: string }>>}
    */
   static async findWorkspaceDepartments(
     workspaceId: string
-  ): Promise<Array<{ id: number; name: string }>> {
+  ): Promise<Array<{ id: number; name: string; workspaceDepartmentId: string }>> {
     try {
       const mappings = await workspace_department.findAll({
         where: { workspace_id: workspaceId, is_deleted: false },
+        attributes: ['id'], // Include workspace_department.id
         include: [
           {
             model: master_department,
@@ -67,8 +67,12 @@ class Workspace {
         nest: true,
       });
 
-      const rows = mappings as unknown as DepartmentRow[];
-      return rows.map(m => ({ id: m.department.id, name: m.department.name }));
+      const rows = mappings as unknown as Array<{ id: string; department: SimpleMaster }>;
+      return rows.map(m => ({
+        id: m.department.id, // master_department.id (for backward compatibility)
+        name: m.department.name,
+        workspaceDepartmentId: m.id, // workspace_department.id (UUID) for announcements
+      }));
     } catch (error: unknown) {
       const err = error as Error & { message: string };
       console.error('Workspace error:', err.message, error);
