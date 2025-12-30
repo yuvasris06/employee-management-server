@@ -28,36 +28,12 @@ export interface assets_informationAttributes {
   deleted_at?: Date;
 }
 
-export type assets_informationPk = 'id';
+export type assets_informationPk = "id";
 export type assets_informationId = assets_information[assets_informationPk];
-export type assets_informationOptionalAttributes =
-  | 'workspace_id'
-  | 'asset_tag'
-  | 'model_name'
-  | 'category'
-  | 'asset_type'
-  | 'amount'
-  | 'identification_name'
-  | 'identification_type'
-  | 'condition'
-  | 'remarks'
-  | 'is_active'
-  | 'is_deleted'
-  | 'created_by'
-  | 'created_at'
-  | 'updated_by'
-  | 'updated_at'
-  | 'deleted_by'
-  | 'deleted_at';
-export type assets_informationCreationAttributes = Optional<
-  assets_informationAttributes,
-  assets_informationOptionalAttributes
->;
+export type assets_informationOptionalAttributes = "workspace_id" | "asset_tag" | "model_name" | "category" | "asset_type" | "amount" | "identification_name" | "identification_type" | "condition" | "remarks" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at";
+export type assets_informationCreationAttributes = Optional<assets_informationAttributes, assets_informationOptionalAttributes>;
 
-export class assets_information
-  extends Model<assets_informationAttributes, assets_informationCreationAttributes>
-  implements assets_informationAttributes
-{
+export class assets_information extends Model<assets_informationAttributes, assets_informationCreationAttributes> implements assets_informationAttributes {
   id!: string;
   workspace_id?: string;
   asset_tag?: string;
@@ -94,35 +70,14 @@ export class assets_information
   // assets_information hasMany asset_user_information via asset_id
   asset_user_informations!: asset_user_information[];
   getAsset_user_informations!: Sequelize.HasManyGetAssociationsMixin<asset_user_information>;
-  setAsset_user_informations!: Sequelize.HasManySetAssociationsMixin<
-    asset_user_information,
-    asset_user_informationId
-  >;
-  addAsset_user_information!: Sequelize.HasManyAddAssociationMixin<
-    asset_user_information,
-    asset_user_informationId
-  >;
-  addAsset_user_informations!: Sequelize.HasManyAddAssociationsMixin<
-    asset_user_information,
-    asset_user_informationId
-  >;
+  setAsset_user_informations!: Sequelize.HasManySetAssociationsMixin<asset_user_information, asset_user_informationId>;
+  addAsset_user_information!: Sequelize.HasManyAddAssociationMixin<asset_user_information, asset_user_informationId>;
+  addAsset_user_informations!: Sequelize.HasManyAddAssociationsMixin<asset_user_information, asset_user_informationId>;
   createAsset_user_information!: Sequelize.HasManyCreateAssociationMixin<asset_user_information>;
-  removeAsset_user_information!: Sequelize.HasManyRemoveAssociationMixin<
-    asset_user_information,
-    asset_user_informationId
-  >;
-  removeAsset_user_informations!: Sequelize.HasManyRemoveAssociationsMixin<
-    asset_user_information,
-    asset_user_informationId
-  >;
-  hasAsset_user_information!: Sequelize.HasManyHasAssociationMixin<
-    asset_user_information,
-    asset_user_informationId
-  >;
-  hasAsset_user_informations!: Sequelize.HasManyHasAssociationsMixin<
-    asset_user_information,
-    asset_user_informationId
-  >;
+  removeAsset_user_information!: Sequelize.HasManyRemoveAssociationMixin<asset_user_information, asset_user_informationId>;
+  removeAsset_user_informations!: Sequelize.HasManyRemoveAssociationsMixin<asset_user_information, asset_user_informationId>;
+  hasAsset_user_information!: Sequelize.HasManyHasAssociationMixin<asset_user_information, asset_user_informationId>;
+  hasAsset_user_informations!: Sequelize.HasManyHasAssociationsMixin<asset_user_information, asset_user_informationId>;
   countAsset_user_informations!: Sequelize.HasManyCountAssociationsMixin;
   // assets_information belongsTo user via created_by
   created_by_user!: user;
@@ -146,127 +101,128 @@ export class assets_information
   createWorkspace!: Sequelize.BelongsToCreateAssociationMixin<workspace>;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof assets_information {
-    return assets_information.init(
+    return assets_information.init({
+    id: {
+      type: DataTypes.UUID,
+      allowNull: false,
+      primaryKey: true
+    },
+    workspace_id: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'workspaces',
+        key: 'id'
+      }
+    },
+    asset_tag: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      unique: "assets_informations_asset_tag_key"
+    },
+    asset_name: {
+      type: DataTypes.STRING(255),
+      allowNull: false
+    },
+    model_name: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    category: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    asset_type: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    amount: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
+    identification_name: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    identification_type: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    condition: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    remarks: {
+      type: DataTypes.TEXT,
+      allowNull: true
+    },
+    is_active: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: true
+    },
+    is_deleted: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: false
+    },
+    created_by: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id'
+      }
+    },
+    created_at: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    updated_by: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id'
+      }
+    },
+    updated_at: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    deleted_by: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id'
+      }
+    },
+    deleted_at: {
+      type: DataTypes.DATE,
+      allowNull: true
+    }
+  }, {
+    sequelize,
+    tableName: 'assets_informations',
+    schema: 'public',
+    timestamps: false,
+    indexes: [
       {
-        id: {
-          type: DataTypes.UUID,
-          allowNull: false,
-          primaryKey: true,
-        },
-        workspace_id: {
-          type: DataTypes.UUID,
-          allowNull: true,
-          references: {
-            model: 'workspaces',
-            key: 'id',
-          },
-        },
-        asset_tag: {
-          type: DataTypes.STRING(255),
-          allowNull: true,
-          unique: 'assets_informations_asset_tag_key',
-        },
-        asset_name: {
-          type: DataTypes.STRING(255),
-          allowNull: false,
-        },
-        model_name: {
-          type: DataTypes.STRING(255),
-          allowNull: true,
-        },
-        category: {
-          type: DataTypes.STRING(255),
-          allowNull: true,
-        },
-        asset_type: {
-          type: DataTypes.STRING(255),
-          allowNull: true,
-        },
-        amount: {
-          type: DataTypes.INTEGER,
-          allowNull: true,
-        },
-        identification_name: {
-          type: DataTypes.STRING(255),
-          allowNull: true,
-        },
-        identification_type: {
-          type: DataTypes.STRING(255),
-          allowNull: true,
-        },
-        condition: {
-          type: DataTypes.STRING(255),
-          allowNull: true,
-        },
-        remarks: {
-          type: DataTypes.TEXT,
-          allowNull: true,
-        },
-        is_active: {
-          type: DataTypes.BOOLEAN,
-          allowNull: true,
-          defaultValue: true,
-        },
-        is_deleted: {
-          type: DataTypes.BOOLEAN,
-          allowNull: true,
-          defaultValue: false,
-        },
-        created_by: {
-          type: DataTypes.UUID,
-          allowNull: true,
-          references: {
-            model: 'users',
-            key: 'id',
-          },
-        },
-        created_at: {
-          type: DataTypes.DATE,
-          allowNull: true,
-        },
-        updated_by: {
-          type: DataTypes.UUID,
-          allowNull: true,
-          references: {
-            model: 'users',
-            key: 'id',
-          },
-        },
-        updated_at: {
-          type: DataTypes.DATE,
-          allowNull: true,
-        },
-        deleted_by: {
-          type: DataTypes.UUID,
-          allowNull: true,
-          references: {
-            model: 'users',
-            key: 'id',
-          },
-        },
-        deleted_at: {
-          type: DataTypes.DATE,
-          allowNull: true,
-        },
+        name: "assets_informations_asset_tag_key",
+        unique: true,
+        fields: [
+          { name: "asset_tag" },
+        ]
       },
       {
-        sequelize,
-        tableName: 'assets_informations',
-        schema: 'public',
-        timestamps: false,
-        indexes: [
-          {
-            name: 'assets_informations_asset_tag_key',
-            unique: true,
-            fields: [{ name: 'asset_tag' }],
-          },
-          {
-            name: 'assets_informations_pkey',
-            unique: true,
-            fields: [{ name: 'id' }],
-          },
-        ],
-      }
-    );
+        name: "assets_informations_pkey",
+        unique: true,
+        fields: [
+          { name: "id" },
+        ]
+      },
+    ]
+  });
   }
 }

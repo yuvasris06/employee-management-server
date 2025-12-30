@@ -92,6 +92,9 @@ model users {
   employee_work_details_employee_work_details_created_byTousers             employee_work_details[]       @relation("employee_work_details_created_byTousers")
   employee_work_details_employee_work_details_deleted_byTousers             employee_work_details[]       @relation("employee_work_details_deleted_byTousers")
   employee_work_details_employee_work_details_updated_byTousers             employee_work_details[]       @relation("employee_work_details_updated_byTousers")
+  projects_projects_created_byTousers                                       projects[]                    @relation("projects_created_byTousers")
+  projects_projects_deleted_byTousers                                       projects[]                    @relation("projects_deleted_byTousers")
+  projects_projects_updated_byTousers                                       projects[]                    @relation("projects_updated_byTousers")
   workspace_departments_workspace_departments_created_byTousers             workspace_departments[]       @relation("workspace_departments_created_byTousers")
   workspace_departments_workspace_departments_deleted_byTousers             workspace_departments[]       @relation("workspace_departments_deleted_byTousers")
   workspace_departments_workspace_departments_updated_byTousers             workspace_departments[]       @relation("workspace_departments_updated_byTousers")
@@ -267,6 +270,7 @@ model workspaces {
   announcements                      announcements[]
   assets_informations                assets_informations[]
   employee_informations              employee_informations[]
+  projects                           projects[]
   workspace_departments              workspace_departments[]
   workspace_designations             workspace_designations[]
   users_workspaces_created_byTousers users?                   @relation("workspaces_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -572,5 +576,47 @@ model announcements {
   @@index([target_ids], map: "idx_announcements_target_ids", type: Gin)
   @@index([target_type], map: "idx_announcements_target_type")
   @@index([workspace_id], map: "idx_announcements_workspace_id")
+  @@schema("public")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model projects {
+  id                               String     @id @db.Uuid
+  workspace_id                     String     @db.Uuid
+  project_name                     String     @db.VarChar(255)
+  client_name                      String?    @db.VarChar(255)
+  project_value                    Int?
+  price_type                       String?    @db.VarChar(50)
+  start_date                       DateTime?  @db.Date
+  end_date                         DateTime?  @db.Date
+  deadline                         DateTime?  @db.Date
+  status                           String     @db.VarChar(20)
+  priority                         String     @db.VarChar(20)
+  description                      String?
+  completion                       Int?       @default(0)
+  team_head_ids                    Json?      @default("[]")
+  team_member_ids                  Json?      @default("[]")
+  project_manager_ids              Json?      @default("[]")
+  is_active                        Boolean?   @default(true)
+  is_deleted                       Boolean?   @default(false)
+  created_by                       String?    @db.Uuid
+  created_at                       DateTime?  @db.Timestamp(6)
+  updated_by                       String?    @db.Uuid
+  updated_at                       DateTime?  @db.Timestamp(6)
+  deleted_by                       String?    @db.Uuid
+  deleted_at                       DateTime?  @db.Timestamp(6)
+  users_projects_created_byTousers users?     @relation("projects_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_projects_deleted_byTousers users?     @relation("projects_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_projects_updated_byTousers users?     @relation("projects_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                       workspaces @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([created_at(sort: Desc)], map: "idx_projects_created_at")
+  @@index([is_deleted], map: "idx_projects_is_deleted")
+  @@index([priority], map: "idx_projects_priority")
+  @@index([project_manager_ids], map: "idx_projects_project_manager_ids", type: Gin)
+  @@index([status], map: "idx_projects_status")
+  @@index([team_head_ids], map: "idx_projects_team_head_ids", type: Gin)
+  @@index([team_member_ids], map: "idx_projects_team_member_ids", type: Gin)
+  @@index([workspace_id], map: "idx_projects_workspace_id")
   @@schema("public")
 }

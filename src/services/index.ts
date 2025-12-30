@@ -11,3 +11,4 @@ export * from './masterUserRole';
 export * from './assets';
 export * from './announcements';
 export * from './users';
+export * from './projects';
