@@ -1,5 +1,6 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
+import type { announcement, announcementId } from './announcement';
 import type { assets_information, assets_informationId } from './assets_information';
 import type { employee_information, employee_informationId } from './employee_information';
 import type { user, userId } from './user';
@@ -69,6 +70,18 @@ export class workspace
   getUpdated_by_user!: Sequelize.BelongsToGetAssociationMixin<user>;
   setUpdated_by_user!: Sequelize.BelongsToSetAssociationMixin<user, userId>;
   createUpdated_by_user!: Sequelize.BelongsToCreateAssociationMixin<user>;
+  // workspace hasMany announcement via workspace_id
+  announcements!: announcement[];
+  getAnnouncements!: Sequelize.HasManyGetAssociationsMixin<announcement>;
+  setAnnouncements!: Sequelize.HasManySetAssociationsMixin<announcement, announcementId>;
+  addAnnouncement!: Sequelize.HasManyAddAssociationMixin<announcement, announcementId>;
+  addAnnouncements!: Sequelize.HasManyAddAssociationsMixin<announcement, announcementId>;
+  createAnnouncement!: Sequelize.HasManyCreateAssociationMixin<announcement>;
+  removeAnnouncement!: Sequelize.HasManyRemoveAssociationMixin<announcement, announcementId>;
+  removeAnnouncements!: Sequelize.HasManyRemoveAssociationsMixin<announcement, announcementId>;
+  hasAnnouncement!: Sequelize.HasManyHasAssociationMixin<announcement, announcementId>;
+  hasAnnouncements!: Sequelize.HasManyHasAssociationsMixin<announcement, announcementId>;
+  countAnnouncements!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany assets_information via workspace_id
   assets_informations!: assets_information[];
   getAssets_informations!: Sequelize.HasManyGetAssociationsMixin<assets_information>;

@@ -9,9 +9,11 @@ import { processNestedObjects } from '@helpers';
  */
 function postRequestInfo(request: any) {
   try {
-    const body = request.body;
+    const body = request.body || {};
 
-    processNestedObjects(body);
+    if (body && typeof body === 'object' && Object.keys(body).length > 0) {
+      processNestedObjects(body);
+    }
 
     const decodedToken: any = request.decodedToken;
 

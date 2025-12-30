@@ -1,4 +1,11 @@
 import type { Sequelize } from 'sequelize';
+import { announcement_attachment as _announcement_attachment } from './announcement_attachment';
+import type {
+  announcement_attachmentAttributes,
+  announcement_attachmentCreationAttributes,
+} from './announcement_attachment';
+import { announcement as _announcement } from './announcement';
+import type { announcementAttributes, announcementCreationAttributes } from './announcement';
 import { asset_image as _asset_image } from './asset_image';
 import type { asset_imageAttributes, asset_imageCreationAttributes } from './asset_image';
 import { asset_user_information as _asset_user_information } from './asset_user_information';
@@ -94,6 +101,8 @@ import { workspace as _workspace } from './workspace';
 import type { workspaceAttributes, workspaceCreationAttributes } from './workspace';
 
 export {
+  _announcement_attachment as announcement_attachment,
+  _announcement as announcement,
   _asset_image as asset_image,
   _asset_user_information as asset_user_information,
   _assets_information as assets_information,
@@ -118,6 +127,10 @@ export {
 };
 
 export type {
+  announcement_attachmentAttributes,
+  announcement_attachmentCreationAttributes,
+  announcementAttributes,
+  announcementCreationAttributes,
   asset_imageAttributes,
   asset_imageCreationAttributes,
   asset_user_informationAttributes,
@@ -163,6 +176,8 @@ export type {
 };
 
 export function initModels(sequelize: Sequelize) {
+  const announcement_attachment = _announcement_attachment.initModel(sequelize);
+  const announcement = _announcement.initModel(sequelize);
   const asset_image = _asset_image.initModel(sequelize);
   const asset_user_information = _asset_user_information.initModel(sequelize);
   const assets_information = _assets_information.initModel(sequelize);
@@ -193,6 +208,14 @@ export function initModels(sequelize: Sequelize) {
   user.hasMany(user, { as: 'users', foreignKey: 'created_by' });
   user.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
   user.hasMany(user, { as: 'updated_by_users', foreignKey: 'updated_by' });
+  announcement_attachment.belongsTo(announcement, {
+    as: 'announcement',
+    foreignKey: 'announcement_id',
+  });
+  announcement.hasMany(announcement_attachment, {
+    as: 'announcement_attachments',
+    foreignKey: 'announcement_id',
+  });
   asset_image.belongsTo(assets_information, { as: 'asset', foreignKey: 'asset_id' });
   assets_information.hasMany(asset_image, { as: 'asset_images', foreignKey: 'asset_id' });
   asset_user_information.belongsTo(assets_information, { as: 'asset', foreignKey: 'asset_id' });
@@ -296,6 +319,27 @@ export function initModels(sequelize: Sequelize) {
     as: 'employee_role_mappings',
     foreignKey: 'role_id',
   });
+  announcement_attachment.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(announcement_attachment, {
+    as: 'announcement_attachments',
+    foreignKey: 'created_by',
+  });
+  announcement_attachment.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(announcement_attachment, {
+    as: 'deleted_by_announcement_attachments',
+    foreignKey: 'deleted_by',
+  });
+  announcement_attachment.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(announcement_attachment, {
+    as: 'updated_by_announcement_attachments',
+    foreignKey: 'updated_by',
+  });
+  announcement.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(announcement, { as: 'announcements', foreignKey: 'created_by' });
+  announcement.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(announcement, { as: 'deleted_by_announcements', foreignKey: 'deleted_by' });
+  announcement.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(announcement, { as: 'updated_by_announcements', foreignKey: 'updated_by' });
   asset_image.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
   user.hasMany(asset_image, { as: 'asset_images', foreignKey: 'created_by' });
   asset_image.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
@@ -473,6 +517,8 @@ export function initModels(sequelize: Sequelize) {
     as: 'employee_work_details',
     foreignKey: 'shift',
   });
+  announcement.belongsTo(workspace, { as: 'workspace', foreignKey: 'workspace_id' });
+  workspace.hasMany(announcement, { as: 'announcements', foreignKey: 'workspace_id' });
   assets_information.belongsTo(workspace, { as: 'workspace', foreignKey: 'workspace_id' });
   workspace.hasMany(assets_information, { as: 'assets_informations', foreignKey: 'workspace_id' });
   employee_information.belongsTo(workspace, { as: 'workspace', foreignKey: 'workspace_id' });
@@ -492,6 +538,8 @@ export function initModels(sequelize: Sequelize) {
   });
 
   return {
+    announcement_attachment: announcement_attachment,
+    announcement: announcement,
     asset_image: asset_image,
     asset_user_information: asset_user_information,
     assets_information: assets_information,

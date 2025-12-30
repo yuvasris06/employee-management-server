@@ -23,7 +23,7 @@ export const getWorkspaceLogo = async (workspaceId: string): Promise<string | nu
  */
 export const getWorkspaceDepartments = async (
   workspaceId: string
-): Promise<Array<{ id: number; name: string }>> => {
+): Promise<Array<{ id: number; name: string; workspaceDepartmentId: string }>> => {
   try {
     return await Workspace.findWorkspaceDepartments(workspaceId);
   } catch (error: any) {
