@@ -1,5 +1,6 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
+import type { asset_user_information, asset_user_informationId } from './asset_user_information';
 import type { employee_address, employee_addressId } from './employee_address';
 import type { employee_allowance, employee_allowanceId } from './employee_allowance';
 import type { employee_bank_detail, employee_bank_detailId } from './employee_bank_detail';
@@ -97,6 +98,72 @@ export class employee_information
   date_of_birth?: string;
   employee_code?: string;
 
+  // employee_information hasMany asset_user_information via assigned_to
+  asset_user_informations!: asset_user_information[];
+  getAsset_user_informations!: Sequelize.HasManyGetAssociationsMixin<asset_user_information>;
+  setAsset_user_informations!: Sequelize.HasManySetAssociationsMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  addAsset_user_information!: Sequelize.HasManyAddAssociationMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  addAsset_user_informations!: Sequelize.HasManyAddAssociationsMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  createAsset_user_information!: Sequelize.HasManyCreateAssociationMixin<asset_user_information>;
+  removeAsset_user_information!: Sequelize.HasManyRemoveAssociationMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  removeAsset_user_informations!: Sequelize.HasManyRemoveAssociationsMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  hasAsset_user_information!: Sequelize.HasManyHasAssociationMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  hasAsset_user_informations!: Sequelize.HasManyHasAssociationsMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  countAsset_user_informations!: Sequelize.HasManyCountAssociationsMixin;
+  // employee_information hasMany asset_user_information via maintained_by
+  maintained_by_asset_user_informations!: asset_user_information[];
+  getMaintained_by_asset_user_informations!: Sequelize.HasManyGetAssociationsMixin<asset_user_information>;
+  setMaintained_by_asset_user_informations!: Sequelize.HasManySetAssociationsMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  addMaintained_by_asset_user_information!: Sequelize.HasManyAddAssociationMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  addMaintained_by_asset_user_informations!: Sequelize.HasManyAddAssociationsMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  createMaintained_by_asset_user_information!: Sequelize.HasManyCreateAssociationMixin<asset_user_information>;
+  removeMaintained_by_asset_user_information!: Sequelize.HasManyRemoveAssociationMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  removeMaintained_by_asset_user_informations!: Sequelize.HasManyRemoveAssociationsMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  hasMaintained_by_asset_user_information!: Sequelize.HasManyHasAssociationMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  hasMaintained_by_asset_user_informations!: Sequelize.HasManyHasAssociationsMixin<
+    asset_user_information,
+    asset_user_informationId
+  >;
+  countMaintained_by_asset_user_informations!: Sequelize.HasManyCountAssociationsMixin;
   // employee_information hasMany employee_address via emp_id
   employee_addresses!: employee_address[];
   getEmployee_addresses!: Sequelize.HasManyGetAssociationsMixin<employee_address>;

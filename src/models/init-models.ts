@@ -1,4 +1,16 @@
 import type { Sequelize } from 'sequelize';
+import { asset_image as _asset_image } from './asset_image';
+import type { asset_imageAttributes, asset_imageCreationAttributes } from './asset_image';
+import { asset_user_information as _asset_user_information } from './asset_user_information';
+import type {
+  asset_user_informationAttributes,
+  asset_user_informationCreationAttributes,
+} from './asset_user_information';
+import { assets_information as _assets_information } from './assets_information';
+import type {
+  assets_informationAttributes,
+  assets_informationCreationAttributes,
+} from './assets_information';
 import { employee_address as _employee_address } from './employee_address';
 import type {
   employee_addressAttributes,
@@ -82,6 +94,9 @@ import { workspace as _workspace } from './workspace';
 import type { workspaceAttributes, workspaceCreationAttributes } from './workspace';
 
 export {
+  _asset_image as asset_image,
+  _asset_user_information as asset_user_information,
+  _assets_information as assets_information,
   _employee_address as employee_address,
   _employee_allowance as employee_allowance,
   _employee_bank_detail as employee_bank_detail,
@@ -103,6 +118,12 @@ export {
 };
 
 export type {
+  asset_imageAttributes,
+  asset_imageCreationAttributes,
+  asset_user_informationAttributes,
+  asset_user_informationCreationAttributes,
+  assets_informationAttributes,
+  assets_informationCreationAttributes,
   employee_addressAttributes,
   employee_addressCreationAttributes,
   employee_allowanceAttributes,
@@ -142,6 +163,9 @@ export type {
 };
 
 export function initModels(sequelize: Sequelize) {
+  const asset_image = _asset_image.initModel(sequelize);
+  const asset_user_information = _asset_user_information.initModel(sequelize);
+  const assets_information = _assets_information.initModel(sequelize);
   const employee_address = _employee_address.initModel(sequelize);
   const employee_allowance = _employee_allowance.initModel(sequelize);
   const employee_bank_detail = _employee_bank_detail.initModel(sequelize);
@@ -169,6 +193,29 @@ export function initModels(sequelize: Sequelize) {
   user.hasMany(user, { as: 'users', foreignKey: 'created_by' });
   user.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
   user.hasMany(user, { as: 'updated_by_users', foreignKey: 'updated_by' });
+  asset_image.belongsTo(assets_information, { as: 'asset', foreignKey: 'asset_id' });
+  assets_information.hasMany(asset_image, { as: 'asset_images', foreignKey: 'asset_id' });
+  asset_user_information.belongsTo(assets_information, { as: 'asset', foreignKey: 'asset_id' });
+  assets_information.hasMany(asset_user_information, {
+    as: 'asset_user_informations',
+    foreignKey: 'asset_id',
+  });
+  asset_user_information.belongsTo(employee_information, {
+    as: 'assigned_to_employee_information',
+    foreignKey: 'assigned_to',
+  });
+  employee_information.hasMany(asset_user_information, {
+    as: 'asset_user_informations',
+    foreignKey: 'assigned_to',
+  });
+  asset_user_information.belongsTo(employee_information, {
+    as: 'maintained_by_employee_information',
+    foreignKey: 'maintained_by',
+  });
+  employee_information.hasMany(asset_user_information, {
+    as: 'maintained_by_asset_user_informations',
+    foreignKey: 'maintained_by',
+  });
   employee_address.belongsTo(employee_information, { as: 'emp', foreignKey: 'emp_id' });
   employee_information.hasMany(employee_address, {
     as: 'employee_addresses',
@@ -248,6 +295,44 @@ export function initModels(sequelize: Sequelize) {
   master_user_role.hasMany(employee_role_mapping, {
     as: 'employee_role_mappings',
     foreignKey: 'role_id',
+  });
+  asset_image.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(asset_image, { as: 'asset_images', foreignKey: 'created_by' });
+  asset_image.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(asset_image, { as: 'deleted_by_asset_images', foreignKey: 'deleted_by' });
+  asset_image.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(asset_image, { as: 'updated_by_asset_images', foreignKey: 'updated_by' });
+  asset_user_information.belongsTo(user, { as: 'assigned_by_user', foreignKey: 'assigned_by' });
+  user.hasMany(asset_user_information, {
+    as: 'asset_user_informations',
+    foreignKey: 'assigned_by',
+  });
+  asset_user_information.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(asset_user_information, {
+    as: 'created_by_asset_user_informations',
+    foreignKey: 'created_by',
+  });
+  asset_user_information.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(asset_user_information, {
+    as: 'deleted_by_asset_user_informations',
+    foreignKey: 'deleted_by',
+  });
+  asset_user_information.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(asset_user_information, {
+    as: 'updated_by_asset_user_informations',
+    foreignKey: 'updated_by',
+  });
+  assets_information.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(assets_information, { as: 'assets_informations', foreignKey: 'created_by' });
+  assets_information.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(assets_information, {
+    as: 'deleted_by_assets_informations',
+    foreignKey: 'deleted_by',
+  });
+  assets_information.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(assets_information, {
+    as: 'updated_by_assets_informations',
+    foreignKey: 'updated_by',
   });
   employee_address.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
   user.hasMany(employee_address, { as: 'employee_addresses', foreignKey: 'created_by' });
@@ -388,6 +473,8 @@ export function initModels(sequelize: Sequelize) {
     as: 'employee_work_details',
     foreignKey: 'shift',
   });
+  assets_information.belongsTo(workspace, { as: 'workspace', foreignKey: 'workspace_id' });
+  workspace.hasMany(assets_information, { as: 'assets_informations', foreignKey: 'workspace_id' });
   employee_information.belongsTo(workspace, { as: 'workspace', foreignKey: 'workspace_id' });
   workspace.hasMany(employee_information, {
     as: 'employee_informations',
@@ -405,6 +492,9 @@ export function initModels(sequelize: Sequelize) {
   });
 
   return {
+    asset_image: asset_image,
+    asset_user_information: asset_user_information,
+    assets_information: assets_information,
     employee_address: employee_address,
     employee_allowance: employee_allowance,
     employee_bank_detail: employee_bank_detail,

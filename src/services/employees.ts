@@ -284,6 +284,7 @@ class Employees {
       const { count, rows: EmployeeResults } = await employee_information.findAndCountAll({
         attributes: [
           'id',
+          'user_id', // Added for asset assignment dropdowns (assignedTo, maintainedBy, assignedBy)
           'name',
           'email',
           'mobile_number',

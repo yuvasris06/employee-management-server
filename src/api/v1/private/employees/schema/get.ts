@@ -7,6 +7,14 @@ const getEmployeesResponses: JSONSchema = Schema.object()
     Schema.array().items(
       Schema.object()
         .prop('id', Schema.string().format('uuid'))
+        .prop(
+          'user_id',
+          Schema.string().format('uuid').description('User ID from auth.users for asset assignment')
+        )
+        .prop(
+          'userId',
+          Schema.string().format('uuid').description('User ID alias for frontend compatibility')
+        )
         .prop('name', Schema.string())
         .prop('email', Schema.string())
         .prop('mobile_number', Schema.string())

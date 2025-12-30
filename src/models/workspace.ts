@@ -1,5 +1,6 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
+import type { assets_information, assets_informationId } from './assets_information';
 import type { employee_information, employee_informationId } from './employee_information';
 import type { user, userId } from './user';
 import type { workspace_department, workspace_departmentId } from './workspace_department';
@@ -68,6 +69,39 @@ export class workspace
   getUpdated_by_user!: Sequelize.BelongsToGetAssociationMixin<user>;
   setUpdated_by_user!: Sequelize.BelongsToSetAssociationMixin<user, userId>;
   createUpdated_by_user!: Sequelize.BelongsToCreateAssociationMixin<user>;
+  // workspace hasMany assets_information via workspace_id
+  assets_informations!: assets_information[];
+  getAssets_informations!: Sequelize.HasManyGetAssociationsMixin<assets_information>;
+  setAssets_informations!: Sequelize.HasManySetAssociationsMixin<
+    assets_information,
+    assets_informationId
+  >;
+  addAssets_information!: Sequelize.HasManyAddAssociationMixin<
+    assets_information,
+    assets_informationId
+  >;
+  addAssets_informations!: Sequelize.HasManyAddAssociationsMixin<
+    assets_information,
+    assets_informationId
+  >;
+  createAssets_information!: Sequelize.HasManyCreateAssociationMixin<assets_information>;
+  removeAssets_information!: Sequelize.HasManyRemoveAssociationMixin<
+    assets_information,
+    assets_informationId
+  >;
+  removeAssets_informations!: Sequelize.HasManyRemoveAssociationsMixin<
+    assets_information,
+    assets_informationId
+  >;
+  hasAssets_information!: Sequelize.HasManyHasAssociationMixin<
+    assets_information,
+    assets_informationId
+  >;
+  hasAssets_informations!: Sequelize.HasManyHasAssociationsMixin<
+    assets_information,
+    assets_informationId
+  >;
+  countAssets_informations!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany employee_information via workspace_id
   employee_informations!: employee_information[];
   getEmployee_informations!: Sequelize.HasManyGetAssociationsMixin<employee_information>;

@@ -183,6 +183,8 @@ export const getEmployees = async (
         ...employee,
         employeeCode: employee.employee_code,
         name: employee.name ?? '',
+        userId: (employee as any).user_id, // Include user_id for asset assignment dropdowns
+        user_id: (employee as any).user_id, // Also include as user_id for compatibility
         department: employee?.employee_work_details?.[0]?.department_master_department ?? {},
         designation: employee?.employee_work_details?.[0]?.designation_master_designation ?? {},
         joiningDate: employee?.employee_work_details?.[0]?.joining_date,
