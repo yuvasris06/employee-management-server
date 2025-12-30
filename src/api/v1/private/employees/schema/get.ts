@@ -13,6 +13,7 @@ const getEmployeesResponses: JSONSchema = Schema.object()
         .prop('profile_pic', Schema.string())
         .prop('joiningDate', Schema.string())
         .prop('workEmail', Schema.string())
+        .prop('employeeCode', Schema.string())
         .prop(
           'department',
           Schema.object().prop('id', Schema.number()).prop('name', Schema.string())
@@ -55,9 +56,9 @@ export const GET_EMPLOYEES = {
     .prop(
       'filter',
       Schema.object()
-        .prop('departments', Schema.array().items(Schema.number()))
-        .prop('designations', Schema.array().items(Schema.number()))
-        .prop('roles', Schema.array().items(Schema.number()))
+        .prop('departments', Schema.array().items(Schema.number()).examples([1, 2, 3]))
+        .prop('designations', Schema.array().items(Schema.number()).examples([1, 2, 3]))
+        .prop('roles', Schema.array().items(Schema.number()).examples([1, 2, 3]))
     )
     .valueOf() as JSONSchema,
   response: makeResponseSchema(getEmployeesResponses),

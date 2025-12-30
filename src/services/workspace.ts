@@ -1,5 +1,15 @@
-import { workspace } from '@models';
+import {
+  workspace,
+  workspace_department,
+  workspace_designation,
+  master_department,
+  master_designation,
+} from '@models';
 import { NotFoundError } from '@helpers';
+
+type SimpleMaster = { id: number; name: string };
+type DepartmentRow = { department: SimpleMaster };
+type DesignationRow = { designation: SimpleMaster };
 
 /**
  * A class representing a database query to retrieve workspace information.
@@ -29,6 +39,74 @@ class Workspace {
     } catch (error: any) {
       console.error('Workspace error:', error.message, error);
       throw new Error(error.message);
+    }
+  }
+
+  /**
+   * Finds all departments linked to a workspace.
+   *
+   * @param {string} workspaceId - Workspace ID to filter mappings.
+   * @returns {Promise<Array<{ id: number; name: string }>>}
+   */
+  static async findWorkspaceDepartments(
+    workspaceId: string
+  ): Promise<Array<{ id: number; name: string }>> {
+    try {
+      const mappings = await workspace_department.findAll({
+        where: { workspace_id: workspaceId, is_deleted: false },
+        include: [
+          {
+            model: master_department,
+            as: 'department',
+            attributes: ['id', 'name'],
+            required: true,
+          },
+        ],
+        order: [[{ model: master_department, as: 'department' }, 'name', 'ASC']],
+        raw: true,
+        nest: true,
+      });
+
+      const rows = mappings as unknown as DepartmentRow[];
+      return rows.map(m => ({ id: m.department.id, name: m.department.name }));
+    } catch (error: unknown) {
+      const err = error as Error & { message: string };
+      console.error('Workspace error:', err.message, error);
+      throw new Error(err.message);
+    }
+  }
+
+  /**
+   * Finds all designations linked to a workspace.
+   *
+   * @param {string} workspaceId - Workspace ID to filter mappings.
+   * @returns {Promise<Array<{ id: number; name: string }>>}
+   */
+  static async findWorkspaceDesignations(
+    workspaceId: string
+  ): Promise<Array<{ id: number; name: string }>> {
+    try {
+      const mappings = await workspace_designation.findAll({
+        where: { workspace_id: workspaceId, is_deleted: false },
+        include: [
+          {
+            model: master_designation,
+            as: 'designation',
+            attributes: ['id', 'name'],
+            required: true,
+          },
+        ],
+        order: [[{ model: master_designation, as: 'designation' }, 'name', 'ASC']],
+        raw: true,
+        nest: true,
+      });
+
+      const rows = mappings as unknown as DesignationRow[];
+      return rows.map(m => ({ id: m.designation.id, name: m.designation.name }));
+    } catch (error: unknown) {
+      const err = error as Error & { message: string };
+      console.error('Workspace error:', err.message, error);
+      throw new Error(err.message);
     }
   }
 }
