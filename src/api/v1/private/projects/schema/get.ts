@@ -75,10 +75,14 @@ export const GET_PROJECTS = {
     .prop(
       'filter',
       Schema.object()
-        .prop('status', Schema.array().items(Schema.string().enum(['on-going', 'completed', 'on-hold', 'yet-to-start'])))
+        .prop(
+          'status',
+          Schema.array().items(
+            Schema.string().enum(['on-going', 'completed', 'on-hold', 'yet-to-start'])
+          )
+        )
         .prop('priority', Schema.array().items(Schema.string().enum(['high', 'medium', 'low'])))
     )
     .valueOf() as JSONSchema,
   response: makeResponseSchema(getProjectsResponses),
 };
-

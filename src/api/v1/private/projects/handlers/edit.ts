@@ -3,10 +3,7 @@ import { AppError, Logger, handleResponse, responseType } from '@helpers';
 import { updateProjectById } from '@interactors';
 import { postRequestInfo } from '@mappers';
 
-export async function EDIT_PROJECT(
-  request: FastifyRequest,
-  reply: FastifyReply
-): Promise<void> {
+export async function EDIT_PROJECT(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------
     //  MAPPERS
@@ -52,4 +49,3 @@ export async function EDIT_PROJECT(
     });
   }
 }
-

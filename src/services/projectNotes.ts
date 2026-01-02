@@ -39,14 +39,7 @@ class ProjectNotes {
           is_active: true,
           is_deleted: false,
         },
-        attributes: [
-          'id',
-          'project_id',
-          'title',
-          'description',
-          'created_at',
-          'created_by',
-        ],
+        attributes: ['id', 'project_id', 'title', 'description', 'created_at', 'created_by'],
         order: [['created_at', 'DESC']],
       });
 
@@ -111,14 +104,7 @@ class ProjectNotes {
           project_id: projectId,
           is_deleted: false,
         },
-        attributes: [
-          'id',
-          'project_id',
-          'title',
-          'description',
-          'created_at',
-          'created_by',
-        ],
+        attributes: ['id', 'project_id', 'title', 'description', 'created_at', 'created_by'],
       });
 
       return noteData ? noteData.toJSON() : null;
@@ -134,10 +120,7 @@ class ProjectNotes {
    * @param {Transaction} transaction - Database transaction.
    * @returns {Promise<any>} - Created note.
    */
-  static async createNote(
-    payload: CreateNotePayload,
-    transaction: Transaction
-  ): Promise<any> {
+  static async createNote(payload: CreateNotePayload, transaction: Transaction): Promise<any> {
     try {
       const newNote = await project_note.create(
         {
@@ -217,4 +200,3 @@ class ProjectNotes {
 }
 
 export { ProjectNotes };
-

@@ -32,4 +32,3 @@ export const EDIT_PROJECT = {
       .prop('message', Schema.string())
   ),
 };
-

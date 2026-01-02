@@ -73,9 +73,7 @@ export const UPDATE_NOTE = {
     .prop('description', Schema.string())
     .valueOf() as JSONSchema,
   response: makeResponseSchema(
-    Schema.object()
-      .prop('noteId', Schema.string().format('uuid'))
-      .prop('message', Schema.string())
+    Schema.object().prop('noteId', Schema.string().format('uuid')).prop('message', Schema.string())
   ),
 };
 
@@ -88,9 +86,6 @@ export const DELETE_NOTE = {
     .prop('noteId', Schema.string().format('uuid').required())
     .valueOf() as JSONSchema,
   response: makeResponseSchema(
-    Schema.object()
-      .prop('noteId', Schema.string().format('uuid'))
-      .prop('message', Schema.string())
+    Schema.object().prop('noteId', Schema.string().format('uuid')).prop('message', Schema.string())
   ),
 };
-

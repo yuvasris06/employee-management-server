@@ -18,16 +18,31 @@ const projects: FastifyPluginAsync = async (fastify): Promise<void> => {
   fastify.post('/:projectId/notes', { schema: notesSchema.CREATE_NOTE }, notesHandler.CREATE_NOTE);
   fastify.get('/:projectId/notes', { schema: notesSchema.GET_NOTES }, notesHandler.GET_NOTES);
   fastify.get('/:projectId/notes/:noteId', { schema: notesSchema.GET_NOTE }, notesHandler.GET_NOTE);
-  fastify.put('/:projectId/notes/:noteId', { schema: notesSchema.UPDATE_NOTE }, notesHandler.UPDATE_NOTE);
-  fastify.delete('/:projectId/notes/:noteId', { schema: notesSchema.DELETE_NOTE }, notesHandler.DELETE_NOTE);
+  fastify.put(
+    '/:projectId/notes/:noteId',
+    { schema: notesSchema.UPDATE_NOTE },
+    notesHandler.UPDATE_NOTE
+  );
+  fastify.delete(
+    '/:projectId/notes/:noteId',
+    { schema: notesSchema.DELETE_NOTE },
+    notesHandler.DELETE_NOTE
+  );
 
   // Tasks routes
   fastify.post('/:projectId/tasks', { schema: tasksSchema.CREATE_TASK }, tasksHandler.CREATE_TASK);
   fastify.get('/:projectId/tasks', { schema: tasksSchema.GET_TASKS }, tasksHandler.GET_TASKS);
   fastify.get('/:projectId/tasks/:taskId', { schema: tasksSchema.GET_TASK }, tasksHandler.GET_TASK);
-  fastify.put('/:projectId/tasks/:taskId', { schema: tasksSchema.UPDATE_TASK }, tasksHandler.UPDATE_TASK);
-  fastify.delete('/:projectId/tasks/:taskId', { schema: tasksSchema.DELETE_TASK }, tasksHandler.DELETE_TASK);
+  fastify.put(
+    '/:projectId/tasks/:taskId',
+    { schema: tasksSchema.UPDATE_TASK },
+    tasksHandler.UPDATE_TASK
+  );
+  fastify.delete(
+    '/:projectId/tasks/:taskId',
+    { schema: tasksSchema.DELETE_TASK },
+    tasksHandler.DELETE_TASK
+  );
 };
 
 export default projects;
-

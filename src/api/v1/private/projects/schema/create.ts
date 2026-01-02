@@ -13,7 +13,10 @@ export const CREATE_PROJECT = {
     .prop('startDate', Schema.string().format('date-time'))
     .prop('endDate', Schema.string().format('date-time'))
     .prop('deadline', Schema.string().format('date-time'))
-    .prop('status', Schema.string().enum(['on-going', 'completed', 'on-hold', 'yet-to-start']).required())
+    .prop(
+      'status',
+      Schema.string().enum(['on-going', 'completed', 'on-hold', 'yet-to-start']).required()
+    )
     .prop('priority', Schema.string().enum(['high', 'medium', 'low']).required())
     .prop('description', Schema.string())
     .prop('completion', Schema.number().minimum(0).maximum(100))
@@ -29,4 +32,3 @@ export const CREATE_PROJECT = {
       .prop('message', Schema.string())
   ),
 };
-

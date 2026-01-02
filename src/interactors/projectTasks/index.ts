@@ -74,11 +74,7 @@ export const getTasks = async (payload: { projectId: string; workspaceId: string
     return tasks;
   } catch (error: any) {
     console.error('Error fetching tasks:', error.message, error);
-    throw new AppError(
-      500,
-      error.message || 'Failed to fetch tasks',
-      'TASKS_FETCH_FAILED'
-    );
+    throw new AppError(500, error.message || 'Failed to fetch tasks', 'TASKS_FETCH_FAILED');
   }
 };
 
@@ -166,4 +162,3 @@ export const deleteTaskById = async (
     throw new AppError(500, error.message || 'Failed to delete task', 'TASK_DELETE_FAILED');
   }
 };
-

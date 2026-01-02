@@ -3,10 +3,7 @@ import { AppError, Logger, handleResponse, responseType } from '@helpers';
 import { createProject } from '@interactors';
 import { postRequestInfo } from '@mappers';
 
-export async function CREATE_PROJECT(
-  request: FastifyRequest,
-  reply: FastifyReply
-): Promise<void> {
+export async function CREATE_PROJECT(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------
     //  MAPPERS
@@ -50,4 +47,3 @@ export async function CREATE_PROJECT(
     });
   }
 }
-

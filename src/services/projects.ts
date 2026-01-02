@@ -134,10 +134,7 @@ class Projects {
           const projData: any = proj.toJSON();
 
           // Resolve team head names
-          if (
-            Array.isArray(projData.team_head_ids) &&
-            projData.team_head_ids.length > 0
-          ) {
+          if (Array.isArray(projData.team_head_ids) && projData.team_head_ids.length > 0) {
             try {
               const teamHeads = await employee_information.findAll({
                 where: {
@@ -166,10 +163,7 @@ class Projects {
           }
 
           // Resolve team member names
-          if (
-            Array.isArray(projData.team_member_ids) &&
-            projData.team_member_ids.length > 0
-          ) {
+          if (Array.isArray(projData.team_member_ids) && projData.team_member_ids.length > 0) {
             try {
               const teamMembers = await employee_information.findAll({
                 where: {
@@ -337,7 +331,9 @@ class Projects {
       // Ensure arrays are properly formatted for JSONB
       const teamHeadIds = Array.isArray(payload.teamHeadIds) ? payload.teamHeadIds : [];
       const teamMemberIds = Array.isArray(payload.teamMemberIds) ? payload.teamMemberIds : [];
-      const projectManagerIds = Array.isArray(payload.projectManagerIds) ? payload.projectManagerIds : [];
+      const projectManagerIds = Array.isArray(payload.projectManagerIds)
+        ? payload.projectManagerIds
+        : [];
 
       // Convert Date objects to strings in YYYY-MM-DD format for DATEONLY fields
       const formatDate = (date: Date | undefined): string | undefined => {
@@ -417,9 +413,16 @@ class Projects {
       if (payload.priority !== undefined) updateData.priority = payload.priority;
       if (payload.description !== undefined) updateData.description = payload.description;
       if (payload.completion !== undefined) updateData.completion = payload.completion;
-      if (payload.teamHeadIds !== undefined) updateData.team_head_ids = Array.isArray(payload.teamHeadIds) ? payload.teamHeadIds : [];
-      if (payload.teamMemberIds !== undefined) updateData.team_member_ids = Array.isArray(payload.teamMemberIds) ? payload.teamMemberIds : [];
-      if (payload.projectManagerIds !== undefined) updateData.project_manager_ids = Array.isArray(payload.projectManagerIds) ? payload.projectManagerIds : [];
+      if (payload.teamHeadIds !== undefined)
+        updateData.team_head_ids = Array.isArray(payload.teamHeadIds) ? payload.teamHeadIds : [];
+      if (payload.teamMemberIds !== undefined)
+        updateData.team_member_ids = Array.isArray(payload.teamMemberIds)
+          ? payload.teamMemberIds
+          : [];
+      if (payload.projectManagerIds !== undefined)
+        updateData.project_manager_ids = Array.isArray(payload.projectManagerIds)
+          ? payload.projectManagerIds
+          : [];
       updateData.updated_by = payload.updatedBy;
       updateData.updated_at = new Date();
 
@@ -486,4 +489,3 @@ function buildProjectSearchConditions(search?: string): any[] {
 }
 
 export { Projects };
-

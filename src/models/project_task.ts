@@ -23,12 +23,30 @@ export interface project_taskAttributes {
   deleted_at?: Date;
 }
 
-export type project_taskPk = "id";
+export type project_taskPk = 'id';
 export type project_taskId = project_task[project_taskPk];
-export type project_taskOptionalAttributes = "description" | "estimated_hr" | "actual_hr" | "assignee_ids" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at";
-export type project_taskCreationAttributes = Optional<project_taskAttributes, project_taskOptionalAttributes>;
+export type project_taskOptionalAttributes =
+  | 'description'
+  | 'estimated_hr'
+  | 'actual_hr'
+  | 'assignee_ids'
+  | 'is_active'
+  | 'is_deleted'
+  | 'created_by'
+  | 'created_at'
+  | 'updated_by'
+  | 'updated_at'
+  | 'deleted_by'
+  | 'deleted_at';
+export type project_taskCreationAttributes = Optional<
+  project_taskAttributes,
+  project_taskOptionalAttributes
+>;
 
-export class project_task extends Model<project_taskAttributes, project_taskCreationAttributes> implements project_taskAttributes {
+export class project_task
+  extends Model<project_taskAttributes, project_taskCreationAttributes>
+  implements project_taskAttributes
+{
   id!: string;
   project_id!: string;
   title!: string;
@@ -69,140 +87,130 @@ export class project_task extends Model<project_taskAttributes, project_taskCrea
   createProject!: Sequelize.BelongsToCreateAssociationMixin<project>;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof project_task {
-    return project_task.init({
-    id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      primaryKey: true
-    },
-    project_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      references: {
-        model: 'projects',
-        key: 'id'
+    return project_task.init(
+      {
+        id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          primaryKey: true,
+        },
+        project_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          references: {
+            model: 'projects',
+            key: 'id',
+          },
+        },
+        title: {
+          type: DataTypes.STRING(255),
+          allowNull: false,
+        },
+        description: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+        },
+        status: {
+          type: DataTypes.STRING(20),
+          allowNull: false,
+        },
+        priority: {
+          type: DataTypes.STRING(20),
+          allowNull: false,
+        },
+        estimated_hr: {
+          type: DataTypes.STRING(50),
+          allowNull: true,
+        },
+        actual_hr: {
+          type: DataTypes.STRING(50),
+          allowNull: true,
+        },
+        assignee_ids: {
+          type: DataTypes.JSONB,
+          allowNull: true,
+          defaultValue: [],
+        },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: true,
+        },
+        is_deleted: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: false,
+        },
+        created_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        updated_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        deleted_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        deleted_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+      },
+      {
+        sequelize,
+        tableName: 'project_tasks',
+        schema: 'public',
+        timestamps: false,
+        indexes: [
+          {
+            name: 'project_tasks_pkey',
+            unique: true,
+            fields: [{ name: 'id' }],
+          },
+          {
+            name: 'idx_project_tasks_project_id',
+            fields: [{ name: 'project_id' }],
+          },
+          {
+            name: 'idx_project_tasks_status',
+            fields: [{ name: 'status' }],
+          },
+          {
+            name: 'idx_project_tasks_priority',
+            fields: [{ name: 'priority' }],
+          },
+          {
+            name: 'idx_project_tasks_created_at',
+            fields: [{ name: 'created_at', order: 'DESC' }],
+          },
+          {
+            name: 'idx_project_tasks_is_deleted',
+            fields: [{ name: 'is_deleted' }],
+          },
+        ],
       }
-    },
-    title: {
-      type: DataTypes.STRING(255),
-      allowNull: false
-    },
-    description: {
-      type: DataTypes.TEXT,
-      allowNull: true
-    },
-    status: {
-      type: DataTypes.STRING(20),
-      allowNull: false
-    },
-    priority: {
-      type: DataTypes.STRING(20),
-      allowNull: false
-    },
-    estimated_hr: {
-      type: DataTypes.STRING(50),
-      allowNull: true
-    },
-    actual_hr: {
-      type: DataTypes.STRING(50),
-      allowNull: true
-    },
-    assignee_ids: {
-      type: DataTypes.JSONB,
-      allowNull: true,
-      defaultValue: []
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true
-    },
-    is_deleted: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: false
-    },
-    created_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    updated_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    deleted_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    deleted_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'project_tasks',
-    schema: 'public',
-    timestamps: false,
-    indexes: [
-      {
-        name: "project_tasks_pkey",
-        unique: true,
-        fields: [
-          { name: "id" },
-        ]
-      },
-      {
-        name: "idx_project_tasks_project_id",
-        fields: [
-          { name: "project_id" },
-        ]
-      },
-      {
-        name: "idx_project_tasks_status",
-        fields: [
-          { name: "status" },
-        ]
-      },
-      {
-        name: "idx_project_tasks_priority",
-        fields: [
-          { name: "priority" },
-        ]
-      },
-      {
-        name: "idx_project_tasks_created_at",
-        fields: [
-          { name: "created_at", order: "DESC" },
-        ]
-      },
-      {
-        name: "idx_project_tasks_is_deleted",
-        fields: [
-          { name: "is_deleted" },
-        ]
-      },
-    ]
-  });
+    );
   }
 }
-

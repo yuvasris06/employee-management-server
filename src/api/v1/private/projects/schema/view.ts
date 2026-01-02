@@ -33,4 +33,3 @@ export const VIEW_PROJECT = {
     .valueOf() as JSONSchema,
   response: makeResponseSchema(viewProjectResponse),
 };
-

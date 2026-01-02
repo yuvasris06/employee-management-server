@@ -59,11 +59,7 @@ export const getNotes = async (payload: { projectId: string; workspaceId: string
     return notes;
   } catch (error: any) {
     console.error('Error fetching notes:', error.message, error);
-    throw new AppError(
-      500,
-      error.message || 'Failed to fetch notes',
-      'NOTES_FETCH_FAILED'
-    );
+    throw new AppError(500, error.message || 'Failed to fetch notes', 'NOTES_FETCH_FAILED');
   }
 };
 
@@ -146,4 +142,3 @@ export const deleteNoteById = async (
     throw new AppError(500, error.message || 'Failed to delete note', 'NOTE_DELETE_FAILED');
   }
 };
-

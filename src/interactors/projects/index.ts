@@ -187,11 +187,7 @@ export const getProjects = async (payload: GetProjectsPayload) => {
     };
   } catch (error: any) {
     console.error('Error fetching projects:', error.message, error);
-    throw new AppError(
-      500,
-      error.message || 'Failed to fetch projects',
-      'PROJECTS_FETCH_FAILED'
-    );
+    throw new AppError(500, error.message || 'Failed to fetch projects', 'PROJECTS_FETCH_FAILED');
   }
 };
 
@@ -214,10 +210,7 @@ export const getProjectById = async (payload: { id: string; workspaceId: string 
   }
 };
 
-export const updateProjectById = async (
-  projectId: string,
-  payload: UpdateProjectPayload
-) => {
+export const updateProjectById = async (projectId: string, payload: UpdateProjectPayload) => {
   const transaction = await sequelize.transaction();
   try {
     const existingProject = await Projects.findById(projectId, payload.workspaceId);
@@ -296,4 +289,3 @@ export const deleteProjectById = async (
     throw new AppError(500, error.message || 'Failed to delete project', 'PROJECT_DELETE_FAILED');
   }
 };
-

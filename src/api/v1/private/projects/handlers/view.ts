@@ -3,10 +3,7 @@ import { AppError, Logger, handleResponse, responseType } from '@helpers';
 import { getProjectById } from '@interactors';
 import { paramsRequestInfo } from '@mappers';
 
-export async function VIEW_PROJECT(
-  request: FastifyRequest,
-  reply: FastifyReply
-): Promise<void> {
+export async function VIEW_PROJECT(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------
     //  MAPPERS
@@ -43,4 +40,3 @@ export async function VIEW_PROJECT(
     });
   }
 }
-

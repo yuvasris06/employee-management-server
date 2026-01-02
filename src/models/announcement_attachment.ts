@@ -21,12 +21,30 @@ export interface announcement_attachmentAttributes {
   deleted_at?: Date;
 }
 
-export type announcement_attachmentPk = "id";
+export type announcement_attachmentPk = 'id';
 export type announcement_attachmentId = announcement_attachment[announcement_attachmentPk];
-export type announcement_attachmentOptionalAttributes = "file_name" | "file_size" | "file_type" | "meta_data" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at";
-export type announcement_attachmentCreationAttributes = Optional<announcement_attachmentAttributes, announcement_attachmentOptionalAttributes>;
+export type announcement_attachmentOptionalAttributes =
+  | 'file_name'
+  | 'file_size'
+  | 'file_type'
+  | 'meta_data'
+  | 'is_active'
+  | 'is_deleted'
+  | 'created_by'
+  | 'created_at'
+  | 'updated_by'
+  | 'updated_at'
+  | 'deleted_by'
+  | 'deleted_at';
+export type announcement_attachmentCreationAttributes = Optional<
+  announcement_attachmentAttributes,
+  announcement_attachmentOptionalAttributes
+>;
 
-export class announcement_attachment extends Model<announcement_attachmentAttributes, announcement_attachmentCreationAttributes> implements announcement_attachmentAttributes {
+export class announcement_attachment
+  extends Model<announcement_attachmentAttributes, announcement_attachmentCreationAttributes>
+  implements announcement_attachmentAttributes
+{
   id!: string;
   announcement_id!: string;
   document_url!: string;
@@ -65,108 +83,107 @@ export class announcement_attachment extends Model<announcement_attachmentAttrib
   createUpdated_by_user!: Sequelize.BelongsToCreateAssociationMixin<user>;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof announcement_attachment {
-    return announcement_attachment.init({
-    id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      primaryKey: true
-    },
-    announcement_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      references: {
-        model: 'announcements',
-        key: 'id'
-      }
-    },
-    document_url: {
-      type: DataTypes.STRING(500),
-      allowNull: false
-    },
-    file_name: {
-      type: DataTypes.STRING(255),
-      allowNull: true
-    },
-    file_size: {
-      type: DataTypes.INTEGER,
-      allowNull: true
-    },
-    file_type: {
-      type: DataTypes.STRING(100),
-      allowNull: true
-    },
-    meta_data: {
-      type: DataTypes.JSONB,
-      allowNull: true
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true
-    },
-    is_deleted: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: false
-    },
-    created_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: true,
-      defaultValue: Sequelize.Sequelize.fn('now')
-    },
-    updated_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: true,
-      defaultValue: Sequelize.Sequelize.fn('now')
-    },
-    deleted_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    deleted_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'announcement_attachments',
-    schema: 'public',
-    timestamps: false,
-    indexes: [
+    return announcement_attachment.init(
       {
-        name: "announcement_attachments_pkey",
-        unique: true,
-        fields: [
-          { name: "id" },
-        ]
+        id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          primaryKey: true,
+        },
+        announcement_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          references: {
+            model: 'announcements',
+            key: 'id',
+          },
+        },
+        document_url: {
+          type: DataTypes.STRING(500),
+          allowNull: false,
+        },
+        file_name: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        file_size: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+        },
+        file_type: {
+          type: DataTypes.STRING(100),
+          allowNull: true,
+        },
+        meta_data: {
+          type: DataTypes.JSONB,
+          allowNull: true,
+        },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: true,
+        },
+        is_deleted: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: false,
+        },
+        created_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+          defaultValue: Sequelize.Sequelize.fn('now'),
+        },
+        updated_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+          defaultValue: Sequelize.Sequelize.fn('now'),
+        },
+        deleted_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        deleted_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
       },
       {
-        name: "idx_announcement_attachments_announcement_id",
-        fields: [
-          { name: "announcement_id" },
-        ]
-      },
-    ]
-  });
+        sequelize,
+        tableName: 'announcement_attachments',
+        schema: 'public',
+        timestamps: false,
+        indexes: [
+          {
+            name: 'announcement_attachments_pkey',
+            unique: true,
+            fields: [{ name: 'id' }],
+          },
+          {
+            name: 'idx_announcement_attachments_announcement_id',
+            fields: [{ name: 'announcement_id' }],
+          },
+        ],
+      }
+    );
   }
 }

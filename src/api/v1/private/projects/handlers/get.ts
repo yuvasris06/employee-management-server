@@ -4,10 +4,7 @@ import { getProjects } from '@interactors';
 import { Logger, handleResponse, responseType } from '@helpers';
 import { preparePagination } from '@serializers';
 
-export async function GET_PROJECTS(
-  request: FastifyRequest,
-  reply: FastifyReply
-): Promise<void> {
+export async function GET_PROJECTS(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // -----------------------------
     //  MAPPER
@@ -49,4 +46,3 @@ export async function GET_PROJECTS(
     });
   }
 }
-

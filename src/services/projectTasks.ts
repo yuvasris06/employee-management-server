@@ -71,10 +71,7 @@ class ProjectTasks {
           const taskData: any = task.toJSON();
 
           // Resolve assignee names
-          if (
-            Array.isArray(taskData.assignee_ids) &&
-            taskData.assignee_ids.length > 0
-          ) {
+          if (Array.isArray(taskData.assignee_ids) && taskData.assignee_ids.length > 0) {
             try {
               const assignees = await employee_information.findAll({
                 where: {
@@ -177,10 +174,7 @@ class ProjectTasks {
    * @param {Transaction} transaction - Database transaction.
    * @returns {Promise<any>} - Created task.
    */
-  static async createTask(
-    payload: CreateTaskPayload,
-    transaction: Transaction
-  ): Promise<any> {
+  static async createTask(payload: CreateTaskPayload, transaction: Transaction): Promise<any> {
     try {
       // Ensure assignee_ids is properly formatted for JSONB
       const assigneeIds = Array.isArray(payload.assigneeIds) ? payload.assigneeIds : [];
@@ -231,7 +225,8 @@ class ProjectTasks {
       if (payload.priority !== undefined) updateData.priority = payload.priority;
       if (payload.estimatedHr !== undefined) updateData.estimated_hr = payload.estimatedHr;
       if (payload.actualHr !== undefined) updateData.actual_hr = payload.actualHr;
-      if (payload.assigneeIds !== undefined) updateData.assignee_ids = Array.isArray(payload.assigneeIds) ? payload.assigneeIds : [];
+      if (payload.assigneeIds !== undefined)
+        updateData.assignee_ids = Array.isArray(payload.assigneeIds) ? payload.assigneeIds : [];
       updateData.updated_by = payload.updatedBy;
       updateData.updated_at = new Date();
 
@@ -273,4 +268,3 @@ class ProjectTasks {
 }
 
 export { ProjectTasks };
-

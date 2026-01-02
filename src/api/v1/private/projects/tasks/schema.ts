@@ -11,7 +11,10 @@ export const CREATE_TASK = {
   body: Schema.object()
     .prop('title', Schema.string().required())
     .prop('description', Schema.string())
-    .prop('status', Schema.string().enum(['on-going', 'completed', 'on-hold', 'yet-to-start']).required())
+    .prop(
+      'status',
+      Schema.string().enum(['on-going', 'completed', 'on-hold', 'yet-to-start']).required()
+    )
     .prop('priority', Schema.string().enum(['high', 'medium', 'low']).required())
     .prop('estimatedHr', Schema.string())
     .prop('actualHr', Schema.string())
@@ -93,9 +96,7 @@ export const UPDATE_TASK = {
     .prop('assigneeIds', Schema.array().items(Schema.string().format('uuid')))
     .valueOf() as JSONSchema,
   response: makeResponseSchema(
-    Schema.object()
-      .prop('taskId', Schema.string().format('uuid'))
-      .prop('message', Schema.string())
+    Schema.object().prop('taskId', Schema.string().format('uuid')).prop('message', Schema.string())
   ),
 };
 
@@ -108,9 +109,6 @@ export const DELETE_TASK = {
     .prop('taskId', Schema.string().format('uuid').required())
     .valueOf() as JSONSchema,
   response: makeResponseSchema(
-    Schema.object()
-      .prop('taskId', Schema.string().format('uuid'))
-      .prop('message', Schema.string())
+    Schema.object().prop('taskId', Schema.string().format('uuid')).prop('message', Schema.string())
   ),
 };
-

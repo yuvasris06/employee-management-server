@@ -190,4 +190,3 @@ export async function DELETE_NOTE(
     });
   }
 }
-

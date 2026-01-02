@@ -15,4 +15,3 @@ export const DELETE_PROJECT = {
       .prop('message', Schema.string())
   ),
 };
-
