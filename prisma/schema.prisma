@@ -92,6 +92,21 @@ model users {
   employee_work_details_employee_work_details_created_byTousers             employee_work_details[]       @relation("employee_work_details_created_byTousers")
   employee_work_details_employee_work_details_deleted_byTousers             employee_work_details[]       @relation("employee_work_details_deleted_byTousers")
   employee_work_details_employee_work_details_updated_byTousers             employee_work_details[]       @relation("employee_work_details_updated_byTousers")
+  project_managers_project_managers_created_byTousers                       project_managers[]            @relation("project_managers_created_byTousers")
+  project_managers_project_managers_deleted_byTousers                       project_managers[]            @relation("project_managers_deleted_byTousers")
+  project_managers_project_managers_updated_byTousers                       project_managers[]            @relation("project_managers_updated_byTousers")
+  project_notes_project_notes_created_byTousers                             project_notes[]               @relation("project_notes_created_byTousers")
+  project_notes_project_notes_deleted_byTousers                             project_notes[]               @relation("project_notes_deleted_byTousers")
+  project_notes_project_notes_updated_byTousers                             project_notes[]               @relation("project_notes_updated_byTousers")
+  project_tasks_project_tasks_created_byTousers                             project_tasks[]               @relation("project_tasks_created_byTousers")
+  project_tasks_project_tasks_deleted_byTousers                             project_tasks[]               @relation("project_tasks_deleted_byTousers")
+  project_tasks_project_tasks_updated_byTousers                             project_tasks[]               @relation("project_tasks_updated_byTousers")
+  project_team_heads_project_team_heads_created_byTousers                   project_team_heads[]          @relation("project_team_heads_created_byTousers")
+  project_team_heads_project_team_heads_deleted_byTousers                   project_team_heads[]          @relation("project_team_heads_deleted_byTousers")
+  project_team_heads_project_team_heads_updated_byTousers                   project_team_heads[]          @relation("project_team_heads_updated_byTousers")
+  project_team_members_project_team_members_created_byTousers               project_team_members[]        @relation("project_team_members_created_byTousers")
+  project_team_members_project_team_members_deleted_byTousers               project_team_members[]        @relation("project_team_members_deleted_byTousers")
+  project_team_members_project_team_members_updated_byTousers               project_team_members[]        @relation("project_team_members_updated_byTousers")
   projects_projects_created_byTousers                                       projects[]                    @relation("projects_created_byTousers")
   projects_projects_deleted_byTousers                                       projects[]                    @relation("projects_deleted_byTousers")
   projects_projects_updated_byTousers                                       projects[]                    @relation("projects_updated_byTousers")
@@ -150,6 +165,10 @@ model employee_informations {
   employee_role_mappings                                                               employee_role_mappings[]
   employee_salary_information                                                          employee_salary_information[]
   employee_work_details                                                                employee_work_details[]
+  project_managers                                                                     project_managers[]
+  project_tasks                                                                        project_tasks[]
+  project_team_heads                                                                   project_team_heads[]
+  project_team_members                                                                 project_team_members[]
 
   @@schema("public")
 }
@@ -581,34 +600,45 @@ model announcements {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model projects {
-  id                               String     @id @db.Uuid
-  workspace_id                     String     @db.Uuid
-  project_name                     String     @db.VarChar(255)
-  client_name                      String?    @db.VarChar(255)
+  id                               String                    @id @db.Uuid
+  workspace_id                     String                    @db.Uuid
+  project_name                     String                    @db.VarChar(255)
+  client_name                      String?                   @db.VarChar(255)
   project_value                    Int?
-  price_type                       String?    @db.VarChar(50)
-  start_date                       DateTime?  @db.Date
-  end_date                         DateTime?  @db.Date
-  deadline                         DateTime?  @db.Date
-  status                           String     @db.VarChar(20)
-  priority                         String     @db.VarChar(20)
+  price_type                       String?                   @db.VarChar(50)
+  start_date                       DateTime?                 @db.Date
+  end_date                         DateTime?                 @db.Date
+  deadline                         DateTime?                 @db.Date
+  status                           String                    @db.VarChar(20)
+  priority                         String                    @db.VarChar(20)
   description                      String?
-  completion                       Int?       @default(0)
-  team_head_ids                    Json?      @default("[]")
-  team_member_ids                  Json?      @default("[]")
-  project_manager_ids              Json?      @default("[]")
-  is_active                        Boolean?   @default(true)
-  is_deleted                       Boolean?   @default(false)
-  created_by                       String?    @db.Uuid
-  created_at                       DateTime?  @db.Timestamp(6)
-  updated_by                       String?    @db.Uuid
-  updated_at                       DateTime?  @db.Timestamp(6)
-  deleted_by                       String?    @db.Uuid
-  deleted_at                       DateTime?  @db.Timestamp(6)
-  users_projects_created_byTousers users?     @relation("projects_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  users_projects_deleted_byTousers users?     @relation("projects_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  users_projects_updated_byTousers users?     @relation("projects_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  workspaces                       workspaces @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  completion                       Int?                      @default(0)
+  team_head_ids                    Json?                     @default("[]")
+  team_member_ids                  Json?                     @default("[]")
+  project_manager_ids              Json?                     @default("[]")
+  is_active                        Boolean?                  @default(true)
+  is_deleted                       Boolean?                  @default(false)
+  created_by                       String?                   @db.Uuid
+  created_at                       DateTime?                 @db.Timestamp(6)
+  updated_by                       String?                   @db.Uuid
+  updated_at                       DateTime?                 @db.Timestamp(6)
+  deleted_by                       String?                   @db.Uuid
+  deleted_at                       DateTime?                 @db.Timestamp(6)
+  status_id                        Int
+  priority_id                      Int
+  price_type_id                    Int
+  project_managers                 project_managers[]
+  project_notes                    project_notes[]
+  project_tasks                    project_tasks[]
+  project_team_heads               project_team_heads[]
+  project_team_members             project_team_members[]
+  users_projects_created_byTousers users?                    @relation("projects_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_projects_deleted_byTousers users?                    @relation("projects_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  master_currencies                master_currencies         @relation(fields: [price_type_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  master_project_priorities        master_project_priorities @relation(fields: [priority_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  master_project_statuses          master_project_statuses   @relation(fields: [status_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_projects_updated_byTousers users?                    @relation("projects_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                       workspaces                @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([created_at(sort: Desc)], map: "idx_projects_created_at")
   @@index([is_deleted], map: "idx_projects_is_deleted")
@@ -618,5 +648,191 @@ model projects {
   @@index([team_head_ids], map: "idx_projects_team_head_ids", type: Gin)
   @@index([team_member_ids], map: "idx_projects_team_member_ids", type: Gin)
   @@index([workspace_id], map: "idx_projects_workspace_id")
+  @@index([price_type_id], map: "idx_projects_price_type_id")
+  @@index([priority_id], map: "idx_projects_priority_id")
+  @@index([status_id], map: "idx_projects_status_id")
+  @@schema("public")
+}
+
+model master_currencies {
+  id          Int        @id
+  name        String     @db.VarChar(100)
+  description String?    @db.VarChar(255)
+  is_active   Boolean?   @default(true)
+  created_at  DateTime?  @db.Timestamp(6)
+  updated_at  DateTime?  @db.Timestamp(6)
+  projects    projects[]
+
+  @@schema("public")
+}
+
+model master_project_priorities {
+  id            Int             @id
+  name          String          @db.VarChar(255)
+  description   String?         @db.VarChar(255)
+  is_active     Boolean?        @default(true)
+  created_at    DateTime?       @db.Timestamp(6)
+  updated_at    DateTime?       @db.Timestamp(6)
+  project_tasks project_tasks[]
+  projects      projects[]
+
+  @@schema("public")
+}
+
+model master_project_statuses {
+  id          Int        @id
+  name        String     @db.VarChar(255)
+  description String?    @db.VarChar(255)
+  is_active   Boolean?   @default(true)
+  created_at  DateTime?  @db.Timestamp(6)
+  updated_at  DateTime?  @db.Timestamp(6)
+  projects    projects[]
+
+  @@schema("public")
+}
+
+model master_task_statuses {
+  id            Int             @id
+  name          String          @db.VarChar(255)
+  description   String?         @db.VarChar(255)
+  is_active     Boolean?        @default(true)
+  created_at    DateTime?       @db.Timestamp(6)
+  updated_at    DateTime?       @db.Timestamp(6)
+  project_tasks project_tasks[]
+
+  @@schema("public")
+}
+
+model project_managers {
+  id                                       String                @id @db.Uuid
+  project_id                               String                @db.Uuid
+  employee_id                              String                @db.Uuid
+  is_active                                Boolean?              @default(true)
+  is_deleted                               Boolean?              @default(false)
+  created_by                               String?               @db.Uuid
+  created_at                               DateTime?             @db.Timestamp(6)
+  updated_by                               String?               @db.Uuid
+  updated_at                               DateTime?             @db.Timestamp(6)
+  deleted_by                               String?               @db.Uuid
+  deleted_at                               DateTime?             @db.Timestamp(6)
+  users_project_managers_created_byTousers users?                @relation("project_managers_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_project_managers_deleted_byTousers users?                @relation("project_managers_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations                    employee_informations @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  projects                                 projects              @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_project_managers_updated_byTousers users?                @relation("project_managers_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([employee_id], map: "idx_project_managers_employee_id")
+  @@index([is_active], map: "idx_project_managers_is_active")
+  @@index([is_deleted], map: "idx_project_managers_is_deleted")
+  @@index([project_id], map: "idx_project_managers_project_id")
+  @@schema("public")
+}
+
+model project_team_heads {
+  id                                         String                @id @db.Uuid
+  project_id                                 String                @db.Uuid
+  employee_id                                String                @db.Uuid
+  is_active                                  Boolean?              @default(true)
+  is_deleted                                 Boolean?              @default(false)
+  created_by                                 String?               @db.Uuid
+  created_at                                 DateTime?             @db.Timestamp(6)
+  updated_by                                 String?               @db.Uuid
+  updated_at                                 DateTime?             @db.Timestamp(6)
+  deleted_by                                 String?               @db.Uuid
+  deleted_at                                 DateTime?             @db.Timestamp(6)
+  users_project_team_heads_created_byTousers users?                @relation("project_team_heads_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_project_team_heads_deleted_byTousers users?                @relation("project_team_heads_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations                      employee_informations @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  projects                                   projects              @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_project_team_heads_updated_byTousers users?                @relation("project_team_heads_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([employee_id], map: "idx_project_team_heads_employee_id")
+  @@index([is_active], map: "idx_project_team_heads_is_active")
+  @@index([is_deleted], map: "idx_project_team_heads_is_deleted")
+  @@index([project_id], map: "idx_project_team_heads_project_id")
+  @@schema("public")
+}
+
+model project_team_members {
+  id                                           String                @id @db.Uuid
+  project_id                                   String                @db.Uuid
+  employee_id                                  String                @db.Uuid
+  is_active                                    Boolean?              @default(true)
+  is_deleted                                   Boolean?              @default(false)
+  created_by                                   String?               @db.Uuid
+  created_at                                   DateTime?             @db.Timestamp(6)
+  updated_by                                   String?               @db.Uuid
+  updated_at                                   DateTime?             @db.Timestamp(6)
+  deleted_by                                   String?               @db.Uuid
+  deleted_at                                   DateTime?             @db.Timestamp(6)
+  users_project_team_members_created_byTousers users?                @relation("project_team_members_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_project_team_members_deleted_byTousers users?                @relation("project_team_members_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations                        employee_informations @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  projects                                     projects              @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_project_team_members_updated_byTousers users?                @relation("project_team_members_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([employee_id], map: "idx_project_team_members_employee_id")
+  @@index([is_active], map: "idx_project_team_members_is_active")
+  @@index([is_deleted], map: "idx_project_team_members_is_deleted")
+  @@index([project_id], map: "idx_project_team_members_project_id")
+  @@schema("public")
+}
+
+model project_notes {
+  id                                    String    @id @db.Uuid
+  project_id                            String    @db.Uuid
+  title                                 String    @db.VarChar(255)
+  description                           String?
+  is_active                             Boolean?  @default(true)
+  is_deleted                            Boolean?  @default(false)
+  created_by                            String?   @db.Uuid
+  created_at                            DateTime? @db.Timestamp(6)
+  updated_by                            String?   @db.Uuid
+  updated_at                            DateTime? @db.Timestamp(6)
+  deleted_by                            String?   @db.Uuid
+  deleted_at                            DateTime? @db.Timestamp(6)
+  users_project_notes_created_byTousers users?    @relation("project_notes_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_project_notes_deleted_byTousers users?    @relation("project_notes_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects                              projects  @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_project_notes_updated_byTousers users?    @relation("project_notes_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([created_at(sort: Desc)], map: "idx_project_notes_created_at")
+  @@index([is_deleted], map: "idx_project_notes_is_deleted")
+  @@index([project_id], map: "idx_project_notes_project_id")
+  @@schema("public")
+}
+
+model project_tasks {
+  id                                    String                    @id @db.Uuid
+  project_id                            String                    @db.Uuid
+  title                                 String                    @db.VarChar(255)
+  description                           String?
+  estimated_hr                          String?                   @db.VarChar(50)
+  actual_hr                             String?                   @db.VarChar(50)
+  is_active                             Boolean?                  @default(true)
+  is_deleted                            Boolean?                  @default(false)
+  created_by                            String?                   @db.Uuid
+  created_at                            DateTime?                 @db.Timestamp(6)
+  updated_by                            String?                   @db.Uuid
+  updated_at                            DateTime?                 @db.Timestamp(6)
+  deleted_by                            String?                   @db.Uuid
+  deleted_at                            DateTime?                 @db.Timestamp(6)
+  status_id                             Int
+  priority_id                           Int
+  assigned_to                           String?                   @db.Uuid
+  employee_informations                 employee_informations?    @relation(fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_project_tasks_created_byTousers users?                    @relation("project_tasks_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_project_tasks_deleted_byTousers users?                    @relation("project_tasks_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  master_project_priorities             master_project_priorities @relation(fields: [priority_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects                              projects                  @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  master_task_statuses                  master_task_statuses      @relation(fields: [status_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_project_tasks_updated_byTousers users?                    @relation("project_tasks_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([assigned_to], map: "idx_project_tasks_assigned_to")
+  @@index([created_at(sort: Desc)], map: "idx_project_tasks_created_at")
+  @@index([is_deleted], map: "idx_project_tasks_is_deleted")
+  @@index([priority_id], map: "idx_project_tasks_priority_id")
+  @@index([project_id], map: "idx_project_tasks_project_id")
+  @@index([status_id], map: "idx_project_tasks_status_id")
   @@schema("public")
 }

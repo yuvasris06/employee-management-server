@@ -13,7 +13,11 @@ const getAssetsResponses: JSONSchema = Schema.object()
         .prop('category', Schema.string())
         .prop('assetType', Schema.string())
         .prop('condition', Schema.string())
-        .prop('assignedTo', Schema.string())
+        .prop('assignedTo', Schema.string().description('Employee name assigned to the asset'))
+        .prop(
+          'profilePic',
+          Schema.anyOf([Schema.string(), Schema.null()]).description('Employee profile picture URL')
+        )
         .prop('department', Schema.string())
         .prop('assignedFrom', Schema.string())
         .prop('purchaseDate', Schema.string())

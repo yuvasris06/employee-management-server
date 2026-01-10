@@ -1,5 +1,14 @@
 import { Transaction, Op } from 'sequelize';
-import { project, employee_information } from '@models';
+import {
+  project,
+  employee_information,
+  master_currency,
+  master_project_status,
+  master_project_priority,
+  project_team_member,
+  project_team_head,
+  project_manager,
+} from '@models';
 
 /* ---------- Payload Interfaces ---------- */
 interface CreateProjectPayload {
@@ -8,37 +17,31 @@ interface CreateProjectPayload {
   projectName: string;
   clientName?: string;
   projectValue?: number;
-  priceType?: string;
+  priceTypeId: number; // Currency ID from master_currencies
   startDate?: Date;
   endDate?: Date;
   deadline?: Date;
-  status: 'on-going' | 'completed' | 'on-hold' | 'yet-to-start';
-  priority: 'high' | 'medium' | 'low';
+  statusId: number; // Status ID from master_project_statuses
+  priorityId: number; // Priority ID from master_project_priorities
   description?: string;
   completion?: number;
-  teamHeadIds?: string[];
-  teamMemberIds?: string[];
-  projectManagerIds?: string[];
-  createdBy: string;
-  updatedBy: string;
+  createdBy?: string;
+  updatedBy?: string;
 }
 
 interface UpdateProjectPayload {
   projectName?: string;
   clientName?: string;
   projectValue?: number;
-  priceType?: string;
+  priceTypeId?: number; // Currency ID from master_currencies
+  statusId?: number; // Status ID from master_project_statuses
+  priorityId?: number; // Priority ID from master_project_priorities
   startDate?: Date;
   endDate?: Date;
   deadline?: Date;
-  status?: 'on-going' | 'completed' | 'on-hold' | 'yet-to-start';
-  priority?: 'high' | 'medium' | 'low';
   description?: string;
   completion?: number;
-  teamHeadIds?: string[];
-  teamMemberIds?: string[];
-  projectManagerIds?: string[];
-  updatedBy: string;
+  updatedBy?: string;
 }
 
 interface FindAllOptions {
@@ -65,6 +68,9 @@ class Projects {
     try {
       const { search, offset = 0, limit = 10, sort, workspaceId, filter } = options;
 
+      // Log filter received (Logger will be used when request context is available)
+      // Logger.debug(request, `Filter received: ${JSON.stringify(filter)}`);
+
       // Base where clause with workspace scope
       const whereClause: any = {
         is_active: true,
@@ -72,13 +78,104 @@ class Projects {
         workspace_id: workspaceId,
       };
 
-      // Apply filters
+      // Resolve status names to IDs from master_project_status table (OPTIMIZED: batch query instead of loop)
+      let statusIds: number[] | undefined;
       if (filter?.status && filter.status.length > 0) {
-        whereClause.status = { [Op.in]: filter.status };
+        try {
+          // Generate all variations for all status names at once (batch processing)
+          const allVariations: string[] = [];
+          filter.status.forEach(statusName => {
+            const normalized = statusName.toLowerCase().trim();
+            allVariations.push(
+              normalized, // "yet to start"
+              normalized.replace(/\s+/g, '-'), // "yet-to-start"
+              normalized.replace(/-/g, ' '), // "yet to start" (if already hyphenated)
+              normalized.replace(/\s+/g, '') // "yettostart" (no spaces)
+            );
+          });
+
+          // Remove duplicate variations
+          const uniqueVariations = [...new Set(allVariations)];
+
+          // Build OR conditions for all variations (batch query)
+          const statusConditions = uniqueVariations.map((variation: string) => ({
+            name: { [Op.iLike]: variation },
+          }));
+
+          // Single batch query for all status name variations using Op.or
+          const statusRecords = await master_project_status.findAll({
+            where: {
+              [Op.and]: [{ [Op.or]: statusConditions }, { is_active: true }],
+            },
+            attributes: ['id', 'name'],
+            raw: true,
+          });
+
+          statusIds = [...new Set(statusRecords.map((r: any) => r.id))];
+
+          if (statusIds.length === 0) {
+            // Use Logger in production - for now keep console.warn for debugging
+            // Logger.warn(request, `No status IDs found for filter: ${filter.status.join(', ')}`);
+            // Temporary: will be replaced with Logger after request context is available
+          }
+        } catch (error: any) {
+          // Use Logger in production - for now keep console.error
+          // Logger.error(request, 'Error resolving status names to IDs', error);
+          // Temporary: will be replaced with Logger after request context is available
+          statusIds = undefined;
+        }
       }
 
+      // Resolve priority names to IDs from master_project_priority table (OPTIMIZED: batch query instead of loop)
+      let priorityIds: number[] | undefined;
       if (filter?.priority && filter.priority.length > 0) {
-        whereClause.priority = { [Op.in]: filter.priority };
+        try {
+          // Generate normalized priority names for batch query
+          const normalizedPriorities = filter.priority.map(p => p.toLowerCase().trim());
+          const uniquePriorities = [...new Set(normalizedPriorities)];
+
+          // Build OR conditions for all priorities (batch query)
+          const priorityConditions = uniquePriorities.map((priority: string) => ({
+            name: { [Op.iLike]: priority },
+          }));
+
+          // Single batch query for all priority names using Op.or
+          const priorityRecords = await master_project_priority.findAll({
+            where: {
+              [Op.and]: [{ [Op.or]: priorityConditions }, { is_active: true }],
+            },
+            attributes: ['id', 'name'],
+            raw: true,
+          });
+
+          priorityIds = [...new Set(priorityRecords.map((r: any) => r.id))];
+
+          if (priorityIds.length === 0) {
+            // Use Logger in production - for now keep console.warn for debugging
+            // Logger.warn(request, `No priority IDs found for filter: ${filter.priority.join(', ')}`);
+            // Temporary: will be replaced with Logger after request context is available
+          }
+        } catch (error: any) {
+          // Use Logger in production - for now keep console.error
+          // Logger.error(request, 'Error resolving priority names to IDs', error);
+          // Temporary: will be replaced with Logger after request context is available
+          priorityIds = undefined;
+        }
+      }
+
+      // Apply filters using IDs
+      if (statusIds && statusIds.length > 0) {
+        whereClause.status_id = { [Op.in]: statusIds };
+        // Logger.debug(request, `Applied status filter with IDs: ${statusIds.join(', ')}`);
+      } else if (filter?.status && filter.status.length > 0) {
+        // Logger.warn(request, `Status filter provided but no IDs resolved. Filter: ${filter.status.join(', ')}`);
+      }
+
+      if (priorityIds && priorityIds.length > 0) {
+        whereClause.priority_id = { [Op.in]: priorityIds };
+        // Logger.debug(request, `Applied priority filter with IDs: ${priorityIds.join(', ')}`);
+      } else if (filter?.priority && filter.priority.length > 0) {
+        // Logger.warn(request, `Priority filter provided but no IDs resolved. Filter: ${filter.priority.join(', ')}`);
       }
 
       // Sorting logic
@@ -96,6 +193,7 @@ class Projects {
         andConditions.push(...searchConditions);
       }
 
+      // Fetch projects with master table associations
       const { count, rows: ProjectResults } = await project.findAndCountAll({
         attributes: [
           'id',
@@ -103,20 +201,37 @@ class Projects {
           'project_name',
           'client_name',
           'project_value',
-          'price_type',
+          'price_type_id',
+          'status_id',
+          'priority_id',
           'start_date',
           'end_date',
           'deadline',
-          'status',
-          'priority',
           'description',
           'completion',
-          'team_head_ids',
-          'team_member_ids',
-          'project_manager_ids',
           'is_active',
           'created_at',
           'updated_at',
+        ],
+        include: [
+          {
+            model: master_currency,
+            as: 'price_type_master',
+            attributes: ['id', 'name', 'description'],
+            required: false,
+          },
+          {
+            model: master_project_status,
+            as: 'status_master',
+            attributes: ['id', 'name', 'description'],
+            required: false,
+          },
+          {
+            model: master_project_priority,
+            as: 'priority_master',
+            attributes: ['id', 'name', 'description'],
+            required: false,
+          },
         ],
         order: orderClause,
         where: {
@@ -128,102 +243,180 @@ class Projects {
         distinct: true,
       });
 
-      // Resolve employee names from IDs
+      // Resolve team members, team heads, and project managers from junction tables
       const resolvedProjects = await Promise.all(
         ProjectResults.map(async proj => {
           const projData: any = proj.toJSON();
+          const projectId = projData.id;
 
-          // Resolve team head names
-          if (Array.isArray(projData.team_head_ids) && projData.team_head_ids.length > 0) {
-            try {
-              const teamHeads = await employee_information.findAll({
-                where: {
-                  id: { [Op.in]: projData.team_head_ids },
-                  workspace_id: workspaceId,
-                  is_deleted: false,
+          // Get currency, status, priority from associations
+          const currency = projData.price_type_master;
+          const status = projData.status_master;
+          const priority = projData.priority_master;
+
+          // Fetch team members from junction table
+          let teamMemberIds: string[] = [];
+          let teamMemberNames: string[] = [];
+          let teamMemberProfilePics: (string | null)[] = [];
+          try {
+            const teamMembers = await project_team_member.findAll({
+              where: {
+                project_id: projectId,
+                is_active: true,
+                is_deleted: false,
+              },
+              include: [
+                {
+                  model: employee_information,
+                  as: 'employee',
+                  attributes: ['id', 'name', 'email', 'profile_pic'],
+                  required: false,
                 },
-                attributes: ['id', 'name'],
-                raw: false,
-              });
+              ],
+            });
 
-              const teamHeadNames = teamHeads
-                .map((e: any) => {
-                  const json = e.toJSON ? e.toJSON() : e;
-                  return json.name;
-                })
-                .filter((name: string | undefined) => name);
+            teamMemberIds = teamMembers
+              .map((tm: any) => {
+                const tmJson = tm.toJSON ? tm.toJSON() : tm;
+                return tmJson.employee?.id;
+              })
+              .filter((id: string | undefined) => id);
 
-              projData.team_head_names = teamHeadNames;
-            } catch (error) {
-              console.error('Error resolving team head names:', error);
-              projData.team_head_names = [];
-            }
-          } else {
-            projData.team_head_names = [];
+            const validMembers = teamMembers
+              .map((tm: any) => {
+                const tmJson = tm.toJSON ? tm.toJSON() : tm;
+                return tmJson.employee;
+              })
+              .filter((emp: any) => emp);
+
+            teamMemberNames = validMembers
+              .map((emp: any) => emp.name)
+              .filter((name: string | undefined) => name);
+            teamMemberProfilePics = validMembers.map((emp: any) => emp.profile_pic || null);
+          } catch (error) {
+            // Logger.error(request, 'Error resolving team members', error);
           }
 
-          // Resolve team member names
-          if (Array.isArray(projData.team_member_ids) && projData.team_member_ids.length > 0) {
-            try {
-              const teamMembers = await employee_information.findAll({
-                where: {
-                  id: { [Op.in]: projData.team_member_ids },
-                  workspace_id: workspaceId,
-                  is_deleted: false,
+          // Fetch team heads from junction table
+          let teamHeadIds: string[] = [];
+          let teamHeadNames: string[] = [];
+          let teamHeadProfilePics: (string | null)[] = [];
+          try {
+            const teamHeads = await project_team_head.findAll({
+              where: {
+                project_id: projectId,
+                is_active: true,
+                is_deleted: false,
+              },
+              include: [
+                {
+                  model: employee_information,
+                  as: 'employee',
+                  attributes: ['id', 'name', 'email', 'profile_pic'],
+                  required: false,
                 },
-                attributes: ['id', 'name'],
-                raw: false,
-              });
+              ],
+            });
 
-              const teamMemberNames = teamMembers
-                .map((e: any) => {
-                  const json = e.toJSON ? e.toJSON() : e;
-                  return json.name;
-                })
-                .filter((name: string | undefined) => name);
+            teamHeadIds = teamHeads
+              .map((th: any) => {
+                const thJson = th.toJSON ? th.toJSON() : th;
+                return thJson.employee?.id;
+              })
+              .filter((id: string | undefined) => id);
 
-              projData.team_member_names = teamMemberNames;
-            } catch (error) {
-              console.error('Error resolving team member names:', error);
-              projData.team_member_names = [];
-            }
-          } else {
-            projData.team_member_names = [];
+            const validHeads = teamHeads
+              .map((th: any) => {
+                const thJson = th.toJSON ? th.toJSON() : th;
+                return thJson.employee;
+              })
+              .filter((emp: any) => emp);
+
+            teamHeadNames = validHeads
+              .map((emp: any) => emp.name)
+              .filter((name: string | undefined) => name);
+            teamHeadProfilePics = validHeads.map((emp: any) => emp.profile_pic || null);
+          } catch (error) {
+            // Logger.error(request, 'Error resolving team heads', error);
           }
 
-          // Resolve project manager names
-          if (
-            Array.isArray(projData.project_manager_ids) &&
-            projData.project_manager_ids.length > 0
-          ) {
-            try {
-              const projectManagers = await employee_information.findAll({
-                where: {
-                  id: { [Op.in]: projData.project_manager_ids },
-                  workspace_id: workspaceId,
-                  is_deleted: false,
+          // Fetch project managers from junction table
+          let projectManagerIds: string[] = [];
+          let projectManagerNames: string[] = [];
+          try {
+            const managers = await project_manager.findAll({
+              where: {
+                project_id: projectId,
+                is_active: true,
+                is_deleted: false,
+              },
+              include: [
+                {
+                  model: employee_information,
+                  as: 'employee',
+                  attributes: ['id', 'name', 'email'],
+                  required: false,
                 },
-                attributes: ['id', 'name'],
-                raw: false,
-              });
+              ],
+            });
 
-              const projectManagerNames = projectManagers
-                .map((e: any) => {
-                  const json = e.toJSON ? e.toJSON() : e;
-                  return json.name;
-                })
-                .filter((name: string | undefined) => name);
+            projectManagerIds = managers
+              .map((pm: any) => {
+                const pmJson = pm.toJSON ? pm.toJSON() : pm;
+                return pmJson.employee?.id;
+              })
+              .filter((id: string | undefined) => id);
 
-              projData.project_manager_names = projectManagerNames;
-            } catch (error) {
-              console.error('Error resolving project manager names:', error);
-              projData.project_manager_names = [];
-            }
-          } else {
-            projData.project_manager_names = [];
+            projectManagerNames = managers
+              .map((pm: any) => {
+                const pmJson = pm.toJSON ? pm.toJSON() : pm;
+                return pmJson.employee?.name;
+              })
+              .filter((name: string | undefined) => name);
+          } catch (error) {
+            // Logger.error(request, 'Error resolving project managers', error);
           }
 
-          return projData;
+          // Format response
+          return {
+            id: projData.id,
+            workspace_id: projData.workspace_id,
+            project_name: projData.project_name,
+            client_name: projData.client_name,
+            project_value: projData.project_value,
+            price_type: currency ? currency.name : null, // String value for backward compatibility
+            price_type_id: projData.price_type_id,
+            status: status ? status.name : null, // String value for backward compatibility
+            status_id: projData.status_id,
+            priority: priority ? priority.name : null, // String value for backward compatibility
+            priority_id: projData.priority_id,
+            start_date: projData.start_date,
+            end_date: projData.end_date,
+            deadline: projData.deadline,
+            description: projData.description,
+            completion: projData.completion,
+            team_head_ids: teamHeadIds,
+            team_member_ids: teamMemberIds,
+            project_manager_ids: projectManagerIds,
+            team_head_names: teamHeadNames,
+            team_member_names: teamMemberNames,
+            project_manager_names: projectManagerNames,
+            team_head_profile_pics: teamHeadProfilePics,
+            team_member_profile_pics: teamMemberProfilePics,
+            is_active: projData.is_active,
+            created_at: projData.created_at,
+            updated_at: projData.updated_at,
+            // Additional details for new format
+            currency: currency
+              ? { id: currency.id, name: currency.name, description: currency.description }
+              : null,
+            statusDetails: status
+              ? { id: status.id, name: status.name, description: status.description }
+              : null,
+            priorityDetails: priority
+              ? { id: priority.id, name: priority.name, description: priority.description }
+              : null,
+          };
         })
       );
 
@@ -232,7 +425,7 @@ class Projects {
         totalCount: count,
       };
     } catch (error: any) {
-      console.error('Error in Projects.findAll:', error);
+      // Logger.error(request, 'Error in Projects.findAll', error);
       throw error;
     }
   }
@@ -276,7 +469,7 @@ class Projects {
 
       return projectData ? projectData.toJSON() : null;
     } catch (error: any) {
-      console.error('Error in Projects.findById:', error);
+      // Logger.error(request, 'Error in Projects.findById', error);
       throw error;
     }
   }
@@ -301,7 +494,7 @@ class Projects {
       };
 
       // Exclude the current project when checking for duplicates during update
-      if (excludeProjectId) {
+      if (excludeProjectId && excludeProjectId.trim().length > 0) {
         whereClause.id = { [Op.ne]: excludeProjectId };
       }
 
@@ -312,7 +505,7 @@ class Projects {
 
       return existingProject ? existingProject.toJSON() : null;
     } catch (error: any) {
-      console.error('Error finding project by name:', error.message, error);
+      // Logger.error(request, 'Error finding project by name', error);
       throw error;
     }
   }
@@ -328,13 +521,6 @@ class Projects {
     transaction: Transaction
   ): Promise<any> {
     try {
-      // Ensure arrays are properly formatted for JSONB
-      const teamHeadIds = Array.isArray(payload.teamHeadIds) ? payload.teamHeadIds : [];
-      const teamMemberIds = Array.isArray(payload.teamMemberIds) ? payload.teamMemberIds : [];
-      const projectManagerIds = Array.isArray(payload.projectManagerIds)
-        ? payload.projectManagerIds
-        : [];
-
       // Convert Date objects to strings in YYYY-MM-DD format for DATEONLY fields
       const formatDate = (date: Date | undefined): string | undefined => {
         if (!date) return undefined;
@@ -345,6 +531,59 @@ class Projects {
         return `${year}-${month}-${day}`;
       };
 
+      // Fetch actual status and priority names from database to map correctly
+      // We already validated these exist, so this should always succeed
+      const statusRecord = await master_project_status.findByPk(payload.statusId, {
+        attributes: ['name'],
+        transaction,
+      });
+
+      const priorityRecord = await master_project_priority.findByPk(payload.priorityId, {
+        attributes: ['name'],
+        transaction,
+      });
+
+      // Map status name to CHECK constraint value
+      const getStatusString = (statusName: string | null | undefined): string => {
+        if (!statusName) return 'yet-to-start';
+        const name = statusName.toLowerCase().trim();
+        // Map common variations to CHECK constraint values
+        const statusMap: { [key: string]: string } = {
+          'yet to start': 'yet-to-start',
+          'yet-to-start': 'yet-to-start',
+          yet_to_start: 'yet-to-start',
+          'on going': 'on-going',
+          'on-going': 'on-going',
+          on_going: 'on-going',
+          'in progress': 'on-going',
+          'in-progress': 'on-going',
+          in_progress: 'on-going',
+          'on hold': 'on-hold',
+          'on-hold': 'on-hold',
+          on_hold: 'on-hold',
+          paused: 'on-hold',
+          completed: 'completed',
+          complete: 'completed',
+        };
+        return statusMap[name] || 'yet-to-start'; // Default to 'yet-to-start'
+      };
+
+      // Map priority name to CHECK constraint value
+      const getPriorityString = (priorityName: string | null | undefined): string => {
+        if (!priorityName) return 'medium';
+        const name = priorityName.toLowerCase().trim();
+        // Map common variations to CHECK constraint values
+        const priorityMap: { [key: string]: string } = {
+          low: 'low',
+          medium: 'medium',
+          high: 'high',
+        };
+        return priorityMap[name] || 'medium'; // Default to 'medium'
+      };
+
+      const statusString = getStatusString(statusRecord?.name);
+      const priorityString = getPriorityString(priorityRecord?.name);
+
       const newProject = await project.create(
         {
           id: payload.id,
@@ -352,28 +591,315 @@ class Projects {
           project_name: payload.projectName,
           client_name: payload.clientName,
           project_value: payload.projectValue,
-          price_type: payload.priceType,
+          price_type_id: payload.priceTypeId,
+          price_type: null, // Deprecated field - set to null instead of empty string
           start_date: formatDate(payload.startDate),
           end_date: formatDate(payload.endDate),
           deadline: formatDate(payload.deadline),
-          status: payload.status,
-          priority: payload.priority,
+          status_id: payload.statusId,
+          status: statusString, // Map to valid CHECK constraint value
+          priority_id: payload.priorityId,
+          priority: priorityString, // Map to valid CHECK constraint value
           description: payload.description,
           completion: payload.completion || 0,
-          team_head_ids: teamHeadIds,
-          team_member_ids: teamMemberIds,
-          project_manager_ids: projectManagerIds,
-          created_by: payload.createdBy,
-          updated_by: payload.updatedBy,
+          created_by: payload.createdBy || null, // Set to null if not provided
+          updated_by: payload.updatedBy || null, // Set to null if not provided
           created_at: new Date(),
           updated_at: new Date(),
-        },
+        } as any, // Type assertion to handle deprecated field conflicts
         { transaction }
       );
 
       return newProject.toJSON();
     } catch (error: any) {
-      console.error('Error in Projects.createProject:', error);
+      // Logger.error(request, '[Projects.createProject] Error details', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Find a project by ID with all related data (currency, status, priority, teams).
+   * @param {string} id - Project ID.
+   * @param {string} workspaceId - Workspace ID.
+   * @returns {Promise<any>} - Project data with relations.
+   */
+  static async findByIdWithRelations(id: string, workspaceId: string): Promise<any> {
+    try {
+      // Validate inputs
+      if (!id || typeof id !== 'string' || id.trim().length === 0) {
+        throw new Error('Project ID is required and must be a non-empty string');
+      }
+      if (!workspaceId || typeof workspaceId !== 'string' || workspaceId.trim().length === 0) {
+        throw new Error('Workspace ID is required and must be a non-empty string');
+      }
+
+      // Fetch project
+      const projectData = await project.findOne({
+        where: {
+          id: id.trim(),
+          workspace_id: workspaceId.trim(),
+          is_deleted: false,
+        },
+        attributes: [
+          'id',
+          'workspace_id',
+          'project_name',
+          'client_name',
+          'project_value',
+          'price_type_id',
+          'status_id',
+          'priority_id',
+          'start_date',
+          'end_date',
+          'deadline',
+          'description',
+          'completion',
+          'is_active',
+          'created_by',
+          'created_at',
+          'updated_by',
+          'updated_at',
+        ],
+      });
+
+      if (!projectData) {
+        return null;
+      }
+
+      const projectJson = projectData.toJSON();
+
+      // Fetch related master data using associations
+      const projectWithAssociations = await project.findByPk(id.trim(), {
+        include: [
+          {
+            model: master_currency,
+            as: 'price_type_master',
+            attributes: ['id', 'name', 'description'],
+          },
+          {
+            model: master_project_status,
+            as: 'status_master',
+            attributes: ['id', 'name', 'description'],
+          },
+          {
+            model: master_project_priority,
+            as: 'priority_master',
+            attributes: ['id', 'name', 'description'],
+          },
+        ],
+      });
+
+      const projectWithAssocJson = projectWithAssociations?.toJSON() as any;
+      const currency = projectWithAssocJson?.price_type_master;
+      const status = projectWithAssocJson?.status_master;
+      const priority = projectWithAssocJson?.priority_master;
+
+      // Fetch team members with employees
+      const teamMembers = await project_team_member.findAll({
+        where: {
+          project_id: id,
+          is_active: true,
+          is_deleted: false,
+        },
+        include: [
+          {
+            model: employee_information,
+            as: 'employee',
+            attributes: ['id', 'name', 'email', 'profile_pic'],
+          },
+        ],
+      });
+
+      // Fetch team heads with employees
+      const teamHeads = await project_team_head.findAll({
+        where: {
+          project_id: id,
+          is_active: true,
+          is_deleted: false,
+        },
+        include: [
+          {
+            model: employee_information,
+            as: 'employee',
+            attributes: ['id', 'name', 'email', 'profile_pic'],
+          },
+        ],
+      });
+
+      // Fetch project managers with employees
+      const managers = await project_manager.findAll({
+        where: {
+          project_id: id,
+          is_active: true,
+          is_deleted: false,
+        },
+        include: [
+          {
+            model: employee_information,
+            as: 'employee',
+            attributes: ['id', 'name', 'email', 'profile_pic'],
+          },
+        ],
+      });
+
+      // Extract status, priority, and currency as simple string values
+      const statusName =
+        status && typeof status === 'object' && status.name ? String(status.name) : null;
+
+      const priorityName =
+        priority && typeof priority === 'object' && priority.name ? String(priority.name) : null;
+
+      const currencyName =
+        currency && typeof currency === 'object' && currency.name ? String(currency.name) : null;
+
+      // Fetch creator's employee information if created_by exists
+      // Note: created_by is a user_id, so we need to find employee_information by user_id
+      let createdByName: string | null = null;
+      let createdByProfilePic: string | null = null;
+      if (projectJson.created_by) {
+        try {
+          // Strategy 1: Look up by user_id with workspace filter
+          let creator = await employee_information.findOne({
+            where: {
+              user_id: projectJson.created_by,
+              workspace_id: workspaceId.trim(),
+              is_deleted: false,
+            },
+            attributes: ['id', 'name', 'email', 'profile_pic'],
+          });
+
+          // Strategy 2: If not found, try by user_id without workspace filter (in case workspace changed)
+          if (!creator) {
+            // Logger.debug(request, '[Projects.findByIdWithRelations] Creator not found by user_id with workspace filter, trying without workspace...');
+            creator = await employee_information.findOne({
+              where: {
+                user_id: projectJson.created_by,
+                is_deleted: false,
+              },
+              attributes: ['id', 'name', 'email', 'profile_pic'],
+            });
+          }
+
+          // Strategy 3: If still not found, try by id (in case created_by is actually an employee_id)
+          if (!creator) {
+            // Logger.debug(request, '[Projects.findByIdWithRelations] Creator not found by user_id, trying by employee id...');
+            creator = await employee_information.findOne({
+              where: {
+                id: projectJson.created_by,
+                workspace_id: workspaceId.trim(),
+                is_deleted: false,
+              },
+              attributes: ['id', 'name', 'email', 'profile_pic'],
+            });
+          }
+
+          // Strategy 4: Last resort - try by id without workspace filter
+          if (!creator) {
+            // Logger.debug(request, '[Projects.findByIdWithRelations] Creator not found by id with workspace, trying without workspace...');
+            creator = await employee_information.findOne({
+              where: {
+                id: projectJson.created_by,
+                is_deleted: false,
+              },
+              attributes: ['id', 'name', 'email', 'profile_pic'],
+            });
+          }
+
+          if (creator) {
+            const creatorJson = creator.toJSON();
+            createdByName = creatorJson.name || creatorJson.email || null;
+            createdByProfilePic = creatorJson.profile_pic || null;
+            // Logger.debug(request, `[Projects.findByIdWithRelations] ✅ Creator found: ${createdByName} (user_id/employee_id: ${projectJson.created_by})`);
+          } else {
+            // Logger.warn(request, `[Projects.findByIdWithRelations] ⚠️ Creator NOT FOUND for created_by: ${projectJson.created_by} in workspace: ${workspaceId}`);
+            // Logger.warn(request, `[Projects.findByIdWithRelations] Attempted lookups: user_id with workspace, user_id without workspace, id with workspace, id without workspace`);
+            // Set to null so frontend can handle it
+            createdByName = null;
+            createdByProfilePic = null;
+          }
+        } catch (creatorError: any) {
+          // Logger.error(request, '[Projects.findByIdWithRelations] ❌ Error fetching creator information', creatorError);
+          // Don't fail the whole request if creator lookup fails
+          createdByName = null;
+          createdByProfilePic = null;
+        }
+      }
+
+      // Format the response
+      return {
+        id: projectJson.id,
+        projectName: projectJson.project_name,
+        clientName: projectJson.client_name,
+        projectValue: projectJson.project_value,
+        startDate: projectJson.start_date,
+        endDate: projectJson.end_date,
+        deadline: projectJson.deadline,
+        description: projectJson.description,
+        completion: projectJson.completion || 0,
+        createdBy: projectJson.created_by || null,
+        createdByName: createdByName, // Employee name instead of just UUID
+        createdByProfilePic: createdByProfilePic, // Employee profile picture
+        created_at: projectJson.created_at || null,
+        updatedBy: projectJson.updated_by || null,
+        updated_at: projectJson.updated_at || null,
+        currency: currencyName,
+        status: statusName,
+        priority: priorityName,
+        // Also include full objects for detailed information if needed
+        currencyDetails:
+          currency && typeof currency === 'object' && currency.id
+            ? {
+                id: Number(currency.id),
+                name: String(currency.name || ''),
+                description: String(currency.description || ''),
+              }
+            : null,
+        statusDetails:
+          status && typeof status === 'object' && status.id
+            ? {
+                id: Number(status.id),
+                name: String(status.name || ''),
+                description: String(status.description || ''),
+              }
+            : null,
+        priorityDetails:
+          priority && typeof priority === 'object' && priority.id
+            ? {
+                id: Number(priority.id),
+                name: String(priority.name || ''),
+                description: String(priority.description || ''),
+              }
+            : null,
+        teamMembers: teamMembers.map((tm: any) => {
+          const tmJson = tm.toJSON ? tm.toJSON() : tm;
+          return {
+            id: tmJson.employee?.id || null,
+            name: tmJson.employee?.name || null,
+            email: tmJson.employee?.email || null,
+            profilePic: tmJson.employee?.profile_pic || null,
+          };
+        }),
+        teamHeads: teamHeads.map((th: any) => {
+          const thJson = th.toJSON ? th.toJSON() : th;
+          return {
+            id: thJson.employee?.id || null,
+            name: thJson.employee?.name || null,
+            email: thJson.employee?.email || null,
+            profilePic: thJson.employee?.profile_pic || null,
+          };
+        }),
+        projectManagers: managers.map((pm: any) => {
+          const pmJson = pm.toJSON ? pm.toJSON() : pm;
+          return {
+            id: pmJson.employee?.id || null,
+            name: pmJson.employee?.name || null,
+            email: pmJson.employee?.email || null,
+            profilePic: pmJson.employee?.profile_pic || null,
+          };
+        }),
+      };
+    } catch (error: any) {
+      // Logger.error(request, 'Error in Projects.findByIdWithRelations', error);
       throw error;
     }
   }
@@ -405,25 +931,71 @@ class Projects {
       if (payload.projectName !== undefined) updateData.project_name = payload.projectName;
       if (payload.clientName !== undefined) updateData.client_name = payload.clientName;
       if (payload.projectValue !== undefined) updateData.project_value = payload.projectValue;
-      if (payload.priceType !== undefined) updateData.price_type = payload.priceType;
       if (payload.startDate !== undefined) updateData.start_date = formatDate(payload.startDate);
       if (payload.endDate !== undefined) updateData.end_date = formatDate(payload.endDate);
       if (payload.deadline !== undefined) updateData.deadline = formatDate(payload.deadline);
-      if (payload.status !== undefined) updateData.status = payload.status;
-      if (payload.priority !== undefined) updateData.priority = payload.priority;
       if (payload.description !== undefined) updateData.description = payload.description;
       if (payload.completion !== undefined) updateData.completion = payload.completion;
-      if (payload.teamHeadIds !== undefined)
-        updateData.team_head_ids = Array.isArray(payload.teamHeadIds) ? payload.teamHeadIds : [];
-      if (payload.teamMemberIds !== undefined)
-        updateData.team_member_ids = Array.isArray(payload.teamMemberIds)
-          ? payload.teamMemberIds
-          : [];
-      if (payload.projectManagerIds !== undefined)
-        updateData.project_manager_ids = Array.isArray(payload.projectManagerIds)
-          ? payload.projectManagerIds
-          : [];
-      updateData.updated_by = payload.updatedBy;
+
+      // Update ID fields
+      if (payload.priceTypeId !== undefined) {
+        updateData.price_type_id = payload.priceTypeId;
+        updateData.price_type = null; // Deprecated field
+      }
+      if (payload.statusId !== undefined) {
+        updateData.status_id = payload.statusId;
+        // Map status ID to string for CHECK constraint
+        const statusRecord = await master_project_status.findByPk(payload.statusId, {
+          attributes: ['name'],
+          transaction,
+        });
+        const getStatusString = (statusName: string | null | undefined): string => {
+          if (!statusName) return 'yet-to-start';
+          const name = statusName.toLowerCase().trim();
+          const statusMap: { [key: string]: string } = {
+            'yet to start': 'yet-to-start',
+            'yet-to-start': 'yet-to-start',
+            yet_to_start: 'yet-to-start',
+            'on going': 'on-going',
+            'on-going': 'on-going',
+            on_going: 'on-going',
+            'in progress': 'on-going',
+            'in-progress': 'on-going',
+            in_progress: 'on-going',
+            'on hold': 'on-hold',
+            'on-hold': 'on-hold',
+            on_hold: 'on-hold',
+            paused: 'on-hold',
+            completed: 'completed',
+            complete: 'completed',
+          };
+          return statusMap[name] || 'yet-to-start';
+        };
+        updateData.status = getStatusString(statusRecord?.name);
+      }
+      if (payload.priorityId !== undefined) {
+        updateData.priority_id = payload.priorityId;
+        // Map priority ID to string for CHECK constraint
+        const priorityRecord = await master_project_priority.findByPk(payload.priorityId, {
+          attributes: ['name'],
+          transaction,
+        });
+        const getPriorityString = (priorityName: string | null | undefined): string => {
+          if (!priorityName) return 'medium';
+          const name = priorityName.toLowerCase().trim();
+          const priorityMap: { [key: string]: string } = {
+            low: 'low',
+            medium: 'medium',
+            high: 'high',
+          };
+          return priorityMap[name] || 'medium';
+        };
+        updateData.priority = getPriorityString(priorityRecord?.name);
+      }
+
+      if (payload.updatedBy !== undefined) {
+        updateData.updated_by = payload.updatedBy || null;
+      }
       updateData.updated_at = new Date();
 
       await project.update(updateData, {
@@ -433,32 +1005,102 @@ class Projects {
 
       return { id };
     } catch (error: any) {
-      console.error('Error in Projects.updateProject:', error);
+      // Logger.error(request, '[Projects.updateProject] Error details', error);
       throw error;
     }
   }
 
   /**
-   * Soft delete a project.
+   * Soft delete a project and all related junction table records.
    * @param {string} id - Project ID.
    * @param {string} deletedBy - User ID who deleted the project.
    * @returns {Promise<void>}
    */
   static async softDeleteProject(id: string, deletedBy: string): Promise<void> {
+    const transaction = await project.sequelize?.transaction();
+    const now = new Date();
+
     try {
+      // 1. Soft delete the project
       await project.update(
         {
           is_deleted: true,
           deleted_by: deletedBy,
-          deleted_at: new Date(),
+          deleted_at: now,
         },
         {
           where: { id },
+          transaction,
         }
       );
-    } catch (error: any) {
-      console.error('Error in Projects.softDeleteProject:', error);
-      throw error;
+
+      // 2. Soft delete all team members
+      await project_team_member.update(
+        {
+          is_deleted: true,
+          deleted_by: deletedBy,
+          deleted_at: now,
+        },
+        {
+          where: {
+            project_id: id,
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      // 3. Soft delete all team heads
+      await project_team_head.update(
+        {
+          is_deleted: true,
+          deleted_by: deletedBy,
+          deleted_at: now,
+        },
+        {
+          where: {
+            project_id: id,
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      // 4. Soft delete all project managers
+      await project_manager.update(
+        {
+          is_deleted: true,
+          deleted_by: deletedBy,
+          deleted_at: now,
+        },
+        {
+          where: {
+            project_id: id,
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      await transaction?.commit();
+    } catch (commitError: any) {
+      // Attempt rollback with error handling
+      try {
+        if (transaction) {
+          await transaction.rollback();
+          // Use Logger in production - for now keep console.error
+          // Logger.info(request, 'Transaction rolled back successfully');
+        }
+      } catch (rollbackError: any) {
+        // Use Logger in production - for now keep console.error
+        // Logger.error(request, 'CRITICAL: Transaction rollback failed', rollbackError);
+        // This is a critical error - transaction may be stuck
+        // Consider alerting monitoring system
+        // Logger.error(request, 'CRITICAL: Transaction rollback failed in Projects.softDeleteProject', rollbackError);
+      }
+
+      // Logger.error(request, 'Error in Projects.softDeleteProject', commitError);
+      throw commitError;
     }
   }
 }

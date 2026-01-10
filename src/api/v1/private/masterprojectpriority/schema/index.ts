@@ -1,0 +1,4 @@
+import { GET_MASTER_PROJECT_PRIORITY } from './get';
+
+export { GET_MASTER_PROJECT_PRIORITY };
+export default { GET_MASTER_PROJECT_PRIORITY };

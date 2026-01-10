@@ -2,19 +2,17 @@ import { FastifyPluginAsync } from 'fastify';
 
 import schema from './schema';
 import handler from './handlers';
-import * as notesHandler from './notes/handlers';
-import * as notesSchema from './notes/schema';
-import * as tasksHandler from './tasks/handlers';
-import * as tasksSchema from './tasks/schema';
+import notesHandler from './notes/handlers';
+import notesSchema from './notes/schema';
+import tasksHandler from './tasks/handlers';
+import tasksSchema from './tasks/schema';
 
 const projects: FastifyPluginAsync = async (fastify): Promise<void> => {
+  // Static routes first (exact matches)
   fastify.get('/list', { schema: schema.GET_PROJECTS }, handler.GET_PROJECTS);
   fastify.post('/create', { schema: schema.CREATE_PROJECT }, handler.CREATE_PROJECT);
-  fastify.get('/:id', { schema: schema.VIEW_PROJECT }, handler.VIEW_PROJECT);
-  fastify.put('/:id', { schema: schema.EDIT_PROJECT }, handler.EDIT_PROJECT);
-  fastify.delete('/:id', { schema: schema.DELETE_PROJECT }, handler.DELETE_PROJECT);
 
-  // Notes routes
+  // Notes routes (more specific routes before generic :id route)
   fastify.post('/:projectId/notes', { schema: notesSchema.CREATE_NOTE }, notesHandler.CREATE_NOTE);
   fastify.get('/:projectId/notes', { schema: notesSchema.GET_NOTES }, notesHandler.GET_NOTES);
   fastify.get('/:projectId/notes/:noteId', { schema: notesSchema.GET_NOTE }, notesHandler.GET_NOTE);
@@ -29,7 +27,7 @@ const projects: FastifyPluginAsync = async (fastify): Promise<void> => {
     notesHandler.DELETE_NOTE
   );
 
-  // Tasks routes
+  // Tasks routes (more specific routes before generic :id route)
   fastify.post('/:projectId/tasks', { schema: tasksSchema.CREATE_TASK }, tasksHandler.CREATE_TASK);
   fastify.get('/:projectId/tasks', { schema: tasksSchema.GET_TASKS }, tasksHandler.GET_TASKS);
   fastify.get('/:projectId/tasks/:taskId', { schema: tasksSchema.GET_TASK }, tasksHandler.GET_TASK);
@@ -43,6 +41,11 @@ const projects: FastifyPluginAsync = async (fastify): Promise<void> => {
     { schema: tasksSchema.DELETE_TASK },
     tasksHandler.DELETE_TASK
   );
+
+  // Generic project routes (must come after specific routes to avoid conflicts)
+  fastify.get('/:id', { schema: schema.VIEW_PROJECT }, handler.VIEW_PROJECT);
+  fastify.put('/:id', { schema: schema.EDIT_PROJECT }, handler.EDIT_PROJECT);
+  fastify.delete('/:id', { schema: schema.DELETE_PROJECT }, handler.DELETE_PROJECT);
 };
 
 export default projects;

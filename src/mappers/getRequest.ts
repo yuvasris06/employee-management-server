@@ -31,7 +31,12 @@ function queryRequestInfo(request: ExtendFastifyRequest) {
     };
 
     const decodedToken: any = request.decodedToken;
-    const workspaceId: string = request.headers['x-workspace-id'];
+    // Fastify normalizes headers to lowercase, but handle both cases
+    const workspaceId: string =
+      request.headers['x-workspace-id'] ||
+      request.headers['X-Workspace-Id'] ||
+      request.headers['X-WORKSPACE-ID'] ||
+      '';
 
     return {
       offset,

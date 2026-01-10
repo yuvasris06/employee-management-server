@@ -2,17 +2,20 @@ import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
 import type { user, userId } from './user';
 import type { project, projectId } from './project';
+import type { master_task_status, master_task_statusId } from './master_task_status';
+import type { master_project_priority, master_project_priorityId } from './master_project_priority';
+import type { employee_information, employee_informationId } from './employee_information';
 
 export interface project_taskAttributes {
   id: string;
   project_id: string;
   title: string;
   description?: string;
-  status: string;
-  priority: string;
+  status_id: number;
+  priority_id: number;
   estimated_hr?: string;
   actual_hr?: string;
-  assignee_ids?: object;
+  assigned_to?: string;
   is_active?: boolean;
   is_deleted?: boolean;
   created_by?: string;
@@ -29,7 +32,7 @@ export type project_taskOptionalAttributes =
   | 'description'
   | 'estimated_hr'
   | 'actual_hr'
-  | 'assignee_ids'
+  | 'assigned_to'
   | 'is_active'
   | 'is_deleted'
   | 'created_by'
@@ -51,11 +54,11 @@ export class project_task
   project_id!: string;
   title!: string;
   description?: string;
-  status!: string;
-  priority!: string;
+  status_id!: number;
+  priority_id!: number;
   estimated_hr?: string;
   actual_hr?: string;
-  assignee_ids?: object;
+  assigned_to?: string;
   is_active?: boolean;
   is_deleted?: boolean;
   created_by?: string;
@@ -85,6 +88,27 @@ export class project_task
   getProject!: Sequelize.BelongsToGetAssociationMixin<project>;
   setProject!: Sequelize.BelongsToSetAssociationMixin<project, projectId>;
   createProject!: Sequelize.BelongsToCreateAssociationMixin<project>;
+  // project_task belongsTo master_task_status via status_id
+  status!: master_task_status;
+  getStatus!: Sequelize.BelongsToGetAssociationMixin<master_task_status>;
+  setStatus!: Sequelize.BelongsToSetAssociationMixin<master_task_status, master_task_statusId>;
+  createStatus!: Sequelize.BelongsToCreateAssociationMixin<master_task_status>;
+  // project_task belongsTo master_project_priority via priority_id
+  priority!: master_project_priority;
+  getPriority!: Sequelize.BelongsToGetAssociationMixin<master_project_priority>;
+  setPriority!: Sequelize.BelongsToSetAssociationMixin<
+    master_project_priority,
+    master_project_priorityId
+  >;
+  createPriority!: Sequelize.BelongsToCreateAssociationMixin<master_project_priority>;
+  // project_task belongsTo employee_information via assigned_to
+  assigned_to_employee!: employee_information;
+  getAssigned_to_employee!: Sequelize.BelongsToGetAssociationMixin<employee_information>;
+  setAssigned_to_employee!: Sequelize.BelongsToSetAssociationMixin<
+    employee_information,
+    employee_informationId
+  >;
+  createAssigned_to_employee!: Sequelize.BelongsToCreateAssociationMixin<employee_information>;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof project_task {
     return project_task.init(
@@ -110,13 +134,21 @@ export class project_task
           type: DataTypes.TEXT,
           allowNull: true,
         },
-        status: {
-          type: DataTypes.STRING(20),
+        status_id: {
+          type: DataTypes.INTEGER,
           allowNull: false,
+          references: {
+            model: 'master_task_statuses',
+            key: 'id',
+          },
         },
-        priority: {
-          type: DataTypes.STRING(20),
+        priority_id: {
+          type: DataTypes.INTEGER,
           allowNull: false,
+          references: {
+            model: 'master_project_priorities',
+            key: 'id',
+          },
         },
         estimated_hr: {
           type: DataTypes.STRING(50),
@@ -126,10 +158,13 @@ export class project_task
           type: DataTypes.STRING(50),
           allowNull: true,
         },
-        assignee_ids: {
-          type: DataTypes.JSONB,
+        assigned_to: {
+          type: DataTypes.UUID,
           allowNull: true,
-          defaultValue: [],
+          references: {
+            model: 'employee_informations',
+            key: 'id',
+          },
         },
         is_active: {
           type: DataTypes.BOOLEAN,
@@ -195,11 +230,11 @@ export class project_task
           },
           {
             name: 'idx_project_tasks_status',
-            fields: [{ name: 'status' }],
+            fields: [{ name: 'status_id' }],
           },
           {
             name: 'idx_project_tasks_priority',
-            fields: [{ name: 'priority' }],
+            fields: [{ name: 'priority_id' }],
           },
           {
             name: 'idx_project_tasks_created_at',

@@ -12,6 +12,9 @@ import type {
 } from './employee_salary_information';
 import type { employee_work_detail, employee_work_detailId } from './employee_work_detail';
 import type { master_gender, master_genderId } from './master_gender';
+import type { project_manager, project_managerId } from './project_manager';
+import type { project_team_head, project_team_headId } from './project_team_head';
+import type { project_team_member, project_team_memberId } from './project_team_member';
 import type { user, userId } from './user';
 import type { workspace, workspaceId } from './workspace';
 
@@ -389,6 +392,90 @@ export class employee_information
     employee_work_detailId
   >;
   countEmployee_work_details!: Sequelize.HasManyCountAssociationsMixin;
+  // employee_information hasMany project_manager via employee_id
+  project_managers!: project_manager[];
+  getProject_managers!: Sequelize.HasManyGetAssociationsMixin<project_manager>;
+  setProject_managers!: Sequelize.HasManySetAssociationsMixin<project_manager, project_managerId>;
+  addProject_manager!: Sequelize.HasManyAddAssociationMixin<project_manager, project_managerId>;
+  addProject_managers!: Sequelize.HasManyAddAssociationsMixin<project_manager, project_managerId>;
+  createProject_manager!: Sequelize.HasManyCreateAssociationMixin<project_manager>;
+  removeProject_manager!: Sequelize.HasManyRemoveAssociationMixin<
+    project_manager,
+    project_managerId
+  >;
+  removeProject_managers!: Sequelize.HasManyRemoveAssociationsMixin<
+    project_manager,
+    project_managerId
+  >;
+  hasProject_manager!: Sequelize.HasManyHasAssociationMixin<project_manager, project_managerId>;
+  hasProject_managers!: Sequelize.HasManyHasAssociationsMixin<project_manager, project_managerId>;
+  countProject_managers!: Sequelize.HasManyCountAssociationsMixin;
+  // employee_information hasMany project_team_head via employee_id
+  project_team_heads!: project_team_head[];
+  getProject_team_heads!: Sequelize.HasManyGetAssociationsMixin<project_team_head>;
+  setProject_team_heads!: Sequelize.HasManySetAssociationsMixin<
+    project_team_head,
+    project_team_headId
+  >;
+  addProject_team_head!: Sequelize.HasManyAddAssociationMixin<
+    project_team_head,
+    project_team_headId
+  >;
+  addProject_team_heads!: Sequelize.HasManyAddAssociationsMixin<
+    project_team_head,
+    project_team_headId
+  >;
+  createProject_team_head!: Sequelize.HasManyCreateAssociationMixin<project_team_head>;
+  removeProject_team_head!: Sequelize.HasManyRemoveAssociationMixin<
+    project_team_head,
+    project_team_headId
+  >;
+  removeProject_team_heads!: Sequelize.HasManyRemoveAssociationsMixin<
+    project_team_head,
+    project_team_headId
+  >;
+  hasProject_team_head!: Sequelize.HasManyHasAssociationMixin<
+    project_team_head,
+    project_team_headId
+  >;
+  hasProject_team_heads!: Sequelize.HasManyHasAssociationsMixin<
+    project_team_head,
+    project_team_headId
+  >;
+  countProject_team_heads!: Sequelize.HasManyCountAssociationsMixin;
+  // employee_information hasMany project_team_member via employee_id
+  project_team_members!: project_team_member[];
+  getProject_team_members!: Sequelize.HasManyGetAssociationsMixin<project_team_member>;
+  setProject_team_members!: Sequelize.HasManySetAssociationsMixin<
+    project_team_member,
+    project_team_memberId
+  >;
+  addProject_team_member!: Sequelize.HasManyAddAssociationMixin<
+    project_team_member,
+    project_team_memberId
+  >;
+  addProject_team_members!: Sequelize.HasManyAddAssociationsMixin<
+    project_team_member,
+    project_team_memberId
+  >;
+  createProject_team_member!: Sequelize.HasManyCreateAssociationMixin<project_team_member>;
+  removeProject_team_member!: Sequelize.HasManyRemoveAssociationMixin<
+    project_team_member,
+    project_team_memberId
+  >;
+  removeProject_team_members!: Sequelize.HasManyRemoveAssociationsMixin<
+    project_team_member,
+    project_team_memberId
+  >;
+  hasProject_team_member!: Sequelize.HasManyHasAssociationMixin<
+    project_team_member,
+    project_team_memberId
+  >;
+  hasProject_team_members!: Sequelize.HasManyHasAssociationsMixin<
+    project_team_member,
+    project_team_memberId
+  >;
+  countProject_team_members!: Sequelize.HasManyCountAssociationsMixin;
   // employee_information belongsTo master_gender via gender
   gender_master_gender!: master_gender;
   getGender_master_gender!: Sequelize.BelongsToGetAssociationMixin<master_gender>;

@@ -351,6 +351,7 @@ export const getAssets = async (
         assetType: asset.asset_type,
         condition: asset.condition || 'Good',
         assignedTo: assignedEmployee?.name || '',
+        profilePic: assignedEmployee?.profile_pic || null, // Include profile picture for display
         department: employeeWorkDetails?.department_master_department?.name || '',
         assignedFrom: currentAssignment?.assigned_from || null,
         purchaseDate: currentAssignment?.assigned_from || null,

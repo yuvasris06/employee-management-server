@@ -143,12 +143,42 @@ function handleResponse(
         .type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         .send(data?.buffer);
     }
-    return reply.send({
-      ...data,
+
+    // Construct response object explicitly to ensure data is included
+    // Don't spread data if it contains an array - preserve the structure
+    const responseBody: any = {
       meta: {
         message: customMessage ?? httpStatusCodes[responseType]['message'],
       },
-    });
+    };
+
+    // If data has a 'data' property, handle it specially
+    if (data && typeof data === 'object' && 'data' in data) {
+      // If data.data is an object with a 'data' property (nested), extract it
+      if (
+        typeof data.data === 'object' &&
+        data.data !== null &&
+        'data' in data.data &&
+        Array.isArray(data.data.data)
+      ) {
+        // Handle nested structure like { data: { data: [...] } }
+        responseBody.data = data.data.data;
+      } else {
+        // Handle simple structure like { data: [...] }
+        responseBody.data = data.data;
+      }
+      // Copy other properties from data (excluding 'data' itself)
+      Object.keys(data).forEach(key => {
+        if (key !== 'data' && key !== 'buffer' && key !== 'fileName') {
+          responseBody[key] = data[key];
+        }
+      });
+    } else {
+      // Spread other properties from data
+      Object.assign(responseBody, data);
+    }
+
+    return reply.send(responseBody);
   }
 }
 
