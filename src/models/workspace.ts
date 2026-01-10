@@ -3,6 +3,7 @@ import { DataTypes, Model, Optional } from 'sequelize';
 import type { announcement, announcementId } from './announcement';
 import type { assets_information, assets_informationId } from './assets_information';
 import type { employee_information, employee_informationId } from './employee_information';
+import type { project, projectId } from './project';
 import type { user, userId } from './user';
 import type { workspace_department, workspace_departmentId } from './workspace_department';
 import type { workspace_designation, workspace_designationId } from './workspace_designation';
@@ -148,6 +149,18 @@ export class workspace
     employee_informationId
   >;
   countEmployee_informations!: Sequelize.HasManyCountAssociationsMixin;
+  // workspace hasMany project via workspace_id
+  projects!: project[];
+  getProjects!: Sequelize.HasManyGetAssociationsMixin<project>;
+  setProjects!: Sequelize.HasManySetAssociationsMixin<project, projectId>;
+  addProject!: Sequelize.HasManyAddAssociationMixin<project, projectId>;
+  addProjects!: Sequelize.HasManyAddAssociationsMixin<project, projectId>;
+  createProject!: Sequelize.HasManyCreateAssociationMixin<project>;
+  removeProject!: Sequelize.HasManyRemoveAssociationMixin<project, projectId>;
+  removeProjects!: Sequelize.HasManyRemoveAssociationsMixin<project, projectId>;
+  hasProject!: Sequelize.HasManyHasAssociationMixin<project, projectId>;
+  hasProjects!: Sequelize.HasManyHasAssociationsMixin<project, projectId>;
+  countProjects!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany workspace_department via workspace_id
   workspace_departments!: workspace_department[];
   getWorkspace_departments!: Sequelize.HasManyGetAssociationsMixin<workspace_department>;

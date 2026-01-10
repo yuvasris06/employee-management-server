@@ -3,13 +3,17 @@ import { readdirSync } from 'fs';
 import * as path from 'path';
 import { AuthenticatedRequest } from '../../types/fastify';
 
-const routesLoader = (fastify: FastifyInstance, sourceDir: string) => {
+const routesLoader = (
+  fastify: FastifyInstance,
+  sourceDir: string,
+  basePrefix: string = '/api/v1'
+) => {
   readdirSync(sourceDir, { withFileTypes: true })
     .filter((dirent: any) => dirent.isDirectory())
     .map((item: any) => item.name)
     .forEach(async (item: string) => {
       let route: any = await import(`${sourceDir}/${item}`);
-      fastify.register(route.default, { prefix: `/api/v1/${item}` });
+      fastify.register(route.default, { prefix: `${basePrefix}/${item}` });
     });
 };
 
@@ -67,7 +71,7 @@ const routes = async (fastify: FastifyInstance) => {
   });
 
   // Await route loading
-  routesLoader(fastify, path.join(__dirname, 'public'));
+  routesLoader(fastify, path.join(__dirname, 'public'), '/api/v1');
 
   // Register private routes with auth hook
   await fastify.register(async innerFastify => {
@@ -83,7 +87,7 @@ const routes = async (fastify: FastifyInstance) => {
       }
     });
 
-    routesLoader(innerFastify, path.join(__dirname, 'private'));
+    routesLoader(innerFastify, path.join(__dirname, 'private'), '/api/v1/private');
   });
 };
 

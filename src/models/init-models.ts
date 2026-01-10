@@ -58,6 +58,11 @@ import type {
   employee_work_detailAttributes,
   employee_work_detailCreationAttributes,
 } from './employee_work_detail';
+import { master_currency as _master_currency } from './master_currency';
+import type {
+  master_currencyAttributes,
+  master_currencyCreationAttributes,
+} from './master_currency';
 import { master_department as _master_department } from './master_department';
 import type {
   master_departmentAttributes,
@@ -70,6 +75,21 @@ import type {
 } from './master_designation';
 import { master_gender as _master_gender } from './master_gender';
 import type { master_genderAttributes, master_genderCreationAttributes } from './master_gender';
+import { master_project_priority as _master_project_priority } from './master_project_priority';
+import type {
+  master_project_priorityAttributes,
+  master_project_priorityCreationAttributes,
+} from './master_project_priority';
+import { master_project_status as _master_project_status } from './master_project_status';
+import type {
+  master_project_statusAttributes,
+  master_project_statusCreationAttributes,
+} from './master_project_status';
+import { master_task_status as _master_task_status } from './master_task_status';
+import type {
+  master_task_statusAttributes,
+  master_task_statusCreationAttributes,
+} from './master_task_status';
 import { master_user_role as _master_user_role } from './master_user_role';
 import type {
   master_user_roleAttributes,
@@ -80,6 +100,27 @@ import type {
   master_user_statusAttributes,
   master_user_statusCreationAttributes,
 } from './master_user_status';
+import { project_manager as _project_manager } from './project_manager';
+import type {
+  project_managerAttributes,
+  project_managerCreationAttributes,
+} from './project_manager';
+import { project_note as _project_note } from './project_note';
+import type { project_noteAttributes, project_noteCreationAttributes } from './project_note';
+import { project_task as _project_task } from './project_task';
+import type { project_taskAttributes, project_taskCreationAttributes } from './project_task';
+import { project_team_head as _project_team_head } from './project_team_head';
+import type {
+  project_team_headAttributes,
+  project_team_headCreationAttributes,
+} from './project_team_head';
+import { project_team_member as _project_team_member } from './project_team_member';
+import type {
+  project_team_memberAttributes,
+  project_team_memberCreationAttributes,
+} from './project_team_member';
+import { project as _project } from './project';
+import type { projectAttributes, projectCreationAttributes } from './project';
 import { user as _user } from './user';
 import type { userAttributes, userCreationAttributes } from './user';
 import { workspace_department as _workspace_department } from './workspace_department';
@@ -114,11 +155,21 @@ export {
   _employee_role_mapping as employee_role_mapping,
   _employee_salary_information as employee_salary_information,
   _employee_work_detail as employee_work_detail,
+  _master_currency as master_currency,
   _master_department as master_department,
   _master_designation as master_designation,
   _master_gender as master_gender,
+  _master_project_priority as master_project_priority,
+  _master_project_status as master_project_status,
+  _master_task_status as master_task_status,
   _master_user_role as master_user_role,
   _master_user_status as master_user_status,
+  _project_manager as project_manager,
+  _project_note as project_note,
+  _project_task as project_task,
+  _project_team_head as project_team_head,
+  _project_team_member as project_team_member,
+  _project as project,
   _user as user,
   _workspace_department as workspace_department,
   _workspace_designation as workspace_designation,
@@ -153,16 +204,36 @@ export type {
   employee_salary_informationCreationAttributes,
   employee_work_detailAttributes,
   employee_work_detailCreationAttributes,
+  master_currencyAttributes,
+  master_currencyCreationAttributes,
   master_departmentAttributes,
   master_departmentCreationAttributes,
   master_designationAttributes,
   master_designationCreationAttributes,
   master_genderAttributes,
   master_genderCreationAttributes,
+  master_project_priorityAttributes,
+  master_project_priorityCreationAttributes,
+  master_project_statusAttributes,
+  master_project_statusCreationAttributes,
+  master_task_statusAttributes,
+  master_task_statusCreationAttributes,
   master_user_roleAttributes,
   master_user_roleCreationAttributes,
   master_user_statusAttributes,
   master_user_statusCreationAttributes,
+  project_managerAttributes,
+  project_managerCreationAttributes,
+  project_noteAttributes,
+  project_noteCreationAttributes,
+  project_taskAttributes,
+  project_taskCreationAttributes,
+  project_team_headAttributes,
+  project_team_headCreationAttributes,
+  project_team_memberAttributes,
+  project_team_memberCreationAttributes,
+  projectAttributes,
+  projectCreationAttributes,
   userAttributes,
   userCreationAttributes,
   workspace_departmentAttributes,
@@ -189,11 +260,21 @@ export function initModels(sequelize: Sequelize) {
   const employee_role_mapping = _employee_role_mapping.initModel(sequelize);
   const employee_salary_information = _employee_salary_information.initModel(sequelize);
   const employee_work_detail = _employee_work_detail.initModel(sequelize);
+  const master_currency = _master_currency.initModel(sequelize);
   const master_department = _master_department.initModel(sequelize);
   const master_designation = _master_designation.initModel(sequelize);
   const master_gender = _master_gender.initModel(sequelize);
+  const master_project_priority = _master_project_priority.initModel(sequelize);
+  const master_project_status = _master_project_status.initModel(sequelize);
+  const master_task_status = _master_task_status.initModel(sequelize);
   const master_user_role = _master_user_role.initModel(sequelize);
   const master_user_status = _master_user_status.initModel(sequelize);
+  const project_manager = _project_manager.initModel(sequelize);
+  const project_note = _project_note.initModel(sequelize);
+  const project_task = _project_task.initModel(sequelize);
+  const project_team_head = _project_team_head.initModel(sequelize);
+  const project_team_member = _project_team_member.initModel(sequelize);
+  const project = _project.initModel(sequelize);
   const user = _user.initModel(sequelize);
   const workspace_department = _workspace_department.initModel(sequelize);
   const workspace_designation = _workspace_designation.initModel(sequelize);
@@ -274,6 +355,26 @@ export function initModels(sequelize: Sequelize) {
     as: 'employee_work_details',
     foreignKey: 'emp_id',
   });
+  project_manager.belongsTo(employee_information, { as: 'employee', foreignKey: 'employee_id' });
+  employee_information.hasMany(project_manager, {
+    as: 'project_managers',
+    foreignKey: 'employee_id',
+  });
+  project_team_head.belongsTo(employee_information, { as: 'employee', foreignKey: 'employee_id' });
+  employee_information.hasMany(project_team_head, {
+    as: 'project_team_heads',
+    foreignKey: 'employee_id',
+  });
+  project_team_member.belongsTo(employee_information, {
+    as: 'employee',
+    foreignKey: 'employee_id',
+  });
+  employee_information.hasMany(project_team_member, {
+    as: 'project_team_members',
+    foreignKey: 'employee_id',
+  });
+  project.belongsTo(master_currency, { as: 'price_type_master', foreignKey: 'price_type_id' });
+  master_currency.hasMany(project, { as: 'projects', foreignKey: 'price_type_id' });
   employee_work_detail.belongsTo(master_department, {
     as: 'department_master_department',
     foreignKey: 'department',
@@ -314,11 +415,34 @@ export function initModels(sequelize: Sequelize) {
     as: 'employee_informations',
     foreignKey: 'gender',
   });
+  project.belongsTo(master_project_priority, { as: 'priority_master', foreignKey: 'priority_id' });
+  master_project_priority.hasMany(project, { as: 'projects', foreignKey: 'priority_id' });
+  project.belongsTo(master_project_status, { as: 'status_master', foreignKey: 'status_id' });
+  master_project_status.hasMany(project, { as: 'projects', foreignKey: 'status_id' });
   employee_role_mapping.belongsTo(master_user_role, { as: 'role', foreignKey: 'role_id' });
   master_user_role.hasMany(employee_role_mapping, {
     as: 'employee_role_mappings',
     foreignKey: 'role_id',
   });
+  project_manager.belongsTo(project, { as: 'project', foreignKey: 'project_id' });
+  project.hasMany(project_manager, { as: 'project_managers', foreignKey: 'project_id' });
+  project_team_head.belongsTo(project, { as: 'project', foreignKey: 'project_id' });
+  project.hasMany(project_team_head, { as: 'project_team_heads', foreignKey: 'project_id' });
+  project_team_member.belongsTo(project, { as: 'project', foreignKey: 'project_id' });
+  project.hasMany(project_team_member, { as: 'project_team_members', foreignKey: 'project_id' });
+  project_note.belongsTo(project, { as: 'project', foreignKey: 'project_id' });
+  project.hasMany(project_note, { as: 'project_notes', foreignKey: 'project_id' });
+  project_task.belongsTo(project, { as: 'project', foreignKey: 'project_id' });
+  project.hasMany(project_task, { as: 'project_tasks', foreignKey: 'project_id' });
+  project_task.belongsTo(master_task_status, { as: 'status', foreignKey: 'status_id' });
+  master_task_status.hasMany(project_task, { as: 'project_tasks', foreignKey: 'status_id' });
+  project_task.belongsTo(master_project_priority, { as: 'priority', foreignKey: 'priority_id' });
+  master_project_priority.hasMany(project_task, { as: 'project_tasks', foreignKey: 'priority_id' });
+  project_task.belongsTo(employee_information, {
+    as: 'assigned_to_employee',
+    foreignKey: 'assigned_to',
+  });
+  employee_information.hasMany(project_task, { as: 'assigned_tasks', foreignKey: 'assigned_to' });
   announcement_attachment.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
   user.hasMany(announcement_attachment, {
     as: 'announcement_attachments',
@@ -473,6 +597,54 @@ export function initModels(sequelize: Sequelize) {
     as: 'updated_by_employee_work_details',
     foreignKey: 'updated_by',
   });
+  project_manager.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(project_manager, { as: 'project_managers', foreignKey: 'created_by' });
+  project_manager.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(project_manager, { as: 'deleted_by_project_managers', foreignKey: 'deleted_by' });
+  project_manager.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(project_manager, { as: 'updated_by_project_managers', foreignKey: 'updated_by' });
+  project_team_head.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(project_team_head, { as: 'project_team_heads', foreignKey: 'created_by' });
+  project_team_head.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(project_team_head, {
+    as: 'deleted_by_project_team_heads',
+    foreignKey: 'deleted_by',
+  });
+  project_team_head.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(project_team_head, {
+    as: 'updated_by_project_team_heads',
+    foreignKey: 'updated_by',
+  });
+  project_team_member.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(project_team_member, { as: 'project_team_members', foreignKey: 'created_by' });
+  project_team_member.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(project_team_member, {
+    as: 'deleted_by_project_team_members',
+    foreignKey: 'deleted_by',
+  });
+  project_team_member.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(project_team_member, {
+    as: 'updated_by_project_team_members',
+    foreignKey: 'updated_by',
+  });
+  project.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(project, { as: 'projects', foreignKey: 'created_by' });
+  project.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(project, { as: 'deleted_by_projects', foreignKey: 'deleted_by' });
+  project.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(project, { as: 'updated_by_projects', foreignKey: 'updated_by' });
+  project_note.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(project_note, { as: 'project_notes', foreignKey: 'created_by' });
+  project_note.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(project_note, { as: 'deleted_by_project_notes', foreignKey: 'deleted_by' });
+  project_note.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(project_note, { as: 'updated_by_project_notes', foreignKey: 'updated_by' });
+  project_task.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
+  user.hasMany(project_task, { as: 'project_tasks', foreignKey: 'created_by' });
+  project_task.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
+  user.hasMany(project_task, { as: 'deleted_by_project_tasks', foreignKey: 'deleted_by' });
+  project_task.belongsTo(user, { as: 'updated_by_user', foreignKey: 'updated_by' });
+  user.hasMany(project_task, { as: 'updated_by_project_tasks', foreignKey: 'updated_by' });
   workspace_department.belongsTo(user, { as: 'created_by_user', foreignKey: 'created_by' });
   user.hasMany(workspace_department, { as: 'workspace_departments', foreignKey: 'created_by' });
   workspace_department.belongsTo(user, { as: 'deleted_by_user', foreignKey: 'deleted_by' });
@@ -526,6 +698,8 @@ export function initModels(sequelize: Sequelize) {
     as: 'employee_informations',
     foreignKey: 'workspace_id',
   });
+  project.belongsTo(workspace, { as: 'workspace', foreignKey: 'workspace_id' });
+  workspace.hasMany(project, { as: 'projects', foreignKey: 'workspace_id' });
   workspace_department.belongsTo(workspace, { as: 'workspace', foreignKey: 'workspace_id' });
   workspace.hasMany(workspace_department, {
     as: 'workspace_departments',
@@ -551,11 +725,21 @@ export function initModels(sequelize: Sequelize) {
     employee_role_mapping: employee_role_mapping,
     employee_salary_information: employee_salary_information,
     employee_work_detail: employee_work_detail,
+    master_currency: master_currency,
     master_department: master_department,
     master_designation: master_designation,
     master_gender: master_gender,
+    master_project_priority: master_project_priority,
+    master_project_status: master_project_status,
+    master_task_status: master_task_status,
     master_user_role: master_user_role,
     master_user_status: master_user_status,
+    project_manager: project_manager,
+    project_note: project_note,
+    project_task: project_task,
+    project_team_head: project_team_head,
+    project_team_member: project_team_member,
+    project: project,
     user: user,
     workspace_department: workspace_department,
     workspace_designation: workspace_designation,
