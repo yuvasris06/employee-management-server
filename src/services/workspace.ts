@@ -7,11 +7,11 @@ import {
 } from '@models';
 import { NotFoundError } from '@helpers';
 
-type DesignationRowWithDetails = { 
-  id: string; 
-  created_at: Date; 
-  updated_at: Date; 
-  designation: { id: number; name: string; description: string | null } 
+type DesignationRowWithDetails = {
+  id: string;
+  created_at: Date;
+  updated_at: Date;
+  designation: { id: number; name: string; description: string | null };
 };
 
 /**
@@ -51,16 +51,16 @@ class Workspace {
    * @param {string} workspaceId - Workspace ID to filter mappings.
    * @returns {Promise<Array<{ id: number; name: string; workspaceDepartmentId: string }>>}
    */
-  static async findWorkspaceDepartments(
-    workspaceId: string
-  ): Promise<Array<{ 
-    id: number; 
-    name: string; 
-    description: string | null;
-    workspaceDepartmentId: string;
-    createdOn: Date | null;
-    updatedOn: Date | null;
-  }>> {
+  static async findWorkspaceDepartments(workspaceId: string): Promise<
+    Array<{
+      id: number;
+      name: string;
+      description: string | null;
+      workspaceDepartmentId: string;
+      createdOn: Date | null;
+      updatedOn: Date | null;
+    }>
+  > {
     try {
       const mappings = await workspace_department.findAll({
         where: { workspace_id: workspaceId, is_deleted: false },
@@ -78,8 +78,13 @@ class Workspace {
         nest: true,
       });
 
-      const rows = mappings as unknown as Array<{ id: string; created_at: Date; updated_at: Date; department: { id: number; name: string; description: string | null } }>;
-      
+      const rows = mappings as unknown as Array<{
+        id: string;
+        created_at: Date;
+        updated_at: Date;
+        department: { id: number; name: string; description: string | null };
+      }>;
+
       return rows.map(m => ({
         id: m.department.id, // master_department.id
         name: m.department.name,
@@ -101,16 +106,16 @@ class Workspace {
    * @param {string} workspaceId - Workspace ID to filter mappings.
    * @returns {Promise<Array<{ id: number; name: string }>>}
    */
-  static async findWorkspaceDesignations(
-    workspaceId: string
-  ): Promise<Array<{ 
-    id: number; 
-    name: string; 
-    description: string | null;
-    workspaceDesignationId: string;
-    createdOn: Date | null;
-    updatedOn: Date | null;
-  }>> {
+  static async findWorkspaceDesignations(workspaceId: string): Promise<
+    Array<{
+      id: number;
+      name: string;
+      description: string | null;
+      workspaceDesignationId: string;
+      createdOn: Date | null;
+      updatedOn: Date | null;
+    }>
+  > {
     try {
       const mappings = await workspace_designation.findAll({
         where: { workspace_id: workspaceId, is_deleted: false },
@@ -129,7 +134,7 @@ class Workspace {
       });
 
       const rows = mappings as unknown as DesignationRowWithDetails[];
-      
+
       return rows.map(m => ({
         id: m.designation.id, // master_designation.id
         name: m.designation.name,

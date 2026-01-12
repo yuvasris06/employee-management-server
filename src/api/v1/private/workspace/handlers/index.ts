@@ -5,4 +5,11 @@ import { ADD_DEPARTMENT } from './addDepartment';
 import { ADD_DESIGNATION } from './addDesignation';
 import { REMOVE_DESIGNATION } from './removeDesignation';
 
-export default { GET_LOGO, GET_DEPARTMENTS, GET_DESIGNATIONS, ADD_DEPARTMENT, ADD_DESIGNATION, REMOVE_DESIGNATION };
+export default {
+  GET_LOGO,
+  GET_DEPARTMENTS,
+  GET_DESIGNATIONS,
+  ADD_DEPARTMENT,
+  ADD_DESIGNATION,
+  REMOVE_DESIGNATION,
+};

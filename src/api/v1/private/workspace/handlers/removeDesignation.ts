@@ -21,7 +21,7 @@ export async function REMOVE_DESIGNATION(
       });
     }
 
-    const { id: workspaceDesignationId } = (request.params as { id: string });
+    const { id: workspaceDesignationId } = request.params as { id: string };
 
     if (!workspaceDesignationId) {
       return handleResponse(request, reply, responseType.BAD_REQUEST, {

@@ -44,14 +44,16 @@ export const getAvailableDepartments = async (
  */
 export const getWorkspaceDepartments = async (
   workspaceId: string
-): Promise<Array<{ 
-  id: number; 
-  name: string; 
-  description: string | null;
-  workspaceDepartmentId: string;
-  createdOn: Date | null;
-  updatedOn: Date | null;
-}>> => {
+): Promise<
+  Array<{
+    id: number;
+    name: string;
+    description: string | null;
+    workspaceDepartmentId: string;
+    createdOn: Date | null;
+    updatedOn: Date | null;
+  }>
+> => {
   try {
     return await Workspace.findWorkspaceDepartments(workspaceId);
   } catch (error: any) {
@@ -66,14 +68,16 @@ export const getWorkspaceDepartments = async (
  */
 export const getWorkspaceDesignations = async (
   workspaceId: string
-): Promise<Array<{ 
-  id: number; 
-  name: string; 
-  description: string | null;
-  workspaceDesignationId: string;
-  createdOn: Date | null;
-  updatedOn: Date | null;
-}>> => {
+): Promise<
+  Array<{
+    id: number;
+    name: string;
+    description: string | null;
+    workspaceDesignationId: string;
+    createdOn: Date | null;
+    updatedOn: Date | null;
+  }>
+> => {
   try {
     return await Workspace.findWorkspaceDesignations(workspaceId);
   } catch (error: any) {
@@ -93,7 +97,8 @@ export interface AddWorkspaceDepartmentPayload {
 
 export const addWorkspaceDepartment = async (
   payload: AddWorkspaceDepartmentPayload
-): Promise<any> => { // Changed return type to any to resolve TS4023 error
+): Promise<any> => {
+  // Changed return type to any to resolve TS4023 error
   const transaction = await sequelize.transaction();
 
   try {
@@ -246,7 +251,7 @@ export const createMasterDepartment = async (
     // Create in master_departments table
     const deptId: number | null = await master_department.max('id', { transaction });
     const count = await master_department.count({ transaction });
-    const newId = deptId ? deptId + 1 : (count > 0 ? count + 1 : 1);
+    const newId = deptId ? deptId + 1 : count > 0 ? count + 1 : 1;
 
     masterDept = await master_department.create(
       {
@@ -306,13 +311,13 @@ export const createAndAddWorkspaceDepartment = async (
         // Calculate next ID
         const deptId: number | null = await master_department.max('id', { transaction });
         const count = await master_department.count({ transaction });
-        const newId = deptId ? deptId + 1 : (count > 0 ? count + 1 : 1);
+        const newId = deptId ? deptId + 1 : count > 0 ? count + 1 : 1;
 
         console.log('[createAndAddWorkspaceDepartment] Creating master department:', {
           name: name.trim(),
           newId,
           deptId,
-          count
+          count,
         });
 
         // Create in master_departments table (FIRST STEP)
@@ -331,29 +336,33 @@ export const createAndAddWorkspaceDepartment = async (
         console.log('[createAndAddWorkspaceDepartment] Master department created:', {
           id: masterDept?.id,
           name: masterDept?.name,
-          hasId: !!masterDept?.id
+          hasId: !!masterDept?.id,
         });
 
         // Verify the creation was successful and has an ID
         if (!masterDept) {
           throw new Error('Department creation returned null');
         }
-        
+
         // Get the ID from the created model
         const createdId = masterDept.id;
         if (!createdId) {
-          console.error('[createAndAddWorkspaceDepartment] Created department has no ID, attempting reload...');
+          console.error(
+            '[createAndAddWorkspaceDepartment] Created department has no ID, attempting reload...'
+          );
           // Try to reload the model
           masterDept = await master_department.findByPk(newId, { transaction });
           if (!masterDept || !masterDept.id) {
-            throw new Error(`Department was created but could not retrieve ID. Expected ID: ${newId}`);
+            throw new Error(
+              `Department was created but could not retrieve ID. Expected ID: ${newId}`
+            );
           }
         }
       } catch (createError: any) {
         console.error('[createAndAddWorkspaceDepartment] Error creating master department:', {
           error: createError.message,
           stack: createError.stack,
-          name: createError.name
+          name: createError.name,
         });
         throw new Error(`Failed to create master department: ${createError.message}`);
       }
