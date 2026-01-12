@@ -19,7 +19,7 @@ export async function verifyEmailHandler(request: FastifyRequest, reply: Fastify
 
     if (exists) {
       return handleResponse(request, reply, responseType.CONFLICT, {
-        error: { message: responseType.CONFLICT },
+        error: { message: 'This email is already registered. Please use a different email or try logging in.' },
       });
     }
     return handleResponse(request, reply, responseType.OK, {
