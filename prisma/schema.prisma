@@ -83,6 +83,9 @@ model users {
   employee_informations_employee_informations_deleted_byTousers             employee_informations[]       @relation("employee_informations_deleted_byTousers")
   employee_informations_employee_informations_updated_byTousers             employee_informations[]       @relation("employee_informations_updated_byTousers")
   employee_informations                                                     employee_informations[]
+  employee_reporting_employee_reporting_created_byTousers                   employee_reporting[]          @relation("employee_reporting_created_byTousers")
+  employee_reporting_employee_reporting_deleted_byTousers                   employee_reporting[]          @relation("employee_reporting_deleted_byTousers")
+  employee_reporting_employee_reporting_updated_byTousers                   employee_reporting[]          @relation("employee_reporting_updated_byTousers")
   employee_role_mappings_employee_role_mappings_created_byTousers           employee_role_mappings[]      @relation("employee_role_mappings_created_byTousers")
   employee_role_mappings_employee_role_mappings_deleted_byTousers           employee_role_mappings[]      @relation("employee_role_mappings_deleted_byTousers")
   employee_role_mappings_employee_role_mappings_updated_byTousers           employee_role_mappings[]      @relation("employee_role_mappings_updated_byTousers")
@@ -92,6 +95,15 @@ model users {
   employee_work_details_employee_work_details_created_byTousers             employee_work_details[]       @relation("employee_work_details_created_byTousers")
   employee_work_details_employee_work_details_deleted_byTousers             employee_work_details[]       @relation("employee_work_details_deleted_byTousers")
   employee_work_details_employee_work_details_updated_byTousers             employee_work_details[]       @relation("employee_work_details_updated_byTousers")
+  org_unit_employees_org_unit_employees_created_byTousers                   org_unit_employees[]          @relation("org_unit_employees_created_byTousers")
+  org_unit_employees_org_unit_employees_deleted_byTousers                   org_unit_employees[]          @relation("org_unit_employees_deleted_byTousers")
+  org_unit_employees_org_unit_employees_updated_byTousers                   org_unit_employees[]          @relation("org_unit_employees_updated_byTousers")
+  org_unit_heads_org_unit_heads_created_byTousers                           org_unit_heads[]              @relation("org_unit_heads_created_byTousers")
+  org_unit_heads_org_unit_heads_deleted_byTousers                           org_unit_heads[]              @relation("org_unit_heads_deleted_byTousers")
+  org_unit_heads_org_unit_heads_updated_byTousers                           org_unit_heads[]              @relation("org_unit_heads_updated_byTousers")
+  org_units_org_units_created_byTousers                                     org_units[]                   @relation("org_units_created_byTousers")
+  org_units_org_units_deleted_byTousers                                     org_units[]                   @relation("org_units_deleted_byTousers")
+  org_units_org_units_updated_byTousers                                     org_units[]                   @relation("org_units_updated_byTousers")
   project_managers_project_managers_created_byTousers                       project_managers[]            @relation("project_managers_created_byTousers")
   project_managers_project_managers_deleted_byTousers                       project_managers[]            @relation("project_managers_deleted_byTousers")
   project_managers_project_managers_updated_byTousers                       project_managers[]            @relation("project_managers_updated_byTousers")
@@ -162,9 +174,13 @@ model employee_informations {
   users_employee_informations_updated_byTousers                                        users?                        @relation("employee_informations_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   users                                                                                users                         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   workspaces                                                                           workspaces?                   @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_reporting_employee_reporting_employee_idToemployee_informations             employee_reporting[]          @relation("employee_reporting_employee_idToemployee_informations")
+  employee_reporting_employee_reporting_manager_idToemployee_informations              employee_reporting[]          @relation("employee_reporting_manager_idToemployee_informations")
   employee_role_mappings                                                               employee_role_mappings[]
   employee_salary_information                                                          employee_salary_information[]
   employee_work_details                                                                employee_work_details[]
+  org_unit_employees                                                                   org_unit_employees[]
+  org_unit_heads                                                                       org_unit_heads[]
   project_managers                                                                     project_managers[]
   project_tasks                                                                        project_tasks[]
   project_team_heads                                                                   project_team_heads[]
@@ -214,6 +230,7 @@ model master_designations {
   is_active              Boolean?                 @default(true)
   created_at             DateTime?                @db.Timestamp(6)
   updated_at             DateTime?                @db.Timestamp(6)
+  hierarchy_level        Int?
   employee_work_details  employee_work_details[]
   workspace_designations workspace_designations[]
 
@@ -289,6 +306,10 @@ model workspaces {
   announcements                      announcements[]
   assets_informations                assets_informations[]
   employee_informations              employee_informations[]
+  employee_reporting                 employee_reporting[]
+  org_unit_employees                 org_unit_employees[]
+  org_unit_heads                     org_unit_heads[]
+  org_units                          org_units[]
   projects                           projects[]
   workspace_departments              workspace_departments[]
   workspace_designations             workspace_designations[]
@@ -834,5 +855,114 @@ model project_tasks {
   @@index([priority_id], map: "idx_project_tasks_priority_id")
   @@index([project_id], map: "idx_project_tasks_project_id")
   @@index([status_id], map: "idx_project_tasks_status_id")
+  @@schema("public")
+}
+
+model employee_reporting {
+  id                                                                          String                 @id @db.Uuid
+  workspace_id                                                                String                 @db.Uuid
+  employee_id                                                                 String                 @db.Uuid
+  manager_id                                                                  String?                @db.Uuid
+  effective_from                                                              DateTime?              @default(dbgenerated("CURRENT_DATE")) @db.Date
+  effective_to                                                                DateTime?              @db.Date
+  is_active                                                                   Boolean?               @default(true)
+  is_deleted                                                                  Boolean?               @default(false)
+  created_by                                                                  String?                @db.Uuid
+  created_at                                                                  DateTime?              @db.Timestamp(6)
+  updated_by                                                                  String?                @db.Uuid
+  updated_at                                                                  DateTime?              @db.Timestamp(6)
+  deleted_by                                                                  String?                @db.Uuid
+  deleted_at                                                                  DateTime?              @db.Timestamp(6)
+  users_employee_reporting_created_byTousers                                  users?                 @relation("employee_reporting_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_employee_reporting_deleted_byTousers                                  users?                 @relation("employee_reporting_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations_employee_reporting_employee_idToemployee_informations employee_informations  @relation("employee_reporting_employee_idToemployee_informations", fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations_employee_reporting_manager_idToemployee_informations  employee_informations? @relation("employee_reporting_manager_idToemployee_informations", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_employee_reporting_updated_byTousers                                  users?                 @relation("employee_reporting_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                                                                  workspaces             @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+model org_unit_employees {
+  id                                         String                @id @db.Uuid
+  workspace_id                               String                @db.Uuid
+  org_unit_id                                String                @db.Uuid
+  employee_id                                String                @db.Uuid
+  is_primary                                 Boolean?              @default(false)
+  effective_from                             DateTime?             @default(dbgenerated("CURRENT_DATE")) @db.Date
+  effective_to                               DateTime?             @db.Date
+  is_active                                  Boolean?              @default(true)
+  is_deleted                                 Boolean?              @default(false)
+  created_by                                 String?               @db.Uuid
+  created_at                                 DateTime?             @db.Timestamp(6)
+  updated_by                                 String?               @db.Uuid
+  updated_at                                 DateTime?             @db.Timestamp(6)
+  deleted_by                                 String?               @db.Uuid
+  deleted_at                                 DateTime?             @db.Timestamp(6)
+  users_org_unit_employees_created_byTousers users?                @relation("org_unit_employees_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_org_unit_employees_deleted_byTousers users?                @relation("org_unit_employees_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations                      employee_informations @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  org_units                                  org_units             @relation(fields: [org_unit_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_org_unit_employees_updated_byTousers users?                @relation("org_unit_employees_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                                 workspaces            @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+model org_unit_heads {
+  id                                     String                @id @db.Uuid
+  workspace_id                           String                @db.Uuid
+  org_unit_id                            String                @db.Uuid
+  employee_id                            String                @db.Uuid
+  effective_from                         DateTime?             @default(dbgenerated("CURRENT_DATE")) @db.Date
+  effective_to                           DateTime?             @db.Date
+  is_active                              Boolean?              @default(true)
+  is_deleted                             Boolean?              @default(false)
+  created_by                             String?               @db.Uuid
+  created_at                             DateTime?             @db.Timestamp(6)
+  updated_by                             String?               @db.Uuid
+  updated_at                             DateTime?             @db.Timestamp(6)
+  deleted_by                             String?               @db.Uuid
+  deleted_at                             DateTime?             @db.Timestamp(6)
+  users_org_unit_heads_created_byTousers users?                @relation("org_unit_heads_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_org_unit_heads_deleted_byTousers users?                @relation("org_unit_heads_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee_informations                  employee_informations @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  org_units                              org_units             @relation(fields: [org_unit_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_org_unit_heads_updated_byTousers users?                @relation("org_unit_heads_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                             workspaces            @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@schema("public")
+}
+
+model org_units {
+  id                                String               @id @db.Uuid
+  workspace_id                      String               @db.Uuid
+  parent_org_unit_id                String?              @db.Uuid
+  name                              String               @db.VarChar(255)
+  description                       String?              @db.VarChar(255)
+  is_active                         Boolean?             @default(true)
+  is_deleted                        Boolean?             @default(false)
+  created_by                        String?              @db.Uuid
+  created_at                        DateTime?            @db.Timestamp(6)
+  updated_by                        String?              @db.Uuid
+  updated_at                        DateTime?            @db.Timestamp(6)
+  deleted_by                        String?              @db.Uuid
+  deleted_at                        DateTime?            @db.Timestamp(6)
+  unit_type                         String?              @default("DEPARTMENT") @db.VarChar(50)
+  display_as_person_card            Boolean?             @default(false)
+  hierarchy_level                   Int?                 @default(0)
+  metadata                          Json?                @default("{}")
+  org_unit_employees                org_unit_employees[]
+  org_unit_heads                    org_unit_heads[]
+  users_org_units_created_byTousers users?               @relation("org_units_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_org_units_deleted_byTousers users?               @relation("org_units_deleted_byTousers", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  org_units                         org_units?           @relation("org_unitsToorg_units", fields: [parent_org_unit_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_org_units                   org_units[]          @relation("org_unitsToorg_units")
+  users_org_units_updated_byTousers users?               @relation("org_units_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workspaces                        workspaces           @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([display_as_person_card], map: "idx_org_units_display_as_person_card")
+  @@index([hierarchy_level], map: "idx_org_units_hierarchy_level")
+  @@index([unit_type], map: "idx_org_units_unit_type")
   @@schema("public")
 }

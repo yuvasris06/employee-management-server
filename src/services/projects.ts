@@ -216,19 +216,19 @@ class Projects {
         include: [
           {
             model: master_currency,
-            as: 'price_type_master',
+            as: 'price_type_master_currency',
             attributes: ['id', 'name', 'description'],
             required: false,
           },
           {
             model: master_project_status,
-            as: 'status_master',
+            as: 'status_master_status',
             attributes: ['id', 'name', 'description'],
             required: false,
           },
           {
             model: master_project_priority,
-            as: 'priority_master',
+            as: 'priority_master_priority',
             attributes: ['id', 'name', 'description'],
             required: false,
           },
@@ -250,9 +250,9 @@ class Projects {
           const projectId = projData.id;
 
           // Get currency, status, priority from associations
-          const currency = projData.price_type_master;
-          const status = projData.status_master;
-          const priority = projData.priority_master;
+          const currency = projData.price_type_master_currency;
+          const status = projData.status_master_status;
+          const priority = projData.priority_master_priority;
 
           // Fetch team members from junction table
           let teamMemberIds: string[] = [];
@@ -673,26 +673,26 @@ class Projects {
         include: [
           {
             model: master_currency,
-            as: 'price_type_master',
+            as: 'price_type_master_currency',
             attributes: ['id', 'name', 'description'],
           },
           {
             model: master_project_status,
-            as: 'status_master',
+            as: 'status_master_status',
             attributes: ['id', 'name', 'description'],
           },
           {
             model: master_project_priority,
-            as: 'priority_master',
+            as: 'priority_master_priority',
             attributes: ['id', 'name', 'description'],
           },
         ],
       });
 
       const projectWithAssocJson = projectWithAssociations?.toJSON() as any;
-      const currency = projectWithAssocJson?.price_type_master;
-      const status = projectWithAssocJson?.status_master;
-      const priority = projectWithAssocJson?.priority_master;
+      const currency = projectWithAssocJson?.price_type_master_currency;
+      const status = projectWithAssocJson?.status_master_status;
+      const priority = projectWithAssocJson?.priority_master_priority;
 
       // Fetch team members with employees
       const teamMembers = await project_team_member.findAll({

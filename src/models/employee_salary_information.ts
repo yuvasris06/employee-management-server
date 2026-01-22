@@ -20,35 +20,12 @@ export interface employee_salary_informationAttributes {
   deleted_at?: Date;
 }
 
-export type employee_salary_informationPk = 'id';
-export type employee_salary_informationId =
-  employee_salary_information[employee_salary_informationPk];
-export type employee_salary_informationOptionalAttributes =
-  | 'emp_id'
-  | 'payment_cycle'
-  | 'basic_salary'
-  | 'probation_period'
-  | 'hra'
-  | 'is_active'
-  | 'is_deleted'
-  | 'created_by'
-  | 'created_at'
-  | 'updated_by'
-  | 'updated_at'
-  | 'deleted_by'
-  | 'deleted_at';
-export type employee_salary_informationCreationAttributes = Optional<
-  employee_salary_informationAttributes,
-  employee_salary_informationOptionalAttributes
->;
+export type employee_salary_informationPk = "id";
+export type employee_salary_informationId = employee_salary_information[employee_salary_informationPk];
+export type employee_salary_informationOptionalAttributes = "emp_id" | "payment_cycle" | "basic_salary" | "probation_period" | "hra" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at";
+export type employee_salary_informationCreationAttributes = Optional<employee_salary_informationAttributes, employee_salary_informationOptionalAttributes>;
 
-export class employee_salary_information
-  extends Model<
-    employee_salary_informationAttributes,
-    employee_salary_informationCreationAttributes
-  >
-  implements employee_salary_informationAttributes
-{
+export class employee_salary_information extends Model<employee_salary_informationAttributes, employee_salary_informationCreationAttributes> implements employee_salary_informationAttributes {
   id!: string;
   emp_id?: string;
   payment_cycle?: string;
@@ -86,97 +63,96 @@ export class employee_salary_information
   createUpdated_by_user!: Sequelize.BelongsToCreateAssociationMixin<user>;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof employee_salary_information {
-    return employee_salary_information.init(
-      {
-        id: {
-          type: DataTypes.UUID,
-          allowNull: false,
-          primaryKey: true,
-        },
-        emp_id: {
-          type: DataTypes.UUID,
-          allowNull: true,
-          references: {
-            model: 'employee_informations',
-            key: 'id',
-          },
-        },
-        payment_cycle: {
-          type: DataTypes.STRING(255),
-          allowNull: true,
-        },
-        basic_salary: {
-          type: DataTypes.INTEGER,
-          allowNull: true,
-        },
-        probation_period: {
-          type: DataTypes.DATEONLY,
-          allowNull: true,
-        },
-        hra: {
-          type: DataTypes.INTEGER,
-          allowNull: true,
-        },
-        is_active: {
-          type: DataTypes.BOOLEAN,
-          allowNull: true,
-          defaultValue: true,
-        },
-        is_deleted: {
-          type: DataTypes.BOOLEAN,
-          allowNull: true,
-          defaultValue: false,
-        },
-        created_by: {
-          type: DataTypes.UUID,
-          allowNull: true,
-          references: {
-            model: 'users',
-            key: 'id',
-          },
-        },
-        created_at: {
-          type: DataTypes.DATE,
-          allowNull: true,
-        },
-        updated_by: {
-          type: DataTypes.UUID,
-          allowNull: true,
-          references: {
-            model: 'users',
-            key: 'id',
-          },
-        },
-        updated_at: {
-          type: DataTypes.DATE,
-          allowNull: true,
-        },
-        deleted_by: {
-          type: DataTypes.UUID,
-          allowNull: true,
-          references: {
-            model: 'users',
-            key: 'id',
-          },
-        },
-        deleted_at: {
-          type: DataTypes.DATE,
-          allowNull: true,
-        },
-      },
-      {
-        sequelize,
-        tableName: 'employee_salary_information',
-        schema: 'public',
-        timestamps: false,
-        indexes: [
-          {
-            name: 'employee_salary_information_pkey',
-            unique: true,
-            fields: [{ name: 'id' }],
-          },
-        ],
+    return employee_salary_information.init({
+    id: {
+      type: DataTypes.UUID,
+      allowNull: false,
+      primaryKey: true
+    },
+    emp_id: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'employee_informations',
+        key: 'id'
       }
-    );
+    },
+    payment_cycle: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    basic_salary: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
+    probation_period: {
+      type: DataTypes.DATEONLY,
+      allowNull: true
+    },
+    hra: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
+    is_active: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: true
+    },
+    is_deleted: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: false
+    },
+    created_by: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id'
+      }
+    },
+    created_at: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    updated_by: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id'
+      }
+    },
+    updated_at: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    deleted_by: {
+      type: DataTypes.UUID,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id'
+      }
+    },
+    deleted_at: {
+      type: DataTypes.DATE,
+      allowNull: true
+    }
+  }, {
+    sequelize,
+    tableName: 'employee_salary_information',
+    schema: 'public',
+    timestamps: false,
+    indexes: [
+      {
+        name: "employee_salary_information_pkey",
+        unique: true,
+        fields: [
+          { name: "id" },
+        ]
+      },
+    ]
+  });
   }
 }
