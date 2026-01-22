@@ -240,10 +240,7 @@ class OrgUnits {
   /**
    * Create a new org unit
    */
-  static async create(
-    payload: CreateOrgUnitPayload,
-    transaction?: Transaction
-  ): Promise<org_unit> {
+  static async create(payload: CreateOrgUnitPayload, transaction?: Transaction): Promise<org_unit> {
     try {
       const orgUnit = await org_unit.create(
         {
@@ -292,7 +289,8 @@ class OrgUnits {
       if (payload.parentOrgUnitId !== undefined)
         updateData.parent_org_unit_id = payload.parentOrgUnitId;
       if (payload.unitType !== undefined) updateData.unit_type = payload.unitType;
-      if (payload.displayAsPersonCard !== undefined) updateData.display_as_person_card = payload.displayAsPersonCard;
+      if (payload.displayAsPersonCard !== undefined)
+        updateData.display_as_person_card = payload.displayAsPersonCard;
       if (payload.hierarchyLevel !== undefined) updateData.hierarchy_level = payload.hierarchyLevel;
       if (payload.metadata !== undefined) updateData.metadata = payload.metadata;
       if (payload.isActive !== undefined) updateData.is_active = payload.isActive;
@@ -368,15 +366,27 @@ class OrgUnits {
       // First, get the org units without employees to ensure we get all units
       const units = await org_unit.findAll({
         where: whereClause,
-        attributes: ['id', 'name', 'description', 'parent_org_unit_id', 'unit_type', 'display_as_person_card', 'hierarchy_level', 'metadata'],
-        order: [['hierarchy_level', 'ASC'], ['name', 'ASC']],
+        attributes: [
+          'id',
+          'name',
+          'description',
+          'parent_org_unit_id',
+          'unit_type',
+          'display_as_person_card',
+          'hierarchy_level',
+          'metadata',
+        ],
+        order: [
+          ['hierarchy_level', 'ASC'],
+          ['name', 'ASC'],
+        ],
       });
 
       // Then, for each unit, fetch its employees separately
       const tree = await Promise.all(
         units.map(async (unit: any) => {
           const unitJson = unit.toJSON();
-          
+
           // Fetch employees for this org unit with their work details, designation, and reporting relationships
           const employeeRelations = await org_unit_employee.findAll({
             where: {
@@ -431,65 +441,71 @@ class OrgUnits {
           });
 
           // Extract employees from org_unit_employees with designation/role and manager relationships
-          const employees = employeeRelations.map((empRel: any) => {
-            const empRelJson = empRel.toJSON();
-            const emp = empRelJson.employee;
-            if (!emp) return null;
-            
-            // Get designation from work details
-            const workDetails = emp.employee_work_details || [];
-            const activeWorkDetail = workDetails.find((wd: any) => wd.is_active && !wd.is_deleted) || workDetails[0];
-            
-            // CRITICAL: Get designation name and hierarchy_level from master_designations table
-            // Priority: designation_master_designation.name > activeWorkDetail.role > 'Employee'
-            let designation = 'Employee';
-            let hierarchyLevel: number | null = null;
-            let departmentName = unitJson.name; // Default to org unit name
-            
-            if (activeWorkDetail) {
-              // Check designation from master table first
-              if (activeWorkDetail.designation_master_designation?.name) {
-                designation = activeWorkDetail.designation_master_designation.name;
-                // Get hierarchy_level from designation (0-7: Executive to Entry Level)
-                hierarchyLevel = activeWorkDetail.designation_master_designation.hierarchy_level ?? null;
-              } else if (activeWorkDetail.role) {
-                designation = activeWorkDetail.role;
+          const employees = employeeRelations
+            .map((empRel: any) => {
+              const empRelJson = empRel.toJSON();
+              const emp = empRelJson.employee;
+              if (!emp) return null;
+
+              // Get designation from work details
+              const workDetails = emp.employee_work_details || [];
+              const activeWorkDetail =
+                workDetails.find((wd: any) => wd.is_active && !wd.is_deleted) || workDetails[0];
+
+              // CRITICAL: Get designation name and hierarchy_level from master_designations table
+              // Priority: designation_master_designation.name > activeWorkDetail.role > 'Employee'
+              let designation = 'Employee';
+              let hierarchyLevel: number | null = null;
+              let departmentName = unitJson.name; // Default to org unit name
+
+              if (activeWorkDetail) {
+                // Check designation from master table first
+                if (activeWorkDetail.designation_master_designation?.name) {
+                  designation = activeWorkDetail.designation_master_designation.name;
+                  // Get hierarchy_level from designation (0-7: Executive to Entry Level)
+                  hierarchyLevel =
+                    activeWorkDetail.designation_master_designation.hierarchy_level ?? null;
+                } else if (activeWorkDetail.role) {
+                  designation = activeWorkDetail.role;
+                }
+
+                // Get department name from employee work details (master_departments table)
+                if (activeWorkDetail.department_master_department?.name) {
+                  departmentName = activeWorkDetail.department_master_department.name;
+                }
               }
-              
-              // Get department name from employee work details (master_departments table)
-              if (activeWorkDetail.department_master_department?.name) {
-                departmentName = activeWorkDetail.department_master_department.name;
-              }
-            }
-            
-            // Get manager_id from employee_reporting (for building dynamic hierarchy)
-            const reportingRelations = emp.employee_reportings || [];
-            const activeReporting = reportingRelations.find((r: any) => r.is_active && !r.is_deleted) || reportingRelations[0];
-            const managerId = activeReporting?.manager_id || null;
-            
-            return {
-              id: emp.id,
-              name: emp.name || 'Unknown',
-              email: emp.email || '',
-              profilePic: emp.profile_pic || '',
-              nodeType: 'person',
-              role: designation, // Use actual designation from database (e.g., "Senior Developer")
-              designation: designation, // Also include as separate field for frontend logic
-              hierarchyLevel: hierarchyLevel, // Hierarchy level (0-7: Executive to Entry Level)
-              managerId: managerId, // Include manager_id for building dynamic hierarchy
-              department: departmentName, // Use actual department name from database
-              children: [],
-              subordinatesCount: 0,
-              level: hierarchyLevel ?? 999, // Use hierarchyLevel or high number for sorting
-            };
-          }).filter((emp: any) => emp !== null);
+
+              // Get manager_id from employee_reporting (for building dynamic hierarchy)
+              const reportingRelations = emp.employee_reportings || [];
+              const activeReporting =
+                reportingRelations.find((r: any) => r.is_active && !r.is_deleted) ||
+                reportingRelations[0];
+              const managerId = activeReporting?.manager_id || null;
+
+              return {
+                id: emp.id,
+                name: emp.name || 'Unknown',
+                email: emp.email || '',
+                profilePic: emp.profile_pic || '',
+                nodeType: 'person',
+                role: designation, // Use actual designation from database (e.g., "Senior Developer")
+                designation: designation, // Also include as separate field for frontend logic
+                hierarchyLevel: hierarchyLevel, // Hierarchy level (0-7: Executive to Entry Level)
+                managerId: managerId, // Include manager_id for building dynamic hierarchy
+                department: departmentName, // Use actual department name from database
+                children: [],
+                subordinatesCount: 0,
+                level: hierarchyLevel ?? 999, // Use hierarchyLevel or high number for sorting
+              };
+            })
+            .filter((emp: any) => emp !== null);
 
           // Get child org units recursively
           const children = await this.getTree(workspaceId, unitJson.id);
-          
+
           // Combine employees and child org units
           const allChildren = [...employees, ...children];
-          
+
           return {
             ...unitJson,
             children: allChildren,
@@ -530,12 +546,16 @@ class OrgUnits {
         }
       );
 
-      const effectiveFrom = payload.effectiveFrom 
-        ? (payload.effectiveFrom instanceof Date ? payload.effectiveFrom.toISOString().split('T')[0] : payload.effectiveFrom)
+      const effectiveFrom = payload.effectiveFrom
+        ? payload.effectiveFrom instanceof Date
+          ? payload.effectiveFrom.toISOString().split('T')[0]
+          : payload.effectiveFrom
         : new Date().toISOString().split('T')[0];
-      
+
       const effectiveTo = payload.effectiveTo
-        ? (payload.effectiveTo instanceof Date ? payload.effectiveTo.toISOString().split('T')[0] : payload.effectiveTo)
+        ? payload.effectiveTo instanceof Date
+          ? payload.effectiveTo.toISOString().split('T')[0]
+          : payload.effectiveTo
         : undefined;
 
       const head = await org_unit_head.create(
@@ -589,12 +609,16 @@ class OrgUnits {
         );
       }
 
-      const effectiveFrom = payload.effectiveFrom 
-        ? (payload.effectiveFrom instanceof Date ? payload.effectiveFrom.toISOString().split('T')[0] : payload.effectiveFrom)
+      const effectiveFrom = payload.effectiveFrom
+        ? payload.effectiveFrom instanceof Date
+          ? payload.effectiveFrom.toISOString().split('T')[0]
+          : payload.effectiveFrom
         : new Date().toISOString().split('T')[0];
-      
+
       const effectiveTo = payload.effectiveTo
-        ? (payload.effectiveTo instanceof Date ? payload.effectiveTo.toISOString().split('T')[0] : payload.effectiveTo)
+        ? payload.effectiveTo instanceof Date
+          ? payload.effectiveTo.toISOString().split('T')[0]
+          : payload.effectiveTo
         : undefined;
 
       const orgUnitEmployee = await org_unit_employee.create(

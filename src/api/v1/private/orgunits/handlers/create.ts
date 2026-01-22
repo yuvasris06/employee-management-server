@@ -4,16 +4,16 @@ import { createOrgUnit } from '@interactors';
 import { postRequestInfo } from '@mappers';
 
 export async function CREATE_ORG_UNIT(
-  request: FastifyRequest<{ 
-    Body: { 
-      name: string; 
-      description?: string; 
+  request: FastifyRequest<{
+    Body: {
+      name: string;
+      description?: string;
       parentOrgUnitId?: string | null;
       unitType?: string;
       displayAsPersonCard?: boolean;
       hierarchyLevel?: number;
       metadata?: object;
-    } 
+    };
   }>,
   reply: FastifyReply
 ): Promise<void> {
@@ -22,18 +22,19 @@ export async function CREATE_ORG_UNIT(
     //  MAPPERS
     // -----------------------------
     const { workspaceId, decodedToken } = postRequestInfo(request);
-    const { 
-      name, 
-      description, 
+    const {
+      name,
+      description,
       parentOrgUnitId,
       unitType,
       displayAsPersonCard,
       hierarchyLevel,
-      metadata
+      metadata,
     } = request.body;
-    
+
     // Convert empty string to null for parentOrgUnitId
-    const normalizedParentOrgUnitId = parentOrgUnitId === '' || parentOrgUnitId === undefined ? null : parentOrgUnitId;
+    const normalizedParentOrgUnitId =
+      parentOrgUnitId === '' || parentOrgUnitId === undefined ? null : parentOrgUnitId;
 
     // -----------------------------
     //  INTERACTOR

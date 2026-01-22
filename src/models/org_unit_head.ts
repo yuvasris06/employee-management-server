@@ -22,12 +22,28 @@ export interface org_unit_headAttributes {
   deleted_at?: Date;
 }
 
-export type org_unit_headPk = "id";
+export type org_unit_headPk = 'id';
 export type org_unit_headId = org_unit_head[org_unit_headPk];
-export type org_unit_headOptionalAttributes = "effective_from" | "effective_to" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at";
-export type org_unit_headCreationAttributes = Optional<org_unit_headAttributes, org_unit_headOptionalAttributes>;
+export type org_unit_headOptionalAttributes =
+  | 'effective_from'
+  | 'effective_to'
+  | 'is_active'
+  | 'is_deleted'
+  | 'created_by'
+  | 'created_at'
+  | 'updated_by'
+  | 'updated_at'
+  | 'deleted_by'
+  | 'deleted_at';
+export type org_unit_headCreationAttributes = Optional<
+  org_unit_headAttributes,
+  org_unit_headOptionalAttributes
+>;
 
-export class org_unit_head extends Model<org_unit_headAttributes, org_unit_headCreationAttributes> implements org_unit_headAttributes {
+export class org_unit_head
+  extends Model<org_unit_headAttributes, org_unit_headCreationAttributes>
+  implements org_unit_headAttributes
+{
   id!: string;
   workspace_id!: string;
   org_unit_id!: string;
@@ -46,7 +62,10 @@ export class org_unit_head extends Model<org_unit_headAttributes, org_unit_headC
   // org_unit_head belongsTo employee_information via employee_id
   employee!: employee_information;
   getEmployee!: Sequelize.BelongsToGetAssociationMixin<employee_information>;
-  setEmployee!: Sequelize.BelongsToSetAssociationMixin<employee_information, employee_informationId>;
+  setEmployee!: Sequelize.BelongsToSetAssociationMixin<
+    employee_information,
+    employee_informationId
+  >;
   createEmployee!: Sequelize.BelongsToCreateAssociationMixin<employee_information>;
   // org_unit_head belongsTo org_unit via org_unit_id
   org_unit!: org_unit;
@@ -75,105 +94,106 @@ export class org_unit_head extends Model<org_unit_headAttributes, org_unit_headC
   createWorkspace!: Sequelize.BelongsToCreateAssociationMixin<workspace>;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof org_unit_head {
-    return org_unit_head.init({
-    id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      primaryKey: true
-    },
-    workspace_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      references: {
-        model: 'workspaces',
-        key: 'id'
-      }
-    },
-    org_unit_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      references: {
-        model: 'org_units',
-        key: 'id'
-      }
-    },
-    employee_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      references: {
-        model: 'employee_informations',
-        key: 'id'
-      }
-    },
-    effective_from: {
-      type: DataTypes.DATEONLY,
-      allowNull: true,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_DATE')
-    },
-    effective_to: {
-      type: DataTypes.DATEONLY,
-      allowNull: true
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true
-    },
-    is_deleted: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: false
-    },
-    created_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    updated_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    deleted_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    deleted_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'org_unit_heads',
-    schema: 'public',
-    timestamps: false,
-    indexes: [
+    return org_unit_head.init(
       {
-        name: "org_unit_heads_pkey",
-        unique: true,
-        fields: [
-          { name: "id" },
-        ]
+        id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          primaryKey: true,
+        },
+        workspace_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          references: {
+            model: 'workspaces',
+            key: 'id',
+          },
+        },
+        org_unit_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          references: {
+            model: 'org_units',
+            key: 'id',
+          },
+        },
+        employee_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          references: {
+            model: 'employee_informations',
+            key: 'id',
+          },
+        },
+        effective_from: {
+          type: DataTypes.DATEONLY,
+          allowNull: true,
+          defaultValue: Sequelize.Sequelize.literal('CURRENT_DATE'),
+        },
+        effective_to: {
+          type: DataTypes.DATEONLY,
+          allowNull: true,
+        },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: true,
+        },
+        is_deleted: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: false,
+        },
+        created_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        updated_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        deleted_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        deleted_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
       },
-    ]
-  });
+      {
+        sequelize,
+        tableName: 'org_unit_heads',
+        schema: 'public',
+        timestamps: false,
+        indexes: [
+          {
+            name: 'org_unit_heads_pkey',
+            unique: true,
+            fields: [{ name: 'id' }],
+          },
+        ],
+      }
+    );
   }
 }

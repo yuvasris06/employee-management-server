@@ -6,7 +6,12 @@ import { AuthenticatedRequest } from '@types';
 export async function EDIT_ORG_UNIT(
   request: FastifyRequest<{
     Params: { id: string };
-    Body: { name?: string; description?: string; parentOrgUnitId?: string | null; isActive?: boolean };
+    Body: {
+      name?: string;
+      description?: string;
+      parentOrgUnitId?: string | null;
+      isActive?: boolean;
+    };
   }>,
   reply: FastifyReply
 ): Promise<void> {

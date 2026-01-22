@@ -7,16 +7,15 @@ import Schema, { JSONSchema } from 'fluent-json-schema';
 const getOrgUnitTreeResponse: JSONSchema = Schema.object()
   .prop(
     'data',
-    Schema.array()
-      .items(
-        Schema.object()
-          .prop('id', Schema.string().format('uuid'))
-          .prop('name', Schema.string())
-          .prop('description', Schema.anyOf([Schema.string(), Schema.null()]))
-          .prop('parent_org_unit_id', Schema.anyOf([Schema.string().format('uuid'), Schema.null()]))
-          .prop('children', Schema.array().items(Schema.object().additionalProperties(true)))
-          .additionalProperties(true)
-      )
+    Schema.array().items(
+      Schema.object()
+        .prop('id', Schema.string().format('uuid'))
+        .prop('name', Schema.string())
+        .prop('description', Schema.anyOf([Schema.string(), Schema.null()]))
+        .prop('parent_org_unit_id', Schema.anyOf([Schema.string().format('uuid'), Schema.null()]))
+        .prop('children', Schema.array().items(Schema.object().additionalProperties(true)))
+        .additionalProperties(true)
+    )
   )
   .prop('meta', Schema.object().prop('message', Schema.string()).additionalProperties(true))
   .additionalProperties(true)

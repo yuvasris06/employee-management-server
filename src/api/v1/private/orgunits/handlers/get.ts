@@ -10,10 +10,10 @@ export async function GET_ORG_UNITS(request: FastifyRequest, reply: FastifyReply
     //  MAPPER
     // -----------------------------
     const { search, offset, limit, url, workspaceId, ...rest } = queryRequestInfo(request);
-    
+
     // Extract parentOrgUnitId from query if present
     const parentOrgUnitId = (request.query as any)?.parentOrgUnitId;
-    
+
     // -----------------------------
     //  INTERACTOR
     // -----------------------------
@@ -25,7 +25,7 @@ export async function GET_ORG_UNITS(request: FastifyRequest, reply: FastifyReply
       parentOrgUnitId: parentOrgUnitId === 'null' ? null : parentOrgUnitId,
       ...rest,
     });
-    
+
     // -----------------------------
     //  SERIALIZER
     // -----------------------------
@@ -35,7 +35,7 @@ export async function GET_ORG_UNITS(request: FastifyRequest, reply: FastifyReply
       offset,
       limit,
     });
-    
+
     // -----------------------------
     //  RESPONSE
     // -----------------------------

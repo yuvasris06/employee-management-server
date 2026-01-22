@@ -112,9 +112,7 @@ export const getOrgUnits = async (
 /**
  * Retrieves a single org unit by ID.
  */
-export const getOrgUnitById = async (
-  payload: GetOrgUnitByIdPayload
-): Promise<any> => {
+export const getOrgUnitById = async (payload: GetOrgUnitByIdPayload): Promise<any> => {
   try {
     const orgUnit = await OrgUnits.findById(payload.id, payload.workspaceId);
 
@@ -301,7 +299,7 @@ export const createOrgUnitEmployee = async (
     // This is what builds the org chart hierarchy
     if (payload.managerId) {
       const { employee_reporting } = await import('@models');
-      
+
       // Check if reporting relationship already exists
       const existingReporting = await employee_reporting.findOne({
         where: {

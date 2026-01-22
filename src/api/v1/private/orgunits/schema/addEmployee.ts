@@ -13,7 +13,12 @@ export const ADD_EMPLOYEE_TO_ORG_UNIT = {
   body: Schema.object()
     .prop('orgUnitId', Schema.string().format('uuid').required())
     .prop('employeeId', Schema.string().format('uuid').required())
-    .prop('managerId', Schema.string().format('uuid').description('ID of the manager (for employee_reporting relationship)'))
+    .prop(
+      'managerId',
+      Schema.string()
+        .format('uuid')
+        .description('ID of the manager (for employee_reporting relationship)')
+    )
     .prop('isPrimary', Schema.boolean())
     .prop('effectiveFrom', Schema.string().format('date'))
     .prop('effectiveTo', Schema.string().format('date'))

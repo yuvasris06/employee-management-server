@@ -3,7 +3,10 @@ import { getOrgUnitTree } from '@interactors';
 import { Logger, handleResponse, responseType } from '@helpers';
 import { queryRequestInfo } from '@mappers';
 
-export async function GET_ORG_UNIT_TREE(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+export async function GET_ORG_UNIT_TREE(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
   try {
     // -----------------------------
     //  MAPPER

@@ -11,12 +11,22 @@ export interface master_currencyAttributes {
   updated_at?: Date;
 }
 
-export type master_currencyPk = "id";
+export type master_currencyPk = 'id';
 export type master_currencyId = master_currency[master_currencyPk];
-export type master_currencyOptionalAttributes = "description" | "is_active" | "created_at" | "updated_at";
-export type master_currencyCreationAttributes = Optional<master_currencyAttributes, master_currencyOptionalAttributes>;
+export type master_currencyOptionalAttributes =
+  | 'description'
+  | 'is_active'
+  | 'created_at'
+  | 'updated_at';
+export type master_currencyCreationAttributes = Optional<
+  master_currencyAttributes,
+  master_currencyOptionalAttributes
+>;
 
-export class master_currency extends Model<master_currencyAttributes, master_currencyCreationAttributes> implements master_currencyAttributes {
+export class master_currency
+  extends Model<master_currencyAttributes, master_currencyCreationAttributes>
+  implements master_currencyAttributes
+{
   id!: number;
   name!: string;
   description?: string;
@@ -38,47 +48,48 @@ export class master_currency extends Model<master_currencyAttributes, master_cur
   countProjects!: Sequelize.HasManyCountAssociationsMixin;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof master_currency {
-    return master_currency.init({
-    id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      primaryKey: true
-    },
-    name: {
-      type: DataTypes.STRING(100),
-      allowNull: false
-    },
-    description: {
-      type: DataTypes.STRING(255),
-      allowNull: true
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true
-    },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'master_currencies',
-    schema: 'public',
-    timestamps: false,
-    indexes: [
+    return master_currency.init(
       {
-        name: "master_currencies_pkey",
-        unique: true,
-        fields: [
-          { name: "id" },
-        ]
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          primaryKey: true,
+        },
+        name: {
+          type: DataTypes.STRING(100),
+          allowNull: false,
+        },
+        description: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: true,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
       },
-    ]
-  });
+      {
+        sequelize,
+        tableName: 'master_currencies',
+        schema: 'public',
+        timestamps: false,
+        indexes: [
+          {
+            name: 'master_currencies_pkey',
+            unique: true,
+            fields: [{ name: 'id' }],
+          },
+        ],
+      }
+    );
   }
 }

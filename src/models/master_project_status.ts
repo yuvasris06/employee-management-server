@@ -11,12 +11,22 @@ export interface master_project_statusAttributes {
   updated_at?: Date;
 }
 
-export type master_project_statusPk = "id";
+export type master_project_statusPk = 'id';
 export type master_project_statusId = master_project_status[master_project_statusPk];
-export type master_project_statusOptionalAttributes = "description" | "is_active" | "created_at" | "updated_at";
-export type master_project_statusCreationAttributes = Optional<master_project_statusAttributes, master_project_statusOptionalAttributes>;
+export type master_project_statusOptionalAttributes =
+  | 'description'
+  | 'is_active'
+  | 'created_at'
+  | 'updated_at';
+export type master_project_statusCreationAttributes = Optional<
+  master_project_statusAttributes,
+  master_project_statusOptionalAttributes
+>;
 
-export class master_project_status extends Model<master_project_statusAttributes, master_project_statusCreationAttributes> implements master_project_statusAttributes {
+export class master_project_status
+  extends Model<master_project_statusAttributes, master_project_statusCreationAttributes>
+  implements master_project_statusAttributes
+{
   id!: number;
   name!: string;
   description?: string;
@@ -38,47 +48,48 @@ export class master_project_status extends Model<master_project_statusAttributes
   countProjects!: Sequelize.HasManyCountAssociationsMixin;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof master_project_status {
-    return master_project_status.init({
-    id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      primaryKey: true
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false
-    },
-    description: {
-      type: DataTypes.STRING(255),
-      allowNull: true
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true
-    },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'master_project_statuses',
-    schema: 'public',
-    timestamps: false,
-    indexes: [
+    return master_project_status.init(
       {
-        name: "master_project_statuses_pkey",
-        unique: true,
-        fields: [
-          { name: "id" },
-        ]
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          primaryKey: true,
+        },
+        name: {
+          type: DataTypes.STRING(255),
+          allowNull: false,
+        },
+        description: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: true,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
       },
-    ]
-  });
+      {
+        sequelize,
+        tableName: 'master_project_statuses',
+        schema: 'public',
+        timestamps: false,
+        indexes: [
+          {
+            name: 'master_project_statuses_pkey',
+            unique: true,
+            fields: [{ name: 'id' }],
+          },
+        ],
+      }
+    );
   }
 }

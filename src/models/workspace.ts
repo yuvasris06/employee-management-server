@@ -26,12 +26,28 @@ export interface workspaceAttributes {
   deleted_at?: Date;
 }
 
-export type workspacePk = "id";
+export type workspacePk = 'id';
 export type workspaceId = workspace[workspacePk];
-export type workspaceOptionalAttributes = "workspace_name" | "workspace_logo" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at";
-export type workspaceCreationAttributes = Optional<workspaceAttributes, workspaceOptionalAttributes>;
+export type workspaceOptionalAttributes =
+  | 'workspace_name'
+  | 'workspace_logo'
+  | 'is_active'
+  | 'is_deleted'
+  | 'created_by'
+  | 'created_at'
+  | 'updated_by'
+  | 'updated_at'
+  | 'deleted_by'
+  | 'deleted_at';
+export type workspaceCreationAttributes = Optional<
+  workspaceAttributes,
+  workspaceOptionalAttributes
+>;
 
-export class workspace extends Model<workspaceAttributes, workspaceCreationAttributes> implements workspaceAttributes {
+export class workspace
+  extends Model<workspaceAttributes, workspaceCreationAttributes>
+  implements workspaceAttributes
+{
   id!: string;
   workspace_name?: string;
   workspace_logo?: string;
@@ -74,50 +90,134 @@ export class workspace extends Model<workspaceAttributes, workspaceCreationAttri
   // workspace hasMany assets_information via workspace_id
   assets_informations!: assets_information[];
   getAssets_informations!: Sequelize.HasManyGetAssociationsMixin<assets_information>;
-  setAssets_informations!: Sequelize.HasManySetAssociationsMixin<assets_information, assets_informationId>;
-  addAssets_information!: Sequelize.HasManyAddAssociationMixin<assets_information, assets_informationId>;
-  addAssets_informations!: Sequelize.HasManyAddAssociationsMixin<assets_information, assets_informationId>;
+  setAssets_informations!: Sequelize.HasManySetAssociationsMixin<
+    assets_information,
+    assets_informationId
+  >;
+  addAssets_information!: Sequelize.HasManyAddAssociationMixin<
+    assets_information,
+    assets_informationId
+  >;
+  addAssets_informations!: Sequelize.HasManyAddAssociationsMixin<
+    assets_information,
+    assets_informationId
+  >;
   createAssets_information!: Sequelize.HasManyCreateAssociationMixin<assets_information>;
-  removeAssets_information!: Sequelize.HasManyRemoveAssociationMixin<assets_information, assets_informationId>;
-  removeAssets_informations!: Sequelize.HasManyRemoveAssociationsMixin<assets_information, assets_informationId>;
-  hasAssets_information!: Sequelize.HasManyHasAssociationMixin<assets_information, assets_informationId>;
-  hasAssets_informations!: Sequelize.HasManyHasAssociationsMixin<assets_information, assets_informationId>;
+  removeAssets_information!: Sequelize.HasManyRemoveAssociationMixin<
+    assets_information,
+    assets_informationId
+  >;
+  removeAssets_informations!: Sequelize.HasManyRemoveAssociationsMixin<
+    assets_information,
+    assets_informationId
+  >;
+  hasAssets_information!: Sequelize.HasManyHasAssociationMixin<
+    assets_information,
+    assets_informationId
+  >;
+  hasAssets_informations!: Sequelize.HasManyHasAssociationsMixin<
+    assets_information,
+    assets_informationId
+  >;
   countAssets_informations!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany employee_information via workspace_id
   employee_informations!: employee_information[];
   getEmployee_informations!: Sequelize.HasManyGetAssociationsMixin<employee_information>;
-  setEmployee_informations!: Sequelize.HasManySetAssociationsMixin<employee_information, employee_informationId>;
-  addEmployee_information!: Sequelize.HasManyAddAssociationMixin<employee_information, employee_informationId>;
-  addEmployee_informations!: Sequelize.HasManyAddAssociationsMixin<employee_information, employee_informationId>;
+  setEmployee_informations!: Sequelize.HasManySetAssociationsMixin<
+    employee_information,
+    employee_informationId
+  >;
+  addEmployee_information!: Sequelize.HasManyAddAssociationMixin<
+    employee_information,
+    employee_informationId
+  >;
+  addEmployee_informations!: Sequelize.HasManyAddAssociationsMixin<
+    employee_information,
+    employee_informationId
+  >;
   createEmployee_information!: Sequelize.HasManyCreateAssociationMixin<employee_information>;
-  removeEmployee_information!: Sequelize.HasManyRemoveAssociationMixin<employee_information, employee_informationId>;
-  removeEmployee_informations!: Sequelize.HasManyRemoveAssociationsMixin<employee_information, employee_informationId>;
-  hasEmployee_information!: Sequelize.HasManyHasAssociationMixin<employee_information, employee_informationId>;
-  hasEmployee_informations!: Sequelize.HasManyHasAssociationsMixin<employee_information, employee_informationId>;
+  removeEmployee_information!: Sequelize.HasManyRemoveAssociationMixin<
+    employee_information,
+    employee_informationId
+  >;
+  removeEmployee_informations!: Sequelize.HasManyRemoveAssociationsMixin<
+    employee_information,
+    employee_informationId
+  >;
+  hasEmployee_information!: Sequelize.HasManyHasAssociationMixin<
+    employee_information,
+    employee_informationId
+  >;
+  hasEmployee_informations!: Sequelize.HasManyHasAssociationsMixin<
+    employee_information,
+    employee_informationId
+  >;
   countEmployee_informations!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany employee_reporting via workspace_id
   employee_reportings!: employee_reporting[];
   getEmployee_reportings!: Sequelize.HasManyGetAssociationsMixin<employee_reporting>;
-  setEmployee_reportings!: Sequelize.HasManySetAssociationsMixin<employee_reporting, employee_reportingId>;
-  addEmployee_reporting!: Sequelize.HasManyAddAssociationMixin<employee_reporting, employee_reportingId>;
-  addEmployee_reportings!: Sequelize.HasManyAddAssociationsMixin<employee_reporting, employee_reportingId>;
+  setEmployee_reportings!: Sequelize.HasManySetAssociationsMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  addEmployee_reporting!: Sequelize.HasManyAddAssociationMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  addEmployee_reportings!: Sequelize.HasManyAddAssociationsMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
   createEmployee_reporting!: Sequelize.HasManyCreateAssociationMixin<employee_reporting>;
-  removeEmployee_reporting!: Sequelize.HasManyRemoveAssociationMixin<employee_reporting, employee_reportingId>;
-  removeEmployee_reportings!: Sequelize.HasManyRemoveAssociationsMixin<employee_reporting, employee_reportingId>;
-  hasEmployee_reporting!: Sequelize.HasManyHasAssociationMixin<employee_reporting, employee_reportingId>;
-  hasEmployee_reportings!: Sequelize.HasManyHasAssociationsMixin<employee_reporting, employee_reportingId>;
+  removeEmployee_reporting!: Sequelize.HasManyRemoveAssociationMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  removeEmployee_reportings!: Sequelize.HasManyRemoveAssociationsMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  hasEmployee_reporting!: Sequelize.HasManyHasAssociationMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  hasEmployee_reportings!: Sequelize.HasManyHasAssociationsMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
   countEmployee_reportings!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany org_unit_employee via workspace_id
   org_unit_employees!: org_unit_employee[];
   getOrg_unit_employees!: Sequelize.HasManyGetAssociationsMixin<org_unit_employee>;
-  setOrg_unit_employees!: Sequelize.HasManySetAssociationsMixin<org_unit_employee, org_unit_employeeId>;
-  addOrg_unit_employee!: Sequelize.HasManyAddAssociationMixin<org_unit_employee, org_unit_employeeId>;
-  addOrg_unit_employees!: Sequelize.HasManyAddAssociationsMixin<org_unit_employee, org_unit_employeeId>;
+  setOrg_unit_employees!: Sequelize.HasManySetAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  addOrg_unit_employee!: Sequelize.HasManyAddAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  addOrg_unit_employees!: Sequelize.HasManyAddAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
   createOrg_unit_employee!: Sequelize.HasManyCreateAssociationMixin<org_unit_employee>;
-  removeOrg_unit_employee!: Sequelize.HasManyRemoveAssociationMixin<org_unit_employee, org_unit_employeeId>;
-  removeOrg_unit_employees!: Sequelize.HasManyRemoveAssociationsMixin<org_unit_employee, org_unit_employeeId>;
-  hasOrg_unit_employee!: Sequelize.HasManyHasAssociationMixin<org_unit_employee, org_unit_employeeId>;
-  hasOrg_unit_employees!: Sequelize.HasManyHasAssociationsMixin<org_unit_employee, org_unit_employeeId>;
+  removeOrg_unit_employee!: Sequelize.HasManyRemoveAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  removeOrg_unit_employees!: Sequelize.HasManyRemoveAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  hasOrg_unit_employee!: Sequelize.HasManyHasAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  hasOrg_unit_employees!: Sequelize.HasManyHasAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
   countOrg_unit_employees!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany org_unit_head via workspace_id
   org_unit_heads!: org_unit_head[];
@@ -158,103 +258,146 @@ export class workspace extends Model<workspaceAttributes, workspaceCreationAttri
   // workspace hasMany workspace_department via workspace_id
   workspace_departments!: workspace_department[];
   getWorkspace_departments!: Sequelize.HasManyGetAssociationsMixin<workspace_department>;
-  setWorkspace_departments!: Sequelize.HasManySetAssociationsMixin<workspace_department, workspace_departmentId>;
-  addWorkspace_department!: Sequelize.HasManyAddAssociationMixin<workspace_department, workspace_departmentId>;
-  addWorkspace_departments!: Sequelize.HasManyAddAssociationsMixin<workspace_department, workspace_departmentId>;
+  setWorkspace_departments!: Sequelize.HasManySetAssociationsMixin<
+    workspace_department,
+    workspace_departmentId
+  >;
+  addWorkspace_department!: Sequelize.HasManyAddAssociationMixin<
+    workspace_department,
+    workspace_departmentId
+  >;
+  addWorkspace_departments!: Sequelize.HasManyAddAssociationsMixin<
+    workspace_department,
+    workspace_departmentId
+  >;
   createWorkspace_department!: Sequelize.HasManyCreateAssociationMixin<workspace_department>;
-  removeWorkspace_department!: Sequelize.HasManyRemoveAssociationMixin<workspace_department, workspace_departmentId>;
-  removeWorkspace_departments!: Sequelize.HasManyRemoveAssociationsMixin<workspace_department, workspace_departmentId>;
-  hasWorkspace_department!: Sequelize.HasManyHasAssociationMixin<workspace_department, workspace_departmentId>;
-  hasWorkspace_departments!: Sequelize.HasManyHasAssociationsMixin<workspace_department, workspace_departmentId>;
+  removeWorkspace_department!: Sequelize.HasManyRemoveAssociationMixin<
+    workspace_department,
+    workspace_departmentId
+  >;
+  removeWorkspace_departments!: Sequelize.HasManyRemoveAssociationsMixin<
+    workspace_department,
+    workspace_departmentId
+  >;
+  hasWorkspace_department!: Sequelize.HasManyHasAssociationMixin<
+    workspace_department,
+    workspace_departmentId
+  >;
+  hasWorkspace_departments!: Sequelize.HasManyHasAssociationsMixin<
+    workspace_department,
+    workspace_departmentId
+  >;
   countWorkspace_departments!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany workspace_designation via workspace_id
   workspace_designations!: workspace_designation[];
   getWorkspace_designations!: Sequelize.HasManyGetAssociationsMixin<workspace_designation>;
-  setWorkspace_designations!: Sequelize.HasManySetAssociationsMixin<workspace_designation, workspace_designationId>;
-  addWorkspace_designation!: Sequelize.HasManyAddAssociationMixin<workspace_designation, workspace_designationId>;
-  addWorkspace_designations!: Sequelize.HasManyAddAssociationsMixin<workspace_designation, workspace_designationId>;
+  setWorkspace_designations!: Sequelize.HasManySetAssociationsMixin<
+    workspace_designation,
+    workspace_designationId
+  >;
+  addWorkspace_designation!: Sequelize.HasManyAddAssociationMixin<
+    workspace_designation,
+    workspace_designationId
+  >;
+  addWorkspace_designations!: Sequelize.HasManyAddAssociationsMixin<
+    workspace_designation,
+    workspace_designationId
+  >;
   createWorkspace_designation!: Sequelize.HasManyCreateAssociationMixin<workspace_designation>;
-  removeWorkspace_designation!: Sequelize.HasManyRemoveAssociationMixin<workspace_designation, workspace_designationId>;
-  removeWorkspace_designations!: Sequelize.HasManyRemoveAssociationsMixin<workspace_designation, workspace_designationId>;
-  hasWorkspace_designation!: Sequelize.HasManyHasAssociationMixin<workspace_designation, workspace_designationId>;
-  hasWorkspace_designations!: Sequelize.HasManyHasAssociationsMixin<workspace_designation, workspace_designationId>;
+  removeWorkspace_designation!: Sequelize.HasManyRemoveAssociationMixin<
+    workspace_designation,
+    workspace_designationId
+  >;
+  removeWorkspace_designations!: Sequelize.HasManyRemoveAssociationsMixin<
+    workspace_designation,
+    workspace_designationId
+  >;
+  hasWorkspace_designation!: Sequelize.HasManyHasAssociationMixin<
+    workspace_designation,
+    workspace_designationId
+  >;
+  hasWorkspace_designations!: Sequelize.HasManyHasAssociationsMixin<
+    workspace_designation,
+    workspace_designationId
+  >;
   countWorkspace_designations!: Sequelize.HasManyCountAssociationsMixin;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof workspace {
-    return workspace.init({
-    id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      primaryKey: true
-    },
-    workspace_name: {
-      type: DataTypes.STRING(255),
-      allowNull: true
-    },
-    workspace_logo: {
-      type: DataTypes.STRING(255),
-      allowNull: true
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true
-    },
-    is_deleted: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: false
-    },
-    created_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    updated_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    deleted_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    deleted_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'workspaces',
-    schema: 'public',
-    timestamps: false,
-    indexes: [
+    return workspace.init(
       {
-        name: "workspaces_pkey",
-        unique: true,
-        fields: [
-          { name: "id" },
-        ]
+        id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          primaryKey: true,
+        },
+        workspace_name: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        workspace_logo: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: true,
+        },
+        is_deleted: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: false,
+        },
+        created_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        updated_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        deleted_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        deleted_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
       },
-    ]
-  });
+      {
+        sequelize,
+        tableName: 'workspaces',
+        schema: 'public',
+        timestamps: false,
+        indexes: [
+          {
+            name: 'workspaces_pkey',
+            unique: true,
+            fields: [{ name: 'id' }],
+          },
+        ],
+      }
+    );
   }
 }

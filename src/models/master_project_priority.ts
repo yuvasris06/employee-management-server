@@ -12,12 +12,22 @@ export interface master_project_priorityAttributes {
   updated_at?: Date;
 }
 
-export type master_project_priorityPk = "id";
+export type master_project_priorityPk = 'id';
 export type master_project_priorityId = master_project_priority[master_project_priorityPk];
-export type master_project_priorityOptionalAttributes = "description" | "is_active" | "created_at" | "updated_at";
-export type master_project_priorityCreationAttributes = Optional<master_project_priorityAttributes, master_project_priorityOptionalAttributes>;
+export type master_project_priorityOptionalAttributes =
+  | 'description'
+  | 'is_active'
+  | 'created_at'
+  | 'updated_at';
+export type master_project_priorityCreationAttributes = Optional<
+  master_project_priorityAttributes,
+  master_project_priorityOptionalAttributes
+>;
 
-export class master_project_priority extends Model<master_project_priorityAttributes, master_project_priorityCreationAttributes> implements master_project_priorityAttributes {
+export class master_project_priority
+  extends Model<master_project_priorityAttributes, master_project_priorityCreationAttributes>
+  implements master_project_priorityAttributes
+{
   id!: number;
   name!: string;
   description?: string;
@@ -51,47 +61,48 @@ export class master_project_priority extends Model<master_project_priorityAttrib
   countProjects!: Sequelize.HasManyCountAssociationsMixin;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof master_project_priority {
-    return master_project_priority.init({
-    id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      primaryKey: true
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false
-    },
-    description: {
-      type: DataTypes.STRING(255),
-      allowNull: true
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true
-    },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'master_project_priorities',
-    schema: 'public',
-    timestamps: false,
-    indexes: [
+    return master_project_priority.init(
       {
-        name: "master_project_priorities_pkey",
-        unique: true,
-        fields: [
-          { name: "id" },
-        ]
+        id: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          primaryKey: true,
+        },
+        name: {
+          type: DataTypes.STRING(255),
+          allowNull: false,
+        },
+        description: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: true,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
       },
-    ]
-  });
+      {
+        sequelize,
+        tableName: 'master_project_priorities',
+        schema: 'public',
+        timestamps: false,
+        indexes: [
+          {
+            name: 'master_project_priorities_pkey',
+            unique: true,
+            fields: [{ name: 'id' }],
+          },
+        ],
+      }
+    );
   }
 }

@@ -25,12 +25,29 @@ export interface org_unitAttributes {
   metadata?: object;
 }
 
-export type org_unitPk = "id";
+export type org_unitPk = 'id';
 export type org_unitId = org_unit[org_unitPk];
-export type org_unitOptionalAttributes = "parent_org_unit_id" | "description" | "is_active" | "is_deleted" | "created_by" | "created_at" | "updated_by" | "updated_at" | "deleted_by" | "deleted_at" | "unit_type" | "display_as_person_card" | "hierarchy_level" | "metadata";
+export type org_unitOptionalAttributes =
+  | 'parent_org_unit_id'
+  | 'description'
+  | 'is_active'
+  | 'is_deleted'
+  | 'created_by'
+  | 'created_at'
+  | 'updated_by'
+  | 'updated_at'
+  | 'deleted_by'
+  | 'deleted_at'
+  | 'unit_type'
+  | 'display_as_person_card'
+  | 'hierarchy_level'
+  | 'metadata';
 export type org_unitCreationAttributes = Optional<org_unitAttributes, org_unitOptionalAttributes>;
 
-export class org_unit extends Model<org_unitAttributes, org_unitCreationAttributes> implements org_unitAttributes {
+export class org_unit
+  extends Model<org_unitAttributes, org_unitCreationAttributes>
+  implements org_unitAttributes
+{
   id!: string;
   workspace_id!: string;
   parent_org_unit_id?: string;
@@ -52,14 +69,35 @@ export class org_unit extends Model<org_unitAttributes, org_unitCreationAttribut
   // org_unit hasMany org_unit_employee via org_unit_id
   org_unit_employees!: org_unit_employee[];
   getOrg_unit_employees!: Sequelize.HasManyGetAssociationsMixin<org_unit_employee>;
-  setOrg_unit_employees!: Sequelize.HasManySetAssociationsMixin<org_unit_employee, org_unit_employeeId>;
-  addOrg_unit_employee!: Sequelize.HasManyAddAssociationMixin<org_unit_employee, org_unit_employeeId>;
-  addOrg_unit_employees!: Sequelize.HasManyAddAssociationsMixin<org_unit_employee, org_unit_employeeId>;
+  setOrg_unit_employees!: Sequelize.HasManySetAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  addOrg_unit_employee!: Sequelize.HasManyAddAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  addOrg_unit_employees!: Sequelize.HasManyAddAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
   createOrg_unit_employee!: Sequelize.HasManyCreateAssociationMixin<org_unit_employee>;
-  removeOrg_unit_employee!: Sequelize.HasManyRemoveAssociationMixin<org_unit_employee, org_unit_employeeId>;
-  removeOrg_unit_employees!: Sequelize.HasManyRemoveAssociationsMixin<org_unit_employee, org_unit_employeeId>;
-  hasOrg_unit_employee!: Sequelize.HasManyHasAssociationMixin<org_unit_employee, org_unit_employeeId>;
-  hasOrg_unit_employees!: Sequelize.HasManyHasAssociationsMixin<org_unit_employee, org_unit_employeeId>;
+  removeOrg_unit_employee!: Sequelize.HasManyRemoveAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  removeOrg_unit_employees!: Sequelize.HasManyRemoveAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  hasOrg_unit_employee!: Sequelize.HasManyHasAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  hasOrg_unit_employees!: Sequelize.HasManyHasAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
   countOrg_unit_employees!: Sequelize.HasManyCountAssociationsMixin;
   // org_unit hasMany org_unit_head via org_unit_id
   org_unit_heads!: org_unit_head[];
@@ -100,138 +138,133 @@ export class org_unit extends Model<org_unitAttributes, org_unitCreationAttribut
   createWorkspace!: Sequelize.BelongsToCreateAssociationMixin<workspace>;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof org_unit {
-    return org_unit.init({
-    id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      primaryKey: true
-    },
-    workspace_id: {
-      type: DataTypes.UUID,
-      allowNull: false,
-      references: {
-        model: 'workspaces',
-        key: 'id'
-      }
-    },
-    parent_org_unit_id: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'org_units',
-        key: 'id'
-      }
-    },
-    name: {
-      type: DataTypes.STRING(255),
-      allowNull: false
-    },
-    description: {
-      type: DataTypes.STRING(255),
-      allowNull: true
-    },
-    is_active: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: true
-    },
-    is_deleted: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: false
-    },
-    created_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    created_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    updated_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    updated_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    deleted_by: {
-      type: DataTypes.UUID,
-      allowNull: true,
-      references: {
-        model: 'users',
-        key: 'id'
-      }
-    },
-    deleted_at: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    unit_type: {
-      type: DataTypes.STRING(50),
-      allowNull: true,
-      defaultValue: "DEPARTMENT",
-      comment: "Type of org unit: ROLE, DEPARTMENT, TEAM, DIVISION, etc."
-    },
-    display_as_person_card: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: false,
-      comment: "Whether to display as person card (white) or department box (blue)"
-    },
-    hierarchy_level: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-      defaultValue: 0,
-      comment: "Hierarchy level for ordering: 0=CEO, 1=COO, 2=Team Head, etc."
-    },
-    metadata: {
-      type: DataTypes.JSONB,
-      allowNull: true,
-      defaultValue: {},
-      comment: "Flexible JSONB field for custom rules and configuration"
-    }
-  }, {
-    sequelize,
-    tableName: 'org_units',
-    schema: 'public',
-    timestamps: false,
-    indexes: [
+    return org_unit.init(
       {
-        name: "idx_org_units_display_as_person_card",
-        fields: [
-          { name: "display_as_person_card" },
-        ]
+        id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          primaryKey: true,
+        },
+        workspace_id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          references: {
+            model: 'workspaces',
+            key: 'id',
+          },
+        },
+        parent_org_unit_id: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'org_units',
+            key: 'id',
+          },
+        },
+        name: {
+          type: DataTypes.STRING(255),
+          allowNull: false,
+        },
+        description: {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: true,
+        },
+        is_deleted: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: false,
+        },
+        created_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        updated_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        deleted_by: {
+          type: DataTypes.UUID,
+          allowNull: true,
+          references: {
+            model: 'users',
+            key: 'id',
+          },
+        },
+        deleted_at: {
+          type: DataTypes.DATE,
+          allowNull: true,
+        },
+        unit_type: {
+          type: DataTypes.STRING(50),
+          allowNull: true,
+          defaultValue: 'DEPARTMENT',
+          comment: 'Type of org unit: ROLE, DEPARTMENT, TEAM, DIVISION, etc.',
+        },
+        display_as_person_card: {
+          type: DataTypes.BOOLEAN,
+          allowNull: true,
+          defaultValue: false,
+          comment: 'Whether to display as person card (white) or department box (blue)',
+        },
+        hierarchy_level: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: 0,
+          comment: 'Hierarchy level for ordering: 0=CEO, 1=COO, 2=Team Head, etc.',
+        },
+        metadata: {
+          type: DataTypes.JSONB,
+          allowNull: true,
+          defaultValue: {},
+          comment: 'Flexible JSONB field for custom rules and configuration',
+        },
       },
       {
-        name: "idx_org_units_hierarchy_level",
-        fields: [
-          { name: "hierarchy_level" },
-        ]
-      },
-      {
-        name: "idx_org_units_unit_type",
-        fields: [
-          { name: "unit_type" },
-        ]
-      },
-      {
-        name: "org_units_pkey",
-        unique: true,
-        fields: [
-          { name: "id" },
-        ]
-      },
-    ]
-  });
+        sequelize,
+        tableName: 'org_units',
+        schema: 'public',
+        timestamps: false,
+        indexes: [
+          {
+            name: 'idx_org_units_display_as_person_card',
+            fields: [{ name: 'display_as_person_card' }],
+          },
+          {
+            name: 'idx_org_units_hierarchy_level',
+            fields: [{ name: 'hierarchy_level' }],
+          },
+          {
+            name: 'idx_org_units_unit_type',
+            fields: [{ name: 'unit_type' }],
+          },
+          {
+            name: 'org_units_pkey',
+            unique: true,
+            fields: [{ name: 'id' }],
+          },
+        ],
+      }
+    );
   }
 }

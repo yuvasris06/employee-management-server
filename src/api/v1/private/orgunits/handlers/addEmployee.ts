@@ -4,7 +4,16 @@ import { createOrgUnitEmployee } from '@interactors';
 import { postRequestInfo } from '@mappers';
 
 export async function ADD_EMPLOYEE_TO_ORG_UNIT(
-  request: FastifyRequest<{ Body: { orgUnitId: string; employeeId: string; managerId?: string; isPrimary?: boolean; effectiveFrom?: string; effectiveTo?: string } }>,
+  request: FastifyRequest<{
+    Body: {
+      orgUnitId: string;
+      employeeId: string;
+      managerId?: string;
+      isPrimary?: boolean;
+      effectiveFrom?: string;
+      effectiveTo?: string;
+    };
+  }>,
   reply: FastifyReply
 ): Promise<void> {
   try {
@@ -12,7 +21,8 @@ export async function ADD_EMPLOYEE_TO_ORG_UNIT(
     //  MAPPERS
     // -----------------------------
     const { workspaceId, decodedToken } = postRequestInfo(request);
-    const { orgUnitId, employeeId, managerId, isPrimary, effectiveFrom, effectiveTo } = request.body;
+    const { orgUnitId, employeeId, managerId, isPrimary, effectiveFrom, effectiveTo } =
+      request.body;
 
     // -----------------------------
     //  INTERACTOR
