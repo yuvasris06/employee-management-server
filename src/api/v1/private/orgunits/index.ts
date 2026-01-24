@@ -12,11 +12,15 @@ const orgUnits: FastifyPluginAsync = async (fastify): Promise<void> => {
     { schema: schema.ADD_EMPLOYEE_TO_ORG_UNIT },
     handler.ADD_EMPLOYEE_TO_ORG_UNIT
   );
+  fastify.delete(
+    '/employee/:employeeId',
+    { schema: schema.REMOVE_EMPLOYEE_FROM_ORG_STRUCTURE },
+    handler.REMOVE_EMPLOYEE_FROM_ORG_STRUCTURE
+  );
 
   // Generic routes (must come after specific routes)
   fastify.get('/:id', { schema: schema.VIEW_ORG_UNIT }, handler.VIEW_ORG_UNIT);
   fastify.put('/:id', { schema: schema.EDIT_ORG_UNIT }, handler.EDIT_ORG_UNIT);
-  fastify.delete('/:id', { schema: schema.DELETE_ORG_UNIT }, handler.DELETE_ORG_UNIT);
 };
 
 export default orgUnits;

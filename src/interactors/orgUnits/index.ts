@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { sequelize } from '@utils';
-import { OrgUnits } from '@services';
+import { OrgUnits, Employees } from '@services';
 import { AppError } from '@helpers';
 
 /* ---------- Payload Interfaces ---------- */
@@ -380,5 +380,55 @@ export const removeOrgUnitEmployee = async (
   } catch (error: any) {
     await transaction.rollback();
     throw error instanceof AppError ? error : new Error(error.message);
+  }
+};
+
+/**
+ * Remove employee from org structure and soft delete employee
+ * This removes all org structure relationships AND soft deletes the employee from employee list
+ */
+interface RemoveEmployeeFromOrgStructurePayload {
+  employeeId: string;
+  workspaceId: string;
+  updatedBy: string;
+}
+
+export const removeEmployeeFromOrgStructure = async (
+  payload: RemoveEmployeeFromOrgStructurePayload
+): Promise<{ employeeId: string; message: string }> => {
+  const transaction = await sequelize.transaction();
+
+  try {
+    // First, verify employee exists
+    const employee = await Employees.findById(payload.employeeId, payload.workspaceId);
+    
+    if (!employee) {
+      await transaction.rollback();
+      throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
+    }
+
+    // Soft delete the employee - this handles:
+    // 1. Soft delete employee_information (removes from employee list)
+    // 2. Remove all org structure relationships (org_unit_employee, org_unit_head, employee_reporting)
+    // 3. Soft delete work details
+    // All in one atomic operation
+    await Employees.softDeleteEmployee(
+      payload.employeeId,
+      payload.updatedBy,
+      transaction
+    );
+
+    await transaction.commit();
+
+    return {
+      employeeId: payload.employeeId,
+      message: 'Employee removed from org structure and deleted successfully',
+    };
+  } catch (error: any) {
+    await transaction.rollback();
+    if (error instanceof AppError) {
+      throw error;
+    }
+    throw new AppError(500, 'Failed to remove employee from org structure', 'ORG_STRUCTURE_REMOVE_FAILURE');
   }
 };

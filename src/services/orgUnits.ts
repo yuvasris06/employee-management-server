@@ -401,6 +401,9 @@ class OrgUnits {
                 as: 'employee',
                 attributes: ['id', 'name', 'email', 'profile_pic'],
                 required: false,
+                where: {
+                  is_deleted: false,
+                },
                 include: [
                   {
                     model: employee_work_detail,
@@ -674,6 +677,82 @@ class OrgUnits {
       );
 
       return result[0];
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  }
+
+  /**
+   * Remove employee from org structure (removes all org structure relationships)
+   * This does NOT delete the employee - only removes them from org structure
+   */
+  static async removeEmployeeFromOrgStructure(
+    employeeId: string,
+    workspaceId: string,
+    updatedBy: string,
+    transaction?: Transaction
+  ): Promise<{ removed: boolean; message: string }> {
+    try {
+      // Remove all org unit employee assignments
+      await org_unit_employee.update(
+        {
+          is_active: false,
+          is_deleted: true,
+          updated_by: updatedBy,
+          updated_at: new Date(),
+        },
+        {
+          where: {
+            employee_id: employeeId,
+            workspace_id: workspaceId,
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      // Remove all org unit head assignments
+      await org_unit_head.update(
+        {
+          is_active: false,
+          is_deleted: true,
+          updated_by: updatedBy,
+          updated_at: new Date(),
+        },
+        {
+          where: {
+            employee_id: employeeId,
+            workspace_id: workspaceId,
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      // Remove all employee reporting relationships (where employee is the employee or manager)
+      await employee_reporting.update(
+        {
+          is_active: false,
+          is_deleted: true,
+          updated_by: updatedBy,
+          updated_at: new Date(),
+        },
+        {
+          where: {
+            [Op.or]: [
+              { employee_id: employeeId },
+              { manager_id: employeeId },
+            ],
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      return {
+        removed: true,
+        message: 'Employee removed from org structure successfully',
+      };
     } catch (error: any) {
       throw new Error(error.message);
     }
