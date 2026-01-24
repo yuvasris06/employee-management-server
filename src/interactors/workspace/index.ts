@@ -1,5 +1,10 @@
 import { Workspace, Auth } from '@services';
-import { workspace_department, workspace_designation, master_department } from '@models';
+import {
+  workspace_department,
+  workspace_designation,
+  master_department,
+  master_designation,
+} from '@models';
 import { sequelize } from '@utils';
 import { v4 as uuidv4 } from 'uuid';
 import { Op } from 'sequelize';
@@ -474,5 +479,63 @@ export const removeWorkspaceDesignation = async (
     await transaction.rollback();
     console.error('Error removing workspace designation:', error);
     throw error;
+  }
+};
+
+/**
+ * Creates a new designation in master_designations table ONLY (does not add to workspace)
+ */
+export interface CreateMasterDesignationPayload {
+  name: string;
+  description?: string;
+}
+
+export const createMasterDesignation = async (
+  payload: CreateMasterDesignationPayload
+): Promise<any> => {
+  const transaction = await sequelize.transaction();
+
+  try {
+    const { name, description } = payload;
+    const trimmedName = name.trim();
+
+    // Check if master designation already exists (case-insensitive)
+    let masterDesig = await master_designation.findOne({
+      where: {
+        name: { [Op.iLike]: trimmedName },
+        is_active: true,
+      },
+      transaction,
+    });
+
+    // If exists, return it
+    if (masterDesig) {
+      await transaction.commit();
+      return masterDesig.toJSON();
+    }
+
+    // Create in master_designations table
+    const desigId: number | null = await master_designation.max('id', { transaction });
+    const count = await master_designation.count({ transaction });
+    const newId = desigId ? desigId + 1 : count > 0 ? count + 1 : 1;
+
+    masterDesig = await master_designation.create(
+      {
+        id: newId,
+        name: trimmedName,
+        description: description?.trim() || undefined,
+        is_active: true,
+        created_at: new Date(),
+        updated_at: new Date(),
+      },
+      { transaction }
+    );
+
+    await transaction.commit();
+    return masterDesig.toJSON();
+  } catch (error: any) {
+    await transaction.rollback();
+    console.error('Error creating master designation:', error);
+    throw new Error(`Failed to create master designation: ${error.message}`);
   }
 };
