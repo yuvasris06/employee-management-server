@@ -3,14 +3,11 @@ import { Logger, handleResponse, responseType } from '@helpers';
 import { queryRequestInfo } from '@mappers';
 import { getWorkspaceDesignations } from '@interactors';
 
-export async function LIST(
-  request: FastifyRequest,
-  reply: FastifyReply
-): Promise<void> {
+export async function LIST(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     const { workspaceId } = queryRequestInfo(request);
     const designations = await getWorkspaceDesignations(workspaceId);
-    
+
     return handleResponse(request, reply, responseType.OK, {
       data: {
         designations,

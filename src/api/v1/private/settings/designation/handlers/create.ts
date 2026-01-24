@@ -4,10 +4,7 @@ import { postRequestInfo } from '@mappers';
 import { addWorkspaceDesignation, createMasterDesignation } from '@interactors';
 import { AuthenticatedRequest } from '@types';
 
-export async function CREATE(
-  request: AuthenticatedRequest,
-  reply: FastifyReply
-): Promise<void> {
+export async function CREATE(request: AuthenticatedRequest, reply: FastifyReply): Promise<void> {
   try {
     const { workspaceId, decodedToken } = postRequestInfo(request);
     const body = request.body as { designationId?: number; name?: string; description?: string };

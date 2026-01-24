@@ -1,5 +1,10 @@
 import { Workspace, Auth } from '@services';
-import { workspace_department, workspace_designation, master_department, master_designation } from '@models';
+import {
+  workspace_department,
+  workspace_designation,
+  master_department,
+  master_designation,
+} from '@models';
 import { sequelize } from '@utils';
 import { v4 as uuidv4 } from 'uuid';
 import { Op } from 'sequelize';
