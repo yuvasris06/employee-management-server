@@ -832,10 +832,7 @@ class Employees {
         },
         {
           where: {
-            [Op.or]: [
-              { employee_id: id },
-              { manager_id: id },
-            ],
+            [Op.or]: [{ employee_id: id }, { manager_id: id }],
             is_deleted: false,
           },
           transaction,

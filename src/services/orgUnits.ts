@@ -739,10 +739,7 @@ class OrgUnits {
         },
         {
           where: {
-            [Op.or]: [
-              { employee_id: employeeId },
-              { manager_id: employeeId },
-            ],
+            [Op.or]: [{ employee_id: employeeId }, { manager_id: employeeId }],
             is_deleted: false,
           },
           transaction,

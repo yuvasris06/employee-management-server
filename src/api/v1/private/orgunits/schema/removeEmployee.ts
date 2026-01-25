@@ -7,14 +7,13 @@ const removeEmployeeResponse: JSONSchema = Schema.object()
   .valueOf() as JSONSchema;
 
 export const REMOVE_EMPLOYEE_FROM_ORG_STRUCTURE = {
-  description: 'Remove an employee from org structure and soft delete employee (removes from org chart and employee list)',
+  description:
+    'Remove an employee from org structure and soft delete employee (removes from org chart and employee list)',
   tags: ['ORG_UNITS'],
   headers: Schema.ref('commonHeaders').valueOf() as JSONSchema,
   params: Schema.object()
     .prop('employeeId', Schema.string().format('uuid').required())
     .valueOf() as JSONSchema,
-  body: Schema.object()
-    .prop('workspaceId', Schema.string().format('uuid'))
-    .valueOf() as JSONSchema,
+  body: Schema.object().prop('workspaceId', Schema.string().format('uuid')).valueOf() as JSONSchema,
   response: makeResponseSchema(removeEmployeeResponse),
 };

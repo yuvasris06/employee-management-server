@@ -687,10 +687,10 @@ export const deleteEmployeeById = async (
       await transaction.rollback();
       throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
     }
-    
+
     // Soft delete employee and all related records in a transaction
     await Employees.softDeleteEmployee(id, deleted_by, transaction);
-    
+
     await transaction.commit();
     return { employeeId: id, message: 'Employee soft deleted successfully' };
   } catch (error: any) {

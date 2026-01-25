@@ -401,7 +401,7 @@ export const removeEmployeeFromOrgStructure = async (
   try {
     // First, verify employee exists
     const employee = await Employees.findById(payload.employeeId, payload.workspaceId);
-    
+
     if (!employee) {
       await transaction.rollback();
       throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
@@ -412,11 +412,7 @@ export const removeEmployeeFromOrgStructure = async (
     // 2. Remove all org structure relationships (org_unit_employee, org_unit_head, employee_reporting)
     // 3. Soft delete work details
     // All in one atomic operation
-    await Employees.softDeleteEmployee(
-      payload.employeeId,
-      payload.updatedBy,
-      transaction
-    );
+    await Employees.softDeleteEmployee(payload.employeeId, payload.updatedBy, transaction);
 
     await transaction.commit();
 
@@ -429,6 +425,10 @@ export const removeEmployeeFromOrgStructure = async (
     if (error instanceof AppError) {
       throw error;
     }
-    throw new AppError(500, 'Failed to remove employee from org structure', 'ORG_STRUCTURE_REMOVE_FAILURE');
+    throw new AppError(
+      500,
+      'Failed to remove employee from org structure',
+      'ORG_STRUCTURE_REMOVE_FAILURE'
+    );
   }
 };

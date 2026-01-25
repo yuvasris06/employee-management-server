@@ -17,7 +17,7 @@ export async function REMOVE_EMPLOYEE_FROM_ORG_STRUCTURE(
     const { employeeId } = request.params;
     const body = request.body as { workspaceId?: string } | undefined;
     const { workspaceId: headerWorkspaceId, decodedToken } = postRequestInfo(request);
-    
+
     // Use body workspaceId if provided, otherwise use header
     const workspaceId = body?.workspaceId || headerWorkspaceId;
     const updatedBy = decodedToken?.userId || '';
