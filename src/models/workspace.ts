@@ -3,6 +3,10 @@ import { DataTypes, Model, Optional } from 'sequelize';
 import type { announcement, announcementId } from './announcement';
 import type { assets_information, assets_informationId } from './assets_information';
 import type { employee_information, employee_informationId } from './employee_information';
+import type { employee_reporting, employee_reportingId } from './employee_reporting';
+import type { org_unit_employee, org_unit_employeeId } from './org_unit_employee';
+import type { org_unit_head, org_unit_headId } from './org_unit_head';
+import type { org_unit, org_unitId } from './org_unit';
 import type { project, projectId } from './project';
 import type { user, userId } from './user';
 import type { workspace_department, workspace_departmentId } from './workspace_department';
@@ -149,6 +153,96 @@ export class workspace
     employee_informationId
   >;
   countEmployee_informations!: Sequelize.HasManyCountAssociationsMixin;
+  // workspace hasMany employee_reporting via workspace_id
+  employee_reportings!: employee_reporting[];
+  getEmployee_reportings!: Sequelize.HasManyGetAssociationsMixin<employee_reporting>;
+  setEmployee_reportings!: Sequelize.HasManySetAssociationsMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  addEmployee_reporting!: Sequelize.HasManyAddAssociationMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  addEmployee_reportings!: Sequelize.HasManyAddAssociationsMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  createEmployee_reporting!: Sequelize.HasManyCreateAssociationMixin<employee_reporting>;
+  removeEmployee_reporting!: Sequelize.HasManyRemoveAssociationMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  removeEmployee_reportings!: Sequelize.HasManyRemoveAssociationsMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  hasEmployee_reporting!: Sequelize.HasManyHasAssociationMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  hasEmployee_reportings!: Sequelize.HasManyHasAssociationsMixin<
+    employee_reporting,
+    employee_reportingId
+  >;
+  countEmployee_reportings!: Sequelize.HasManyCountAssociationsMixin;
+  // workspace hasMany org_unit_employee via workspace_id
+  org_unit_employees!: org_unit_employee[];
+  getOrg_unit_employees!: Sequelize.HasManyGetAssociationsMixin<org_unit_employee>;
+  setOrg_unit_employees!: Sequelize.HasManySetAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  addOrg_unit_employee!: Sequelize.HasManyAddAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  addOrg_unit_employees!: Sequelize.HasManyAddAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  createOrg_unit_employee!: Sequelize.HasManyCreateAssociationMixin<org_unit_employee>;
+  removeOrg_unit_employee!: Sequelize.HasManyRemoveAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  removeOrg_unit_employees!: Sequelize.HasManyRemoveAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  hasOrg_unit_employee!: Sequelize.HasManyHasAssociationMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  hasOrg_unit_employees!: Sequelize.HasManyHasAssociationsMixin<
+    org_unit_employee,
+    org_unit_employeeId
+  >;
+  countOrg_unit_employees!: Sequelize.HasManyCountAssociationsMixin;
+  // workspace hasMany org_unit_head via workspace_id
+  org_unit_heads!: org_unit_head[];
+  getOrg_unit_heads!: Sequelize.HasManyGetAssociationsMixin<org_unit_head>;
+  setOrg_unit_heads!: Sequelize.HasManySetAssociationsMixin<org_unit_head, org_unit_headId>;
+  addOrg_unit_head!: Sequelize.HasManyAddAssociationMixin<org_unit_head, org_unit_headId>;
+  addOrg_unit_heads!: Sequelize.HasManyAddAssociationsMixin<org_unit_head, org_unit_headId>;
+  createOrg_unit_head!: Sequelize.HasManyCreateAssociationMixin<org_unit_head>;
+  removeOrg_unit_head!: Sequelize.HasManyRemoveAssociationMixin<org_unit_head, org_unit_headId>;
+  removeOrg_unit_heads!: Sequelize.HasManyRemoveAssociationsMixin<org_unit_head, org_unit_headId>;
+  hasOrg_unit_head!: Sequelize.HasManyHasAssociationMixin<org_unit_head, org_unit_headId>;
+  hasOrg_unit_heads!: Sequelize.HasManyHasAssociationsMixin<org_unit_head, org_unit_headId>;
+  countOrg_unit_heads!: Sequelize.HasManyCountAssociationsMixin;
+  // workspace hasMany org_unit via workspace_id
+  org_units!: org_unit[];
+  getOrg_units!: Sequelize.HasManyGetAssociationsMixin<org_unit>;
+  setOrg_units!: Sequelize.HasManySetAssociationsMixin<org_unit, org_unitId>;
+  addOrg_unit!: Sequelize.HasManyAddAssociationMixin<org_unit, org_unitId>;
+  addOrg_units!: Sequelize.HasManyAddAssociationsMixin<org_unit, org_unitId>;
+  createOrg_unit!: Sequelize.HasManyCreateAssociationMixin<org_unit>;
+  removeOrg_unit!: Sequelize.HasManyRemoveAssociationMixin<org_unit, org_unitId>;
+  removeOrg_units!: Sequelize.HasManyRemoveAssociationsMixin<org_unit, org_unitId>;
+  hasOrg_unit!: Sequelize.HasManyHasAssociationMixin<org_unit, org_unitId>;
+  hasOrg_units!: Sequelize.HasManyHasAssociationsMixin<org_unit, org_unitId>;
+  countOrg_units!: Sequelize.HasManyCountAssociationsMixin;
   // workspace hasMany project via workspace_id
   projects!: project[];
   getProjects!: Sequelize.HasManyGetAssociationsMixin<project>;

@@ -8,11 +8,14 @@ export const DELETE_EMPLOYEE = {
   params: Schema.object()
     .prop('id', Schema.string().format('uuid').required())
     .valueOf() as JSONSchema,
+  body: Schema.object()
+    .prop('workspaceId', Schema.string().format('uuid'))
+    .prop('deleted_by', Schema.string().format('uuid'))
+    .valueOf() as JSONSchema,
 
   response: makeResponseSchema(
     Schema.object()
       .prop('employeeId', Schema.string().format('uuid'))
-      .prop('workspaceId', Schema.string().format('uuid'))
       .prop('message', Schema.string())
   ),
 };

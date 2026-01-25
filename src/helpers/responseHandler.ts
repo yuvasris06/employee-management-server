@@ -164,8 +164,9 @@ function handleResponse(
         // Handle nested structure like { data: { data: [...] } }
         responseBody.data = data.data.data;
       } else {
-        // Handle simple structure like { data: [...] }
-        responseBody.data = data.data;
+        // Handle simple structure like { data: [...] } or { data: null } or { data: undefined }
+        // Always set data property, even if it's null/undefined/empty array
+        responseBody.data = data.data !== undefined ? data.data : [];
       }
       // Copy other properties from data (excluding 'data' itself)
       Object.keys(data).forEach(key => {
@@ -173,6 +174,9 @@ function handleResponse(
           responseBody[key] = data[key];
         }
       });
+    } else if (Array.isArray(data)) {
+      // If data is directly an array, wrap it in data property
+      responseBody.data = data;
     } else {
       // Spread other properties from data
       Object.assign(responseBody, data);

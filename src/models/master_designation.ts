@@ -10,6 +10,7 @@ export interface master_designationAttributes {
   is_active?: boolean;
   created_at?: Date;
   updated_at?: Date;
+  hierarchy_level?: number;
 }
 
 export type master_designationPk = 'id';
@@ -19,7 +20,8 @@ export type master_designationOptionalAttributes =
   | 'description'
   | 'is_active'
   | 'created_at'
-  | 'updated_at';
+  | 'updated_at'
+  | 'hierarchy_level';
 export type master_designationCreationAttributes = Optional<
   master_designationAttributes,
   master_designationOptionalAttributes
@@ -35,6 +37,7 @@ export class master_designation
   is_active?: boolean;
   created_at?: Date;
   updated_at?: Date;
+  hierarchy_level?: number;
 
   // master_designation hasMany employee_work_detail via designation
   employee_work_details!: employee_work_detail[];
@@ -131,6 +134,12 @@ export class master_designation
         updated_at: {
           type: DataTypes.DATE,
           allowNull: true,
+        },
+        hierarchy_level: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          comment:
+            'Organization hierarchy level: 0=Executive, 1=VP, 2=Director, 3=Senior Manager, 4=Manager, 5=Team Lead, 6=Individual Contributor, 7=Entry Level',
         },
       },
       {

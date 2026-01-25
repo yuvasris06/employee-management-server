@@ -4,6 +4,8 @@ import type { master_currency, master_currencyId } from './master_currency';
 import type { master_project_priority, master_project_priorityId } from './master_project_priority';
 import type { master_project_status, master_project_statusId } from './master_project_status';
 import type { project_manager, project_managerId } from './project_manager';
+import type { project_note, project_noteId } from './project_note';
+import type { project_task, project_taskId } from './project_task';
 import type { project_team_head, project_team_headId } from './project_team_head';
 import type { project_team_member, project_team_memberId } from './project_team_member';
 import type { user, userId } from './user';
@@ -15,17 +17,17 @@ export interface projectAttributes {
   project_name: string;
   client_name?: string;
   project_value?: number;
-  price_type?: string; // Deprecated: Use price_type_id instead
+  price_type?: string; // Legacy field - use price_type_id and price_type association instead
   start_date?: string;
   end_date?: string;
   deadline?: string;
-  status?: string; // Deprecated: Use status_id instead
-  priority?: string; // Deprecated: Use priority_id instead
+  status: string; // Legacy field - use status_id and status association instead
+  priority: string; // Legacy field - use priority_id and priority association instead
   description?: string;
   completion?: number;
-  team_head_ids?: object; // Deprecated: Use project_team_heads junction table
-  team_member_ids?: object; // Deprecated: Use project_team_members junction table
-  project_manager_ids?: object; // Deprecated: Use project_managers junction table
+  team_head_ids?: object;
+  team_member_ids?: object;
+  project_manager_ids?: object;
   is_active?: boolean;
   is_deleted?: boolean;
   created_by?: string;
@@ -48,8 +50,6 @@ export type projectOptionalAttributes =
   | 'start_date'
   | 'end_date'
   | 'deadline'
-  | 'status'
-  | 'priority'
   | 'description'
   | 'completion'
   | 'team_head_ids'
@@ -74,17 +74,17 @@ export class project
   project_name!: string;
   client_name?: string;
   project_value?: number;
-  price_type?: string; // Deprecated: Use price_type_id instead
+  price_type?: string; // Legacy string field from database
   start_date?: string;
   end_date?: string;
   deadline?: string;
-  status?: string; // Deprecated: Use status_id instead
-  priority?: string; // Deprecated: Use priority_id instead
+  status!: string; // Legacy string field from database
+  priority!: string; // Legacy string field from database
   description?: string;
   completion?: number;
-  team_head_ids?: object; // Deprecated: Use project_team_heads junction table
-  team_member_ids?: object; // Deprecated: Use project_team_members junction table
-  project_manager_ids?: object; // Deprecated: Use project_managers junction table
+  team_head_ids?: object;
+  team_member_ids?: object;
+  project_manager_ids?: object;
   is_active?: boolean;
   is_deleted?: boolean;
   created_by?: string;
@@ -98,26 +98,29 @@ export class project
   price_type_id!: number;
 
   // project belongsTo master_currency via price_type_id
-  price_type_master!: master_currency;
-  getPrice_type_master!: Sequelize.BelongsToGetAssociationMixin<master_currency>;
-  setPrice_type_master!: Sequelize.BelongsToSetAssociationMixin<master_currency, master_currencyId>;
-  createPrice_type_master!: Sequelize.BelongsToCreateAssociationMixin<master_currency>;
+  price_type_master_currency!: master_currency;
+  getPrice_type_master_currency!: Sequelize.BelongsToGetAssociationMixin<master_currency>;
+  setPrice_type_master_currency!: Sequelize.BelongsToSetAssociationMixin<
+    master_currency,
+    master_currencyId
+  >;
+  createPrice_type_master_currency!: Sequelize.BelongsToCreateAssociationMixin<master_currency>;
   // project belongsTo master_project_priority via priority_id
-  priority_master!: master_project_priority;
-  getPriority_master!: Sequelize.BelongsToGetAssociationMixin<master_project_priority>;
-  setPriority_master!: Sequelize.BelongsToSetAssociationMixin<
+  priority_master_priority!: master_project_priority;
+  getPriority_master_priority!: Sequelize.BelongsToGetAssociationMixin<master_project_priority>;
+  setPriority_master_priority!: Sequelize.BelongsToSetAssociationMixin<
     master_project_priority,
     master_project_priorityId
   >;
-  createPriority_master!: Sequelize.BelongsToCreateAssociationMixin<master_project_priority>;
+  createPriority_master_priority!: Sequelize.BelongsToCreateAssociationMixin<master_project_priority>;
   // project belongsTo master_project_status via status_id
-  status_master!: master_project_status;
-  getStatus_master!: Sequelize.BelongsToGetAssociationMixin<master_project_status>;
-  setStatus_master!: Sequelize.BelongsToSetAssociationMixin<
+  status_master_status!: master_project_status;
+  getStatus_master_status!: Sequelize.BelongsToGetAssociationMixin<master_project_status>;
+  setStatus_master_status!: Sequelize.BelongsToSetAssociationMixin<
     master_project_status,
     master_project_statusId
   >;
-  createStatus_master!: Sequelize.BelongsToCreateAssociationMixin<master_project_status>;
+  createStatus_master_status!: Sequelize.BelongsToCreateAssociationMixin<master_project_status>;
   // project hasMany project_manager via project_id
   project_managers!: project_manager[];
   getProject_managers!: Sequelize.HasManyGetAssociationsMixin<project_manager>;
@@ -136,6 +139,30 @@ export class project
   hasProject_manager!: Sequelize.HasManyHasAssociationMixin<project_manager, project_managerId>;
   hasProject_managers!: Sequelize.HasManyHasAssociationsMixin<project_manager, project_managerId>;
   countProject_managers!: Sequelize.HasManyCountAssociationsMixin;
+  // project hasMany project_note via project_id
+  project_notes!: project_note[];
+  getProject_notes!: Sequelize.HasManyGetAssociationsMixin<project_note>;
+  setProject_notes!: Sequelize.HasManySetAssociationsMixin<project_note, project_noteId>;
+  addProject_note!: Sequelize.HasManyAddAssociationMixin<project_note, project_noteId>;
+  addProject_notes!: Sequelize.HasManyAddAssociationsMixin<project_note, project_noteId>;
+  createProject_note!: Sequelize.HasManyCreateAssociationMixin<project_note>;
+  removeProject_note!: Sequelize.HasManyRemoveAssociationMixin<project_note, project_noteId>;
+  removeProject_notes!: Sequelize.HasManyRemoveAssociationsMixin<project_note, project_noteId>;
+  hasProject_note!: Sequelize.HasManyHasAssociationMixin<project_note, project_noteId>;
+  hasProject_notes!: Sequelize.HasManyHasAssociationsMixin<project_note, project_noteId>;
+  countProject_notes!: Sequelize.HasManyCountAssociationsMixin;
+  // project hasMany project_task via project_id
+  project_tasks!: project_task[];
+  getProject_tasks!: Sequelize.HasManyGetAssociationsMixin<project_task>;
+  setProject_tasks!: Sequelize.HasManySetAssociationsMixin<project_task, project_taskId>;
+  addProject_task!: Sequelize.HasManyAddAssociationMixin<project_task, project_taskId>;
+  addProject_tasks!: Sequelize.HasManyAddAssociationsMixin<project_task, project_taskId>;
+  createProject_task!: Sequelize.HasManyCreateAssociationMixin<project_task>;
+  removeProject_task!: Sequelize.HasManyRemoveAssociationMixin<project_task, project_taskId>;
+  removeProject_tasks!: Sequelize.HasManyRemoveAssociationsMixin<project_task, project_taskId>;
+  hasProject_task!: Sequelize.HasManyHasAssociationMixin<project_task, project_taskId>;
+  hasProject_tasks!: Sequelize.HasManyHasAssociationsMixin<project_task, project_taskId>;
+  countProject_tasks!: Sequelize.HasManyCountAssociationsMixin;
   // project hasMany project_team_head via project_id
   project_team_heads!: project_team_head[];
   getProject_team_heads!: Sequelize.HasManyGetAssociationsMixin<project_team_head>;

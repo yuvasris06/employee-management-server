@@ -677,18 +677,27 @@ export const deleteEmployeeById = async (
   id: string,
   payload: { workspaceId: string; deleted_by: string }
 ) => {
+  const transaction = await sequelize.transaction();
   try {
     const { workspaceId, deleted_by } = payload;
 
     const employee = await Employees.findById(id, workspaceId);
 
     if (!employee) {
+      await transaction.rollback();
       throw new AppError(404, 'Employee not found', 'EMPLOYEE_NOT_FOUND');
     }
-    await Employees.softDeleteEmployee(id, deleted_by);
 
+    // Soft delete employee and all related records in a transaction
+    await Employees.softDeleteEmployee(id, deleted_by, transaction);
+
+    await transaction.commit();
     return { employeeId: id, message: 'Employee soft deleted successfully' };
   } catch (error: any) {
+    await transaction.rollback();
+    if (error instanceof AppError) {
+      throw error;
+    }
     throw new AppError(500, 'Employee soft delete failed', 'EMPLOYEE_DELETE_FAILURE');
   }
 };

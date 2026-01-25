@@ -12,6 +12,9 @@ import {
   employee_allowance,
   employee_address,
   master_gender,
+  employee_reporting,
+  org_unit_employee,
+  org_unit_head,
 } from '@models';
 import { Op, Transaction } from 'sequelize';
 
@@ -802,18 +805,92 @@ class Employees {
     }
   }
 
-  static async softDeleteEmployee(id: string, deletedBy: string) {
+  static async softDeleteEmployee(id: string, deletedBy: string, transaction?: Transaction) {
     try {
-      return await employee_information.update(
+      // Soft delete employee information
+      await employee_information.update(
         {
           is_deleted: true,
           deleted_by: deletedBy,
           deleted_at: new Date(),
+          updated_by: deletedBy,
+          updated_at: new Date(),
         },
         {
           where: { id },
+          transaction,
         }
       );
+
+      // Soft delete employee reporting relationships (where employee is the employee or manager)
+      await employee_reporting.update(
+        {
+          is_deleted: true,
+          is_active: false,
+          updated_by: deletedBy,
+          updated_at: new Date(),
+        },
+        {
+          where: {
+            [Op.or]: [{ employee_id: id }, { manager_id: id }],
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      // Soft delete org unit employee assignments
+      await org_unit_employee.update(
+        {
+          is_deleted: true,
+          is_active: false,
+          updated_by: deletedBy,
+          updated_at: new Date(),
+        },
+        {
+          where: {
+            employee_id: id,
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      // Soft delete org unit head assignments
+      await org_unit_head.update(
+        {
+          is_deleted: true,
+          is_active: false,
+          updated_by: deletedBy,
+          updated_at: new Date(),
+        },
+        {
+          where: {
+            employee_id: id,
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      // Soft delete work details
+      await employee_work_detail.update(
+        {
+          is_deleted: true,
+          is_active: false,
+          updated_by: deletedBy,
+          updated_at: new Date(),
+        },
+        {
+          where: {
+            emp_id: id,
+            is_deleted: false,
+          },
+          transaction,
+        }
+      );
+
+      return { success: true };
     } catch (error: any) {
       console.error('Error on Soft Deleting a Employee:', error.message);
       throw new Error(error.message);

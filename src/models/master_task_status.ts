@@ -1,5 +1,6 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
+import type { project_task, project_taskId } from './project_task';
 
 export interface master_task_statusAttributes {
   id: number;
@@ -32,6 +33,19 @@ export class master_task_status
   is_active?: boolean;
   created_at?: Date;
   updated_at?: Date;
+
+  // master_task_status hasMany project_task via status_id
+  project_tasks!: project_task[];
+  getProject_tasks!: Sequelize.HasManyGetAssociationsMixin<project_task>;
+  setProject_tasks!: Sequelize.HasManySetAssociationsMixin<project_task, project_taskId>;
+  addProject_task!: Sequelize.HasManyAddAssociationMixin<project_task, project_taskId>;
+  addProject_tasks!: Sequelize.HasManyAddAssociationsMixin<project_task, project_taskId>;
+  createProject_task!: Sequelize.HasManyCreateAssociationMixin<project_task>;
+  removeProject_task!: Sequelize.HasManyRemoveAssociationMixin<project_task, project_taskId>;
+  removeProject_tasks!: Sequelize.HasManyRemoveAssociationsMixin<project_task, project_taskId>;
+  hasProject_task!: Sequelize.HasManyHasAssociationMixin<project_task, project_taskId>;
+  hasProject_tasks!: Sequelize.HasManyHasAssociationsMixin<project_task, project_taskId>;
+  countProject_tasks!: Sequelize.HasManyCountAssociationsMixin;
 
   static initModel(sequelize: Sequelize.Sequelize): typeof master_task_status {
     return master_task_status.init(

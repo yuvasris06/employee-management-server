@@ -21,3 +21,4 @@ export * from './masterTaskStatus';
 export * from './projectTeamMember';
 export * from './projectTeamHead';
 export * from './projectManager';
+export * from './orgUnits';
