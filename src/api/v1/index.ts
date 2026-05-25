@@ -12,7 +12,8 @@ const routesLoader = (
     .filter((dirent: any) => dirent.isDirectory())
     .map((item: any) => item.name)
     .forEach(async (item: string) => {
-      let route: any = await import(`${sourceDir}/${item}`);
+      const modulePath = path.join(sourceDir, item);
+      let route: any = await import(modulePath);
       fastify.register(route.default, { prefix: `${basePrefix}/${item}` });
     });
 };

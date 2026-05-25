@@ -2,7 +2,9 @@
   "extends": "fastify-tsconfig",
   "compilerOptions": {
     "outDir": "dist",
+    "rootDir": "./src",  
     "baseUrl": "./src",
+    "ignoreDeprecations": "5.0",
     "paths": {
       "@config": ["config/index"],
       "@helpers": ["helpers/index"],
